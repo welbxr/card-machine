@@ -1,0 +1,67 @@
+# Maquininha de cartões
+
+O dinheiro lúdico e as propriedades de uma partida de Monopoly eletrônico, intermediados por um único celular.
+
+## Language
+
+### Quem participa
+
+**Máquina**:
+O celular único que fica na mesa e intermedeia todas as movimentações da Partida.
+_Avoid_: Maquininha, terminal, leitor
+
+**Banco**:
+A contraparte representada pela própria Máquina, sem Cartão.
+_Avoid_: Caixa, banqueiro
+
+**Jogador**:
+Uma pessoa que participa de uma Partida, com um nome e um Cartão. São no máximo 6.
+_Avoid_: Usuário, conta, cliente
+
+**Cartão**:
+Um chip NFC cadastrado com uma cor. Identifica o Jogador e não guarda dinheiro.
+_Avoid_: Chip, tag, conta
+
+**Partida**:
+Um jogo do início ao fim, com seus Jogadores, Saldos, Propriedades e configurações.
+_Avoid_: Jogo, sessão
+
+### Dinheiro
+
+**Saldo**:
+O dinheiro lúdico que um Jogador tem na Partida.
+_Avoid_: Crédito, conta
+
+**Transação**:
+Uma movimentação de dinheiro confirmada na Máquina, entre dois Jogadores ou entre um Jogador e o Banco.
+_Avoid_: Operação, lançamento
+
+**Pagador**:
+O lado da Transação de onde o dinheiro sai.
+_Avoid_: Origem, primeiro cartão
+
+**Recebedor**:
+O lado da Transação para onde o dinheiro vai.
+_Avoid_: Destino, segundo cartão
+
+**Extrato**:
+A lista das Transações da Partida, com os envolvidos e os valores.
+_Avoid_: Histórico, log, nota
+
+### Propriedades
+
+**Propriedade**:
+Um terreno, transporte ou serviço público do tabuleiro que pode ter um Jogador como dono.
+_Avoid_: Bem, título, imóvel
+
+**Proposta**:
+Uma oferta de compra ou venda de Propriedade feita pelo Jogador da vez a outro Jogador.
+_Avoid_: Negociação, oferta, trade
+
+**Leilão**:
+A disputa, com tempo limitado, por uma Propriedade sem dono. É opcional por Partida.
+_Avoid_: Deal, lance
+
+**Falência**:
+A saída de um Jogador que termina a sua vez com Saldo negativo. Suas Propriedades voltam a ficar sem dono.
+_Avoid_: Eliminação, derrota
