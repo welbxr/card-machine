@@ -1,0 +1,733 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T20:48:46Z",
+  "title": "Design System: Máquina",
+  "extensions": {
+    "colorMeta": {
+      "corpo-claro": {
+        "role": "neutral",
+        "displayName": "Plástico cinza claro",
+        "canonical": "#b4babd",
+        "tonalRamp": [
+          "#090c0d",
+          "#222628",
+          "#3e4345",
+          "#5d6265",
+          "#7e8386",
+          "#a0a6a9",
+          "#c5cacc",
+          "#eceff1"
+        ]
+      },
+      "corpo": {
+        "role": "neutral",
+        "displayName": "Plástico cinza",
+        "canonical": "#a1a8ac",
+        "tonalRamp": [
+          "#090c0d",
+          "#212628",
+          "#3d4346",
+          "#5c6266",
+          "#7d8387",
+          "#9fa6aa",
+          "#c4cacd",
+          "#ebeff1"
+        ]
+      },
+      "corpo-escuro": {
+        "role": "neutral",
+        "displayName": "Plástico cinza escuro",
+        "canonical": "#959ca1",
+        "tonalRamp": [
+          "#090c0d",
+          "#212629",
+          "#3d4347",
+          "#5c6267",
+          "#7d8388",
+          "#9fa6ab",
+          "#c4cace",
+          "#ebeff2"
+        ]
+      },
+      "corpo-tinta": {
+        "role": "neutral",
+        "displayName": "Tinta do corpo",
+        "canonical": "#23262a",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232528",
+          "#3f4247",
+          "#5e6166",
+          "#7f8388",
+          "#a1a5aa",
+          "#c6c9ce",
+          "#eceff2"
+        ]
+      },
+      "sulco": {
+        "role": "neutral",
+        "displayName": "Sulco",
+        "canonical": "#7a8186",
+        "tonalRamp": [
+          "#090c0d",
+          "#212629",
+          "#3d4347",
+          "#5c6267",
+          "#7c8388",
+          "#9fa6ab",
+          "#c4cace",
+          "#ebeff2"
+        ]
+      },
+      "moldura": {
+        "role": "neutral",
+        "displayName": "Moldura do visor",
+        "canonical": "#6d7479",
+        "tonalRamp": [
+          "#090c0e",
+          "#212629",
+          "#3d4348",
+          "#5b6267",
+          "#7c8389",
+          "#9fa6ac",
+          "#c4cace",
+          "#ebeff2"
+        ]
+      },
+      "moldura-fio": {
+        "role": "neutral",
+        "displayName": "Fio da moldura",
+        "canonical": "#c9cecf",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232626",
+          "#3f4344",
+          "#5e6263",
+          "#7f8384",
+          "#a1a6a7",
+          "#c6cacb",
+          "#eceff0"
+        ]
+      },
+      "tecla": {
+        "role": "neutral",
+        "displayName": "Off-white das teclas",
+        "canonical": "#f1ede4",
+        "tonalRamp": [
+          "#0c0b08",
+          "#272520",
+          "#45423a",
+          "#646159",
+          "#86827a",
+          "#a8a59c",
+          "#ccc9c2",
+          "#f0eee9"
+        ]
+      },
+      "tecla-tinta": {
+        "role": "neutral",
+        "displayName": "Tinta das teclas",
+        "canonical": "#23211d",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262522",
+          "#44423d",
+          "#63615c",
+          "#84827d",
+          "#a7a59f",
+          "#cbc9c4",
+          "#f0eeeb"
+        ]
+      },
+      "tecla-sombra": {
+        "role": "neutral",
+        "displayName": "Sombra da tecla",
+        "canonical": "#cbc4b5",
+        "tonalRamp": [
+          "#0d0b06",
+          "#29251b",
+          "#474135",
+          "#676153",
+          "#888274",
+          "#aba496",
+          "#cec9bd",
+          "#f2eee6"
+        ]
+      },
+      "tecla-inativa": {
+        "role": "neutral",
+        "displayName": "Tecla inativa",
+        "canonical": "#dedad1",
+        "tonalRamp": [
+          "#0c0b08",
+          "#27251f",
+          "#45423a",
+          "#646159",
+          "#86827a",
+          "#a8a59c",
+          "#ccc9c2",
+          "#f0eee9"
+        ]
+      },
+      "tecla-inativa-tinta": {
+        "role": "neutral",
+        "displayName": "Tinta inativa",
+        "canonical": "#8f897c",
+        "tonalRamp": [
+          "#0d0b06",
+          "#29251c",
+          "#474136",
+          "#666154",
+          "#888275",
+          "#aba497",
+          "#cec9be",
+          "#f2eee6"
+        ]
+      },
+      "lcd": {
+        "role": "primary",
+        "displayName": "LCD oliva",
+        "canonical": "#cbd8b4",
+        "tonalRamp": [
+          "#090d02",
+          "#212812",
+          "#3d4728",
+          "#5b6646",
+          "#7c8866",
+          "#9eab88",
+          "#c4ceb2",
+          "#eaf2de"
+        ]
+      },
+      "lcd-tinta": {
+        "role": "primary",
+        "displayName": "Tinta de segmento",
+        "canonical": "#17231a",
+        "tonalRamp": [
+          "#070d08",
+          "#1e2820",
+          "#39463c",
+          "#57655b",
+          "#78877b",
+          "#9aaa9e",
+          "#c0cdc3",
+          "#e8f1ea"
+        ]
+      },
+      "paga": {
+        "role": "secondary",
+        "displayName": "Vermelho de saída",
+        "canonical": "#b3243c",
+        "tonalRamp": [
+          "#210002",
+          "#4d000f",
+          "#7f0021",
+          "#af1f39",
+          "#d74959",
+          "#fc737d",
+          "#feb2b3",
+          "#ffe8e8"
+        ]
+      },
+      "recebe": {
+        "role": "secondary",
+        "displayName": "Verde de entrada",
+        "canonical": "#1d8a3a",
+        "tonalRamp": [
+          "#001100",
+          "#002f0b",
+          "#00511a",
+          "#03762b",
+          "#329a49",
+          "#5abe6b",
+          "#92df9b",
+          "#caffcf"
+        ]
+      },
+      "cartao-1-amarelo": {
+        "role": "tertiary",
+        "displayName": "Cartão 1, amarelo",
+        "canonical": "#ffff00",
+        "tonalRamp": [
+          "#0d0c00",
+          "#272700",
+          "#454500",
+          "#666600",
+          "#888800",
+          "#acac0c",
+          "#d1d232",
+          "#f3f698"
+        ]
+      },
+      "cartao-1-tinta": {
+        "role": "tertiary",
+        "displayName": "Tinta do Cartão 1",
+        "canonical": "#2a2400",
+        "tonalRamp": [
+          "#0e0b00",
+          "#2a250a",
+          "#49431f",
+          "#68623e",
+          "#8a835e",
+          "#ada67f",
+          "#cfcaab",
+          "#f3efd9"
+        ]
+      },
+      "cartao-2-azul-escuro": {
+        "role": "tertiary",
+        "displayName": "Cartão 2, azul-escuro",
+        "canonical": "#0400ff",
+        "tonalRamp": [
+          "#01003a",
+          "#01007c",
+          "#020bc6",
+          "#073bfd",
+          "#4077fc",
+          "#79a2fb",
+          "#afc9ff",
+          "#e7efff"
+        ]
+      },
+      "cartao-2-tinta": {
+        "role": "tertiary",
+        "displayName": "Tinta do Cartão 2",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "cartao-3-verde-agua": {
+        "role": "tertiary",
+        "displayName": "Cartão 3, verde-água",
+        "canonical": "#00b5b5",
+        "tonalRamp": [
+          "#000f0f",
+          "#002c2c",
+          "#004c4c",
+          "#037070",
+          "#089595",
+          "#1abcbc",
+          "#77dddc",
+          "#bbfdfc"
+        ]
+      },
+      "cartao-3-tinta": {
+        "role": "tertiary",
+        "displayName": "Tinta do Cartão 3",
+        "canonical": "#002626",
+        "tonalRamp": [
+          "#010e0e",
+          "#0f2a2a",
+          "#254949",
+          "#456968",
+          "#658b8a",
+          "#87aead",
+          "#b1d0d0",
+          "#def4f3"
+        ]
+      },
+      "cartao-4-verde-limao": {
+        "role": "tertiary",
+        "displayName": "Cartão 4, verde-limão",
+        "canonical": "#40d110",
+        "tonalRamp": [
+          "#001100",
+          "#042f00",
+          "#115000",
+          "#1e7500",
+          "#2c9c03",
+          "#3dc513",
+          "#7de768",
+          "#ceffc4"
+        ]
+      },
+      "cartao-4-tinta": {
+        "role": "tertiary",
+        "displayName": "Tinta do Cartão 4",
+        "canonical": "#0b2602",
+        "tonalRamp": [
+          "#040f02",
+          "#162b0f",
+          "#2e4b25",
+          "#4d6b44",
+          "#6e8d64",
+          "#90b086",
+          "#b8d2af",
+          "#e2f5dc"
+        ]
+      },
+      "cartao-5-purpura": {
+        "role": "tertiary",
+        "displayName": "Cartão 5, púrpura",
+        "canonical": "#9728af",
+        "tonalRamp": [
+          "#190021",
+          "#3e004b",
+          "#68017c",
+          "#9221aa",
+          "#b74bcf",
+          "#dd70f6",
+          "#efadfe",
+          "#fae7ff"
+        ]
+      },
+      "cartao-5-tinta": {
+        "role": "tertiary",
+        "displayName": "Tinta do Cartão 5",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "cartao-6-laranja": {
+        "role": "tertiary",
+        "displayName": "Cartão 6, laranja",
+        "canonical": "#e87000",
+        "tonalRamp": [
+          "#1c0200",
+          "#3f1800",
+          "#6a2f00",
+          "#984700",
+          "#ca6000",
+          "#f87f23",
+          "#fdb78e",
+          "#ffeade"
+        ]
+      },
+      "cartao-6-tinta": {
+        "role": "tertiary",
+        "displayName": "Tinta do Cartão 6",
+        "canonical": "#2b1500",
+        "tonalRamp": [
+          "#130802",
+          "#33210f",
+          "#553c25",
+          "#765b43",
+          "#987c63",
+          "#bc9f85",
+          "#ddc4af",
+          "#fcebdc"
+        ]
+      },
+      "folha": {
+        "role": "neutral",
+        "displayName": "Folha",
+        "canonical": "#f6f7f4",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252524",
+          "#414240",
+          "#61625f",
+          "#828380",
+          "#a4a5a3",
+          "#c9c9c7",
+          "#eeefed"
+        ]
+      },
+      "folha-tinta": {
+        "role": "neutral",
+        "displayName": "Tinta da folha",
+        "canonical": "#17201c",
+        "tonalRamp": [
+          "#080c0a",
+          "#202724",
+          "#3b4540",
+          "#5a645f",
+          "#7a8580",
+          "#9da8a3",
+          "#c2ccc7",
+          "#eaf0ed"
+        ]
+      },
+      "folha-botao": {
+        "role": "neutral",
+        "displayName": "Botão da folha",
+        "canonical": "#dfe4dd",
+        "tonalRamp": [
+          "#0a0c09",
+          "#232622",
+          "#3f433e",
+          "#5e635d",
+          "#7f847e",
+          "#a2a7a0",
+          "#c7cac5",
+          "#edefeb"
+        ]
+      },
+      "folha-perigo": {
+        "role": "neutral",
+        "displayName": "Vermelho de descarte",
+        "canonical": "#b5271a",
+        "tonalRamp": [
+          "#220000",
+          "#4e0000",
+          "#810200",
+          "#b12215",
+          "#d94c3b",
+          "#fe7562",
+          "#ffb3a6",
+          "#ffe9e5"
+        ]
+      },
+      "chave-ligada": {
+        "role": "neutral",
+        "displayName": "Chave ligada",
+        "canonical": "#157a43",
+        "tonalRamp": [
+          "#001103",
+          "#002e14",
+          "#035028",
+          "#09743e",
+          "#3b975e",
+          "#61bb80",
+          "#96dcab",
+          "#cdfcda"
+        ]
+      },
+      "chave-desligada": {
+        "role": "neutral",
+        "displayName": "Chave desligada",
+        "canonical": "#8b968f",
+        "tonalRamp": [
+          "#080c0a",
+          "#202723",
+          "#3b453f",
+          "#5a645e",
+          "#7b857f",
+          "#9da8a1",
+          "#c3ccc6",
+          "#eaf0ec"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "visor-valor": {
+        "displayName": "Valor",
+        "purpose": "Valor da Transação no visor."
+      },
+      "visor-espera": {
+        "displayName": "Espera",
+        "purpose": "Frase grande da tela de espera."
+      },
+      "visor-linha": {
+        "displayName": "Linha",
+        "purpose": "Nome e Saldo de cada lado."
+      },
+      "visor-topo": {
+        "displayName": "Topo",
+        "purpose": "De quem é a vez."
+      },
+      "visor-recado": {
+        "displayName": "Recado",
+        "purpose": "Orientação do momento."
+      },
+      "tecla": {
+        "displayName": "Tecla",
+        "purpose": "Letras e números impressos nas teclas."
+      },
+      "confirmar": {
+        "displayName": "Confirmar",
+        "purpose": "Texto da tecla principal."
+      },
+      "tecla-topo": {
+        "displayName": "Tecla do topo",
+        "purpose": "Saldos, Sons e Passar a vez."
+      },
+      "folha-titulo": {
+        "displayName": "Título da folha",
+        "purpose": "Perguntas e listas."
+      },
+      "folha-corpo": {
+        "displayName": "Corpo da folha",
+        "purpose": "Opções e textos das folhas."
+      }
+    },
+    "shadows": [
+      {
+        "name": "tecla-repouso",
+        "value": "inset 0 -4px 5px #cbc4b5, inset 0 2px 2px #fff, 0 0 0 1.5px #7a8186, 0 4px 6px #3b424780",
+        "purpose": "Tecla saltando do corpo."
+      },
+      {
+        "name": "tecla-apertada",
+        "value": "inset 0 -1px 2px #cbc4b5, 0 0 0 1.5px #7a8186, 0 1px 2px #3b424780",
+        "purpose": "Tecla afundada, com translateY(2px)."
+      },
+      {
+        "name": "visor-afundado",
+        "value": "inset 0 5px 10px #17231a73",
+        "purpose": "Visor recuado no corpo."
+      },
+      {
+        "name": "corpo-borda",
+        "value": "inset 3px 0 3px #ffffff59, inset -3px 0 4px #5d646966",
+        "purpose": "Luz e sombra nas laterais do corpo."
+      }
+    ],
+    "motion": [
+      {
+        "name": "chegada",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Cartão descendo sobre o visor (1000 ms no total, 400 ms de descida)."
+      },
+      {
+        "name": "encolhe",
+        "value": "cubic-bezier(.7,0,.2,1)",
+        "purpose": "Cartão virando etiqueta, no fim da leitura."
+      },
+      {
+        "name": "dinheiro",
+        "value": "cubic-bezier(.22,1,.36,1)",
+        "purpose": "Placa do valor, 850 ms por passo; o Saldo conta em 750 ms."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Tecla de número",
+      "kind": "button",
+      "refersTo": "tecla-numero",
+      "description": "Números, zero e ponto.",
+      "html": "<button class=\"ds-tecla\">7</button>",
+      "css": ".ds-tecla{background:#f1ede4;color:#23211d;border:0;font:700 27px Archivo,sans-serif;display:grid;place-items:center;box-shadow:inset 0 -4px 5px #cbc4b5, inset 0 2px 2px #fff, 0 0 0 1.5px #7a8186, 0 4px 6px #3b424780;width:88px;height:58px;border-radius:12px}.ds-tecla:hover{background:#f6f3ec}.ds-tecla:active{transform:translateY(2px);box-shadow:inset 0 -1px 2px #cbc4b5, 0 0 0 1.5px #7a8186, 0 1px 2px #3b424780}.ds-tecla:focus-visible{outline:3px solid currentColor;outline-offset:2px}.ds-tecla:disabled{background:#dedad1;color:#8f897c}"
+    },
+    {
+      "name": "Tecla de unidade",
+      "kind": "button",
+      "refersTo": "tecla-unidade",
+      "description": "M e K, mais largas.",
+      "html": "<button class=\"ds-uni\">M</button>",
+      "css": ".ds-uni{background:#f1ede4;color:#23211d;border:0;font:700 27px Archivo,sans-serif;display:grid;place-items:center;box-shadow:inset 0 -4px 5px #cbc4b5, inset 0 2px 2px #fff, 0 0 0 1.5px #7a8186, 0 4px 6px #3b424780;width:112px;height:58px;border-radius:13px}.ds-uni:hover{background:#f6f3ec}.ds-uni:active{transform:translateY(2px);box-shadow:inset 0 -1px 2px #cbc4b5, 0 0 0 1.5px #7a8186, 0 1px 2px #3b424780}.ds-uni:focus-visible{outline:3px solid currentColor;outline-offset:2px}.ds-uni:disabled{background:#dedad1;color:#8f897c}"
+    },
+    {
+      "name": "Flecha do Início",
+      "kind": "button",
+      "refersTo": "tecla-redonda",
+      "description": "Lança 2M como recebimento.",
+      "html": "<button class=\"ds-redonda\" aria-label=\"Início: receber 2M\"><svg viewBox=\"0 0 48 24\" width=\"48\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path fill=\"currentColor\" stroke-width=\"1.5\" d=\"M2 12L15 4.5v15z\"/><path d=\"M14 12h20\"/><path fill=\"currentColor\" stroke-width=\".6\" stroke-linejoin=\"miter\" d=\"M30 12L46.5 3.5L39.5 12L46.5 20.5z\"/></svg></button>",
+      "css": ".ds-redonda{background:#f1ede4;color:#23211d;border:0;font:700 27px Archivo,sans-serif;display:grid;place-items:center;box-shadow:inset 0 -4px 5px #cbc4b5, inset 0 2px 2px #fff, 0 0 0 1.5px #7a8186, 0 4px 6px #3b424780;width:64px;height:64px;border-radius:50%;padding:0}.ds-redonda:hover{background:#f6f3ec}.ds-redonda:active{transform:translateY(2px);box-shadow:inset 0 -1px 2px #cbc4b5, 0 0 0 1.5px #7a8186, 0 1px 2px #3b424780}.ds-redonda:focus-visible{outline:3px solid currentColor;outline-offset:2px}.ds-redonda:disabled{background:#dedad1;color:#8f897c}"
+    },
+    {
+      "name": "Rodapé de ações",
+      "kind": "custom",
+      "refersTo": "tecla-rodape",
+      "description": "Bloqueio, trocar e confirmar em 20/20/60.",
+      "html": "<div class=\"ds-rodape\"><button class=\"ds-acao\" aria-label=\"Cancelar os Cartões\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M6 6l12 12\"/></svg></button><button class=\"ds-acao\" aria-label=\"Inverter Pagador e Recebedor\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4\"/></svg></button><button class=\"ds-acao ds-sim\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path stroke=\"#1d8a3a\" stroke-width=\"3.5\" d=\"M4.5 12.5l5 5L19.5 7\"/></svg>Confirmar</button></div>",
+      "css": ".ds-rodape{display:grid;grid-template-columns:2fr 2fr 6fr;gap:12px;width:403px;max-width:100%}.ds-acao{background:#f1ede4;color:#23211d;border:0;font:700 27px Archivo,sans-serif;display:grid;place-items:center;box-shadow:inset 0 -4px 5px #cbc4b5, inset 0 2px 2px #fff, 0 0 0 1.5px #7a8186, 0 4px 6px #3b424780;height:62px;border-radius:12px;font-size:22px}.ds-acao:hover{background:#f6f3ec}.ds-acao:active{transform:translateY(2px);box-shadow:inset 0 -1px 2px #cbc4b5, 0 0 0 1.5px #7a8186, 0 1px 2px #3b424780}.ds-acao:focus-visible{outline:3px solid currentColor;outline-offset:2px}.ds-acao:disabled{background:#dedad1;color:#8f897c}.ds-sim{display:flex;align-items:center;justify-content:center;gap:10px}"
+    },
+    {
+      "name": "Linha do visor",
+      "kind": "custom",
+      "refersTo": "visor",
+      "description": "Um lado da Transação: sinal, Cartão, nome e Saldo.",
+      "html": "<div class=\"ds-visor\"><div class=\"ds-linha\"><svg viewBox=\"0 0 30 26\" width=\"30\" height=\"26\"><path fill=\"#b3243c\" d=\"M15 2L28 24H2z\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"2.6\" stroke-linecap=\"round\" d=\"M10.5 16.5h9\"/></svg><i style=\"background:#ffff00\"></i><b>Ana</b><span>15M</span></div><div class=\"ds-linha\"><svg viewBox=\"0 0 30 26\" width=\"30\" height=\"26\"><path fill=\"#1d8a3a\" d=\"M15 2L28 24H2z\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"2.6\" stroke-linecap=\"round\" d=\"M15 11v9M10.5 15.5h9\"/></svg><i class=\"ds-vazio\"></i><b>Banco</b></div></div>",
+      "css": ".ds-visor{background:#cbd8b4;color:#17231a;font-family:Visor14,monospace;text-transform:uppercase;word-spacing:.3em;width:385px;max-width:100%;border:9px solid #6d7479;border-radius:9px;outline:1.5px solid #c9cecf;padding:12px;box-shadow:inset 0 5px 10px #17231a73}.ds-linha{display:grid;grid-template-columns:30px 34px 1fr auto;gap:7px;align-items:center;height:50px;font-size:21px}.ds-linha b{font-weight:400}.ds-linha i{height:24px;border-radius:4px;box-shadow:inset 0 0 0 1.5px #17231a4d}.ds-linha .ds-vazio{border:2px dashed #17231a80;box-shadow:none}"
+    },
+    {
+      "name": "Aviso de recusa",
+      "kind": "custom",
+      "refersTo": "visor-aviso",
+      "description": "Recado invertido por 2,6 segundos.",
+      "html": "<p class=\"ds-aviso\">Este Cartão não está na Partida</p>",
+      "css": ".ds-aviso{margin:0;background:#17231a;color:#cbd8b4;font:18.5px/1.5 Visor14,monospace;text-transform:uppercase;word-spacing:.3em;padding:4px 8px 2px}"
+    },
+    {
+      "name": "Escolha da folha",
+      "kind": "button",
+      "refersTo": "folha-botao",
+      "description": "Uma escolha por linha nas perguntas.",
+      "html": "<div class=\"ds-folha\"><button class=\"ds-op\">Só Ana</button><button class=\"ds-op ds-perigo\">Os dois</button></div>",
+      "css": ".ds-folha{background:#f6f7f4;color:#17201c;padding:22px 18px 18px;border-radius:16px 16px 0 0;width:395px;max-width:100%}.ds-op{display:block;width:100%;min-height:58px;border:0;border-radius:10px;background:#dfe4dd;color:#17201c;margin-top:8px;font:600 19px/1.3 Archivo,sans-serif}.ds-op:hover{filter:brightness(.97)}.ds-op:active{filter:brightness(.92)}.ds-op:focus-visible{outline:3px solid #17201c;outline-offset:2px}.ds-perigo{background:#b5271a;color:#fff}"
+    },
+    {
+      "name": "Chave liga e desliga",
+      "kind": "input",
+      "refersTo": "chave-ligada",
+      "description": "Controles de Sons.",
+      "html": "<input class=\"ds-chave\" type=\"checkbox\" role=\"switch\" aria-label=\"Teclas\" checked>",
+      "css": ".ds-chave{appearance:none;width:56px;height:32px;border-radius:16px;background:#8b968f;position:relative;transition:background .15s;margin:0}.ds-chave::after{content:'';position:absolute;width:26px;height:26px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .2s cubic-bezier(.16,1,.3,1)}.ds-chave:checked{background:#157a43}.ds-chave:checked::after{transform:translateX(24px)}.ds-chave:focus-visible{outline:3px solid #17201c;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A máquina original na mesa",
+    "overview": "O celular faz o papel da máquina de cartões que faltava na caixa. A tela inteira é o corpo do aparelho: plástico cinza, teclas off-white em relevo e um visor de LCD esverdeado. Quem já usou a original encontra M, flecha, K, números, C, 0 e ponto no mesmo lugar.\n\nO que é do jogo aparece no visor, em letras de segmentos. O que a máquina original não tinha, como confirmar, trocar e cancelar os Cartões, entra como mais uma tecla do mesmo plástico. A cor forte fica reservada para os Cartões, o que permite reconhecer de quem é cada lado.\n\nEste documento registra a tela aprovada na issue #13. O protótipo está na branch `prototype/tela-maquina` e as medidas em `px` equivalem a `dp`. Extrato, Propriedades, Propostas, Leilão e configuração da Partida ainda não têm tela definida.",
+    "keyCharacteristics": [
+      "Um aparelho só, em retrato, ocupando a tela toda.",
+      "Teclas físicas: relevo, sulco em volta e afundamento ao toque.",
+      "Visor como única fonte de informação do jogo.",
+      "Cor saturada só nos Cartões."
+    ],
+    "rules": [
+      {
+        "name": "A Regra da Cor do Jogador",
+        "body": "As seis cores só identificam Cartões. Nunca servem para estado, decoração ou botão.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra da Tecla Neutra",
+        "body": "Nenhuma tecla é colorida. Confirmar se destaca pela largura e pelo visto verde.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra do Sinal",
+        "body": "Pagador e Recebedor sempre levam `−` e `+` dentro do triângulo. A cor nunca informa sozinha.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra do Visor",
+        "body": "Texto do jogo no visor usa Visor14 em maiúsculas. Tecla e folha usam Archivo. As duas não se misturam na mesma superfície.",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra do Ponto",
+        "body": "Casas decimais usam ponto, como na máquina original: `1.75M`, nunca `1,75M`.",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra da Posição Original",
+        "body": "M, flecha, K, números, C, 0 e ponto não mudam de lugar. Função nova vai para o topo ou para o rodapé.",
+        "section": "layout"
+      },
+      {
+        "name": "A Regra do Visor Elástico",
+        "body": "Quando falta altura, quem encolhe é o visor. As teclas mantêm o tamanho.",
+        "section": "layout"
+      },
+      {
+        "name": "A Regra da Tecla que Afunda",
+        "body": "Toda tecla desce 2px ao toque. É a confirmação visual de que foi apertada.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do manter M, flecha, K, números, C, 0 e ponto na posição da máquina original.",
+      "Do escrever no visor o que falta fazer: \"Encoste o Cartão\", \"Digite o valor\", \"Escolha K ou M\".",
+      "Do usar \"Vez de Ana\", porque o app não sabe se o nome pede \"da\" ou \"do\".",
+      "Do mostrar o Cartão com cor e nome juntos.",
+      "Do respeitar a opção do Android de reduzir animações: os Saldos mudam sem placas voando."
+    ],
+    "donts": [
+      "Don't colorir teclas ou usar a cor de um Cartão em outra coisa.",
+      "Don't pedir para encostar o Cartão na tela: ele só lê por trás, no alto.",
+      "Don't criar tecla para apagar um dígito. Quem erra aperta C e digita de novo.",
+      "Don't usar vírgula decimal no visor.",
+      "Don't pôr o nome Monopoly ou o logotipo no corpo da máquina enquanto a issue #15 não decidir o uso da marca."
+    ]
+  }
+}
