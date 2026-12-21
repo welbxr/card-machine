@@ -26,6 +26,16 @@ _Avoid_: Chip, tag, conta
 Um jogo do início ao fim, com seus Jogadores, Saldos, Propriedades e configurações.
 _Avoid_: Jogo, sessão
 
+### Andamento
+
+**Vez**:
+O período em que um Jogador conduz a Partida, até que a vez seja passada ao próximo. Rolar de novo por causa de um duplo continua a mesma Vez.
+_Avoid_: Turno, rodada, jogada
+
+**Rodada**:
+Uma volta completa da mesa, com uma Vez de cada Jogador.
+_Avoid_: Turno, vez, ciclo
+
 ### Dinheiro
 
 **Saldo**:
@@ -55,7 +65,7 @@ Um terreno, transporte ou serviço público do tabuleiro que pode ter um Jogador
 _Avoid_: Bem, título, imóvel
 
 **Proposta**:
-Uma oferta de compra ou venda de Propriedade feita pelo Jogador da vez a outro Jogador.
+Uma oferta de compra ou venda de uma ou mais Propriedades feita pelo Jogador da vez a outro Jogador, por qualquer valor. São no máximo três por Vez.
 _Avoid_: Negociação, oferta, trade
 
 **Leilão**:
@@ -63,5 +73,5 @@ A disputa, com tempo limitado, por uma Propriedade sem dono. É opcional por Par
 _Avoid_: Deal, lance
 
 **Falência**:
-A saída de um Jogador que termina a sua vez com Saldo negativo. Suas Propriedades voltam a ficar sem dono.
+A saída de um Jogador que passa a vez com Saldo negativo ou que desiste da Partida. Suas Propriedades voltam a ficar sem dono.
 _Avoid_: Eliminação, derrota
