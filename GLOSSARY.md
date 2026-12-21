@@ -65,7 +65,7 @@ Um terreno, transporte ou serviço público do tabuleiro que pode ter um Jogador
 _Avoid_: Bem, título, imóvel
 
 **Proposta**:
-Uma oferta de compra ou venda de uma ou mais Propriedades feita pelo Jogador da vez a outro Jogador, por qualquer valor. São no máximo três por Vez.
+Uma oferta do Jogador da vez a outro Jogador para comprar, vender ou trocar uma ou mais Propriedades, com ou sem dinheiro. São no máximo três por Vez.
 _Avoid_: Negociação, oferta, trade
 
 **Leilão**:
