@@ -263,6 +263,11 @@ components:
     textColor: "#ffffff"
     rounded: "14px"
     padding: "8px 8px 8px 14px"
+  linha-classificacao:
+    backgroundColor: "#ffffff8c"
+    textColor: "{colors.folha-tinta}"
+    rounded: "12px"
+    padding: "10px 12px"
   relogio-leilao:
     backgroundColor: "{colors.lcd}"
     textColor: "{colors.lcd-tinta}"
@@ -342,7 +347,7 @@ As seis cores dos Cartões, na ordem dos chips. Cada uma tem a sua tinta, para o
 
 **A Regra do Papel.** Off-white e tinta de impressora existem só no Extrato. O recibo não usa amarelo: o papel amarelado pareceu velho demais.
 
-**A Regra do Vidro Discreto.** O vidro desfoca pouco: 4px nos painéis e 4px mais 2,7px por camada empilhada. A exceção é a Nova Partida, que abre sozinha e pede destaque: 9,5px. Brilho forte e borda luminosa foram testados e saíram; a borda só deixa passar o fundo.
+**A Regra do Vidro Discreto.** O vidro desfoca pouco: 4px nos painéis e 4px mais 2,7px por camada empilhada. A exceção são as folhas que abrem sozinhas e pedem destaque (Nova Partida, Sorteio e Resultado): 9,5px. Brilho forte e borda luminosa foram testados e saíram; a borda só deixa passar o fundo.
 
 ## Typography
 
@@ -424,7 +429,7 @@ A profundidade é a de um objeto: teclas saltam do corpo e o visor afunda nele. 
 - **Borda do corpo** (`corpo-borda`): luz na lateral esquerda e sombra na direita.
 - **Papel** (sem sombra): o recibo é plano. A separação vem do picote e do fundo que escurece, na proporção do quanto o papel subiu.
 - **Vidro** (`vidro-painel`): o painel desfoca a Máquina em 4px e escurece o resto da tela em 13%. Cada camada empilhada por cima desfoca 2,7px a mais.
-- **Vidro em destaque** (`vidro-destaque`): só na Nova Partida. O fundo escurece 40%, e o vidro desfoca 9,5px e clareia o que está atrás 1,45 vez, para o painel manter o mesmo brilho dos outros enquanto o resto da tela some.
+- **Vidro em destaque** (`vidro-destaque`): só nas folhas que abrem sozinhas: Nova Partida, Sorteio e Resultado. O fundo escurece 40%, e o vidro desfoca 9,5px e clareia o que está atrás 1,45 vez, para o painel manter o mesmo brilho dos outros enquanto o resto da tela some.
 - **Cartão cinza** (`cartao-cinza`): o mesmo relevo do corpo, com luz no canto de cima e sombra no de baixo, para os blocos do painel de Saldos e das Configurações.
 - **Título de posse** (`titulo`): sombra curta de cartão sobre a mesa.
 
@@ -457,6 +462,7 @@ Moldura escura, fundo oliva e texto em segmentos.
 - **Espera:** topo com a vez e o Saldo, e a frase grande.
 - **Transação:** as duas linhas, o recado e o valor.
 - **Recusa:** o recado aparece invertido, claro sobre escuro, por 2,6 segundos.
+- **Partida encerrada:** o topo diz "FIM DA PARTIDA", a frase grande "PARTIDA ENCERRADA", e a tecla grande vira **Ver resultado**. Um Cartão encostado é recusado com "Partida encerrada".
 - **Saldo negativo:** com a Transação pronta, se quem paga vai ficar negativo, o recado invertido diz "EDU FICA COM -1.3M" e fica até confirmar ou mudar o valor.
 
 ### Etiqueta do Cartão
@@ -512,7 +518,18 @@ Uma camada de vidro que não fecha pelo Voltar do Android nem tocando fora.
 Uma folha que sobe de baixo, em **vidro em destaque** (`painel-vidro-destaque`), e só fecha ao começar.
 - **Lista:** uma linha por Cartão encostado, em branco translúcido: a posição em segmentos, a etiqueta de cor, o campo do nome (`campo-nome`), ↑, ↓ e ✕. Vazia, mostra "Nenhum Cartão ainda" num quadro tracejado.
 - **Campo do nome:** branco, com contorno verde ao digitar. Um problema deixa o contorno vermelho e escreve o motivo embaixo: "Nome repetido".
-- **Pé:** o interruptor Partida com Leilão, o motivo de não poder começar e a tecla escura **Começar com Ana**, apagada até poder.
+- **Pé:** os interruptores Partida com Leilão e **Partida rápida** (com a explicação em letra pequena: "2 Propriedades sorteadas para cada um, hotel com 3 casas e fim na segunda Falência"), o motivo de não poder começar e a tecla escura **Começar com Ana**, apagada até poder.
+
+### Sorteio
+Só na Partida rápida, logo depois de Começar, no mesmo vidro em destaque, e só fecha pela tecla. Um cartão branco translúcido por Jogador: a etiqueta de cor, o nome e o Saldo que sobrou em LCD, e embaixo as 2 miniaturas sorteadas, cada uma com o preço pago em negrito. No pé, a tecla escura **Começar com Ana**.
+
+### Resultado
+Abre sozinho no fim da Partida, no vidro em destaque, e volta pela tecla Ver resultado.
+- **Título:** "Ana venceu!", ou "Empate entre Ana e Beto". Embaixo, em cinza: como terminou ("Fim da Partida", "Partida rápida" ou "Encerrada com apuração"), a duração e quantas Transações valeram.
+- **Classificação** (`linha-classificacao`): um cartão branco translúcido por Jogador, com a posição em segmentos, a etiqueta de cor, o nome e o patrimônio em LCD à direita. Embaixo, a conta em letra menor, só com o que não é zero: Dinheiro (em vermelho se negativo), Propriedades, Hipotecadas pela metade, Casas e Hotéis. O vencedor leva contorno verde de 3px.
+- **Quem faliu:** no fim da lista, apagado a 65%, com "saiu da Partida" no lugar do patrimônio.
+- **Pé:** a tecla escura **Nova Partida** e, embaixo, **Ver Extrato**.
+- **Rolagem:** com 6 Jogadores a folha passa da tela e rola com o dedo.
 
 ### Proposta
 Uma camada de vidro sobre o painel de Propriedades, com altura fixa de 88% da tela.
@@ -524,7 +541,7 @@ Uma camada de vidro sobre o painel de Propriedades, com altura fixa de 88% da te
 - **Fim:** o resultado, com os Saldos antes e depois, e abaixo "Devolva o celular para Ana" com o Cartão da Ana. O jogo só continua quando o Cartão da Ana encosta.
 
 ### Painel de Configurações
-Vidro que desce do topo, com o título e cada grupo em cartões cinza. **Sons** tem as três chaves: Leitura de Cartões, Teclas e Movimentação do Saldo. **Jogadores** tem um campo de nome por Jogador, com a etiqueta de cor, para corrigir um erro de digitação; um nome que não serve volta ao anterior, com o motivo. **Partida** tem Encerrar a Partida, que antes pergunta com o aviso do que será apagado e depois abre a Nova Partida.
+Vidro que desce do topo, com o título e cada grupo em cartões cinza. **Sons** tem as três chaves: Leitura de Cartões, Teclas e Movimentação do Saldo. **Jogadores** tem um campo de nome por Jogador, com a etiqueta de cor, para corrigir um erro de digitação; um nome que não serve volta ao anterior, com o motivo. **Partida** tem duas teclas: **Encerrar com apuração**, clara, que avisa que vence o maior patrimônio e abre o Resultado; e **Encerrar sem vencedor**, vermelha, que avisa o que será apagado e abre a Nova Partida. A confirmação troca a tecla por Voltar e Encerrar lado a lado. Com a Partida encerrada, o grupo mostra só **Ver resultado**. Quando o conteúdo passa da tela, como com 6 Jogadores, o arrasto para cima primeiro rola até o fim e só então fecha.
 
 ### Recibo do Extrato
 O Extrato sai como um recibo de papel térmico, em vez de folha.
@@ -532,7 +549,7 @@ O Extrato sai como um recibo de papel térmico, em vez de folha.
 - **Linha:** número de três dígitos e hora à esquerda, Pagador e "para" Recebedor no meio, valor à direita, sem Saldo. A mais recente vem primeiro, e os tracejados separam as linhas. A linha desfeita fica riscada (veja Desfazer).
 - **Etiqueta:** embaixo do Recebedor, em 14px, só quando a Máquina sabe o motivo: "COMPRA · DALLAS", "LEILÃO · DALLAS", "ALUGUEL · DALLAS" ("(DADOS 8)" no serviço), "HIPOTECA", "QUITAÇÃO", "2 CASAS", "HOTEL", "VENDA DE 2 CASAS" e "PROPOSTA". As Transações digitadas não levam etiqueta.
 - **Proposta:** uma entrada só, "ANA" e "COM BETO", com a etiqueta PROPOSTA e um item com ponto para o que cada lado entregou e para cada hipoteca paga ao Banco. À direita, a diferença em dinheiro ou "SEM DINHEIRO" em letra pequena, em duas linhas.
-- **Separador de Vez:** sem número, centralizado em cinza: "— VEZ DE BETO · 21:05 —". A Falência entra do mesmo jeito, em negrito: "EDU SAIU DA PARTIDA".
+- **Separador de Vez:** sem número, centralizado em cinza: "— VEZ DE BETO · 21:05 —". A Falência entra do mesmo jeito, em negrito: "EDU SAIU DA PARTIDA". O fim da Partida fecha a lista com "— FIM DA PARTIDA · 21:40 —", e a Partida rápida começa com as linhas "SORTEIO · DALLAS" antes da primeira Vez.
 - **Pé:** "*** FIM DO EXTRATO ***" e a tecla Fechar no mesmo papel, com relevo de 3px que afunda ao toque.
 - **Vazio:** "NENHUMA TRANSAÇÃO AINDA", centralizado. A lista mostra a Partida inteira, sem limite nem filtro, e só ela rola.
 - **Abrir:** pelo ícone, o papel sobe em sete solavancos em 0,7 segundo, como saindo da impressora. Pelo arrasto, segue o dedo.
@@ -548,7 +565,7 @@ Só a última ação da Vez se desfaz, inteira (issue #12).
 - **Depois:** uma Transação desfeita volta ao visor com os Cartões e o valor; uma Proposta desfeita troca o quadro final por "Proposta desfeita". Passar a vez esconde a barra e tira o Desfazer do Extrato.
 
 ### Interruptor
-Tecla basculante antiga, de 78 × 42px, numa moldura escura afundada. A metade da esquerda tem um **O** (desligado) e a da direita um **I** (ligado). A metade escolhida fica de pé, clara e com sombra para fora; a outra fica abaixada, com sombra para dentro e apagada a 62%. Usado nas três chaves de Sons e em Partida com Leilão.
+Tecla basculante antiga, de 78 × 42px, numa moldura escura afundada. A metade da esquerda tem um **O** (desligado) e a da direita um **I** (ligado). A metade escolhida fica de pé, clara e com sombra para fora; a outra fica abaixada, com sombra para dentro e apagada a 62%. Usado nas três chaves de Sons, em Partida com Leilão e em Partida rápida.
 
 ## Do's and Don'ts
 
