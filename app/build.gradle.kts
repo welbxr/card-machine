@@ -10,7 +10,7 @@ plugins {
 val keystoreFile = file("${System.getProperty("user.home")}/.android-keys/keystore.properties")
 val keystore = Properties().apply { if (keystoreFile.exists()) keystoreFile.inputStream().use(::load) }
 
-// Nome do ícone só neste computador: app.label no local.properties, que não entra no git.
+// Nome do ícone da versão de desenvolvimento neste computador: app.label no local.properties, fora do git.
 val localProps = rootProject.file("local.properties")
 val localLabel = Properties().apply { if (localProps.exists()) localProps.inputStream().use(::load) }
     .getProperty("app.label")
@@ -24,7 +24,7 @@ android {
         minSdk = 31
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
     }
 
     signingConfigs {
@@ -48,7 +48,8 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             signingConfig = signingConfigs.findByName("release")
-            manifestPlaceholders["appLabel"] = localLabel ?: "@string/app_name"
+            // O APK publicado leva sempre o nome do repositório, nunca o app.label local (#15).
+            manifestPlaceholders["appLabel"] = "@string/app_name"
         }
     }
 
