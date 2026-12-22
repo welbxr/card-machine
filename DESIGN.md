@@ -34,8 +34,16 @@ colors:
   folha-tinta: "#17201c"
   folha-botao: "#dfe4dd"
   folha-perigo: "#b5271a"
-  chave-ligada: "#157a43"
-  chave-desligada: "#8b968f"
+  folha-tinta-fraca: "#4a564f"
+  escolha: "#12a14a"
+  vidro: "#ffffff"
+  titulo-papel: "#f6f5f0"
+  titulo-tinta: "#141414"
+  carimbo: "#b01d12"
+  hotel: "#d62a1d"
+  interruptor-moldura: "#2b2f33"
+  interruptor-tecla: "#f7f3ea"
+  interruptor-abaixado: "#bdb6a8"
   papel: "#f8f6f0"
   papel-borda: "#eeebe3"
   papel-tinta: "#2a2724"
@@ -76,10 +84,11 @@ typography:
     fontFamily: "Archivo, sans-serif"
     fontSize: "22px"
     fontWeight: 700
-  tecla-topo:
-    fontFamily: "Archivo, sans-serif"
-    fontSize: "17px"
-    fontWeight: 600
+  saldo-lcd:
+    fontFamily: "Visor14, monospace"
+    fontSize: "26px"
+    fontWeight: 400
+    lineHeight: 1.2
   folha-titulo:
     fontFamily: "Archivo, sans-serif"
     fontSize: "26px"
@@ -104,17 +113,30 @@ typography:
     fontFamily: "Courier Prime, monospace"
     fontSize: "24px"
     fontWeight: 700
+  titulo-nome:
+    fontFamily: "Kumbh Sans, sans-serif"
+    fontSize: "18.5px"
+    fontWeight: 800
+    lineHeight: 1.08
+  titulo-corpo:
+    fontFamily: "Kumbh Sans, sans-serif"
+    fontSize: "16.5px"
+    fontWeight: 500
+    lineHeight: 1.25
 rounded:
   etiqueta: "4px"
   visor: "9px"
-  tecla-topo: "10px"
+  botao: "10px"
+  titulo: "6px"
+  interruptor: "8px"
+  cartao-cinza: "14px"
   tecla: "12px"
   tecla-unidade: "13px"
   folha: "16px"
   redonda: "50%"
   papel-botao: "6px"
 spacing:
-  topo: "8px"
+  respiro: "68px"
   rodape: "12px"
   fileira: "13px"
   corpo: "14px"
@@ -146,19 +168,6 @@ components:
     typography: "{typography.confirmar}"
     rounded: "{rounded.tecla}"
     height: "62px"
-  tecla-topo:
-    backgroundColor: "{colors.tecla}"
-    textColor: "{colors.tecla-tinta}"
-    typography: "{typography.tecla-topo}"
-    rounded: "{rounded.tecla-topo}"
-    padding: "0 14px 3px"
-    height: "44px"
-  tecla-icone:
-    backgroundColor: "{colors.tecla}"
-    textColor: "{colors.tecla-tinta}"
-    rounded: "{rounded.tecla-topo}"
-    width: "50px"
-    height: "44px"
   tecla-inativa:
     backgroundColor: "{colors.tecla-inativa}"
     textColor: "{colors.tecla-inativa-tinta}"
@@ -186,17 +195,17 @@ components:
   folha-botao:
     backgroundColor: "{colors.folha-botao}"
     textColor: "{colors.folha-tinta}"
-    rounded: "{rounded.tecla-topo}"
+    rounded: "{rounded.botao}"
     height: "58px"
   folha-botao-forte:
     backgroundColor: "{colors.folha-tinta}"
     textColor: "#ffffff"
-    rounded: "{rounded.tecla-topo}"
+    rounded: "{rounded.botao}"
     height: "58px"
   folha-botao-perigo:
     backgroundColor: "{colors.folha-perigo}"
     textColor: "#ffffff"
-    rounded: "{rounded.tecla-topo}"
+    rounded: "{rounded.botao}"
     height: "58px"
   recibo:
     backgroundColor: "{colors.papel}"
@@ -209,6 +218,41 @@ components:
     typography: "{typography.recibo-corpo}"
     rounded: "{rounded.papel-botao}"
     height: "58px"
+  painel-vidro:
+    backgroundColor: "{colors.vidro}"
+    textColor: "{colors.folha-tinta}"
+    rounded: "{rounded.folha}"
+    padding: "22px 16px 16px"
+  cartao-cinza:
+    backgroundColor: "{colors.corpo}"
+    textColor: "{colors.corpo-tinta}"
+    rounded: "{rounded.cartao-cinza}"
+    padding: "10px 12px"
+  saldo-lcd:
+    backgroundColor: "{colors.lcd}"
+    textColor: "{colors.lcd-tinta}"
+    typography: "{typography.saldo-lcd}"
+    rounded: "{rounded.etiqueta}"
+    padding: "3px 9px 1px"
+  titulo-de-posse:
+    backgroundColor: "{colors.titulo-papel}"
+    textColor: "{colors.titulo-tinta}"
+    typography: "{typography.titulo-corpo}"
+    rounded: "{rounded.titulo}"
+    padding: "12px"
+    width: "260px"
+    height: "390px"
+  folha-botao-escolha:
+    backgroundColor: "{colors.escolha}"
+    textColor: "#ffffff"
+    rounded: "{rounded.botao}"
+    height: "54px"
+  interruptor:
+    backgroundColor: "{colors.interruptor-moldura}"
+    textColor: "{colors.tecla-tinta}"
+    rounded: "{rounded.interruptor}"
+    width: "78px"
+    height: "42px"
 ---
 
 # Design System: Máquina
@@ -221,13 +265,16 @@ O celular faz o papel da máquina de cartões que faltava na caixa. A tela intei
 
 O que é do jogo aparece no visor, em letras de segmentos. O que a máquina original não tinha, como confirmar, trocar e cancelar os Cartões, entra como mais uma tecla do mesmo plástico. A cor forte fica reservada para os Cartões, o que permite reconhecer de quem é cada lado.
 
-Este documento registra a tela aprovada na issue #13 e o Extrato em forma de recibo. O protótipo está na branch `prototype/tela-maquina` e as medidas em `px` equivalem a `dp`. O conteúdo de cada linha do Extrato ainda depende da #14. Propriedades, Propostas, Leilão e configuração da Partida ainda não têm tela definida.
+Em volta da Máquina ficam quatro painéis, puxados pelas bordas: Extrato, Configurações, Saldos e Propriedades. Os painéis e as camadas por cima deles são de vidro, para a Máquina continuar visível atrás. As Propriedades aparecem como os títulos de posse do jogo, e é delas que nasce a Proposta.
+
+Este documento registra a tela aprovada na issue #13, o Extrato em forma de recibo e os painéis testados depois no protótipo, na branch `prototype/tela-maquina`. As medidas em `px` equivalem a `dp`. O conteúdo de cada linha do Extrato ainda depende da #14. Leilão e configuração da Partida ainda não têm tela definida.
 
 **Key Characteristics:**
 - Um aparelho só, em retrato, ocupando a tela toda.
 - Teclas físicas: relevo, sulco em volta e afundamento ao toque.
-- Visor como única fonte de informação do jogo.
-- Cor saturada só nos Cartões.
+- Visor como única fonte de informação do jogo; o que não cabe nele fica num painel a um arrasto.
+- Cor saturada só nos Cartões e nas faixas dos títulos de posse.
+- Vidro discreto nos painéis, para não perder a Máquina de vista.
 
 ## Colors
 
@@ -250,7 +297,12 @@ As seis cores dos Cartões, na ordem dos chips. Cada uma tem a sua tinta, para o
 - **Sulco** (`sulco`), **moldura** (`moldura`) e **fio da moldura** (`moldura-fio`): recorte em volta das teclas e do visor.
 - **Off-white das teclas** (`tecla`, `tecla-tinta`, `tecla-sombra`): todas as teclas, sem exceção.
 - **Tecla inativa** (`tecla-inativa`, `tecla-inativa-tinta`): quando a ação não está disponível.
-- **Folha** (`folha`, `folha-tinta`, `folha-botao`): perguntas e listas que sobem de baixo. `folha-perigo` marca a escolha que descarta tudo ou leva à Falência.
+- **Folha** (`folha`, `folha-tinta`, `folha-tinta-fraca`, `folha-botao`): perguntas que sobem de baixo e o texto dos painéis. `folha-perigo` marca a escolha que descarta tudo, devolve ao Banco, recusa uma Proposta ou leva à Falência.
+- **Vidro** (`vidro`): branco translúcido dos painéis e das camadas. Nos painéis, fica entre 18% e 30% de opacidade, com desfoque de 4px e borda branca a 22%. Nas camadas por cima deles, como a carta ampliada e a Proposta, sobe para 68% a 78%, para o texto continuar legível.
+- **Verde de escolha** (`escolha`): carta escolhida, tecla forte das camadas (Montar, Apresentar, Aceitar) e o selo "na vez". Não é cor de Jogador.
+- **Título de posse** (`titulo-papel`, `titulo-tinta`): o papel e a tinta das cartas de Propriedade. A faixa de cima leva a cor do grupo, que é do jogo e não de Jogador.
+- **Carimbo** (`carimbo`) e **hotel** (`hotel`): o carimbo HIPOTECADA, em vermelho, e o hotel desenhado sobre a carta. As casas usam `escolha`.
+- **Interruptor** (`interruptor-moldura`, `interruptor-tecla`, `interruptor-abaixado`): a moldura escura e as duas metades da tecla basculante das Configurações.
 - **Papel do recibo** (`papel`, `papel-borda`, `papel-tinta`, `papel-tinta-fraca`): o Extrato. Branco quente, um pouco mais escuro na borda de cima e no pé, com tinta quase preta e um cinza para hora, número e destino. `papel-botao` e `papel-botao-sombra` fazem a tecla Fechar no mesmo papel.
 
 ### Named Rules
@@ -262,13 +314,16 @@ As seis cores dos Cartões, na ordem dos chips. Cada uma tem a sua tinta, para o
 
 **A Regra do Papel.** Off-white e tinta de impressora existem só no Extrato. O recibo não usa amarelo: o papel amarelado pareceu velho demais.
 
+**A Regra do Vidro Discreto.** O vidro desfoca pouco: 4px nos painéis e 4px mais 2,7px por camada empilhada. Brilho forte e borda luminosa foram testados e saíram; a borda só deixa passar o fundo.
+
 ## Typography
 
 **Display Font:** Visor14 (com `monospace` de reserva)
 **Body Font:** Archivo (com `sans-serif` de reserva)
 **Receipt Font:** Courier Prime (com `monospace` de reserva)
+**Title Deed Font:** Kumbh Sans (com `sans-serif` de reserva)
 
-**Character:** Visor14 é uma fonte de 14 segmentos com acentos do português, zero sem risco e diagonais reforçadas em K, M, N, R, V e Z. Archivo faz o papel da letra impressa nas teclas: larga, firme e sem enfeite. Courier Prime é a letra de máquina de escrever do recibo, em maiúsculas, com algarismos de largura fixa para os valores alinharem.
+**Character:** Visor14 é uma fonte de 14 segmentos com acentos do português, zero sem risco e diagonais reforçadas em K, M, N, R, V e Z. Archivo faz o papel da letra impressa nas teclas: larga, firme e sem enfeite. Courier Prime é a letra de máquina de escrever do recibo, em maiúsculas, com algarismos de largura fixa para os valores alinharem. Kumbh Sans reproduz a letra geométrica impressa nos títulos de posse do jogo.
 
 ### Hierarchy
 - **Valor** (`visor-valor`): o valor da Transação, alinhado à direita na base do visor, sobre sete dígitos apagados com 7% de opacidade.
@@ -276,12 +331,14 @@ As seis cores dos Cartões, na ordem dos chips. Cada uma tem a sua tinta, para o
 - **Linha** (`visor-linha`): nome e Saldo de cada lado. Nome com mais de 11 letras cai para 16.5px.
 - **Topo** (`visor-topo`): de quem é a vez e, na espera, o Saldo dessa pessoa.
 - **Recado** (`visor-recado`): a orientação do momento, em até duas linhas.
-- **Tecla** (`tecla`), **Confirmar** (`confirmar`) e **teclas do topo** (`tecla-topo`): o que está impresso no aparelho.
-- **Folha** (`folha-titulo`, `folha-corpo`): perguntas, Saldos e Sons.
+- **Tecla** (`tecla`) e **Confirmar** (`confirmar`): o que está impresso no aparelho.
+- **Folha** (`folha-titulo`, `folha-corpo`): perguntas, painéis e camadas.
+- **Saldo em LCD** (`saldo-lcd`): o Saldo de cada Jogador no painel de Saldos. Ao lado do título da Proposta, cai para 22px.
+- **Título de posse** (`titulo-nome`, `titulo-corpo`): nome da Propriedade em maiúsculas dentro da faixa, tabela de aluguel e valores. A regra do pé cai para 8.6px.
 - **Recibo** (`recibo-titulo`, `recibo-corpo`, `recibo-valor`): o título EXTRATO espaçado, as linhas de cada Transação e o valor à direita. Hora, número e destino descem para 14 a 16px.
 
 ### Named Rules
-**A Regra do Visor.** Texto do jogo no visor usa Visor14 em maiúsculas. Tecla e folha usam Archivo. O recibo usa só Courier Prime. Nenhuma superfície mistura duas delas.
+**A Regra do Visor.** Texto do jogo no visor usa Visor14 em maiúsculas. Tecla e folha usam Archivo. O recibo usa só Courier Prime, e o título de posse só Kumbh Sans. Nenhuma superfície mistura duas delas; o Saldo em LCD é um pedaço de visor dentro da folha.
 
 **A Regra do Ponto.** Casas decimais usam ponto, como na máquina original: `1.75M`, nunca `1,75M`.
 
@@ -289,10 +346,11 @@ As seis cores dos Cartões, na ordem dos chips. Cada uma tem a sua tinta, para o
 
 Uma coluna em retrato, com 14px de margem lateral e 14px entre os blocos. De cima para baixo:
 
-1. **Topo** (54px): quatro teclas de ícone à esquerda (Saldos, Sons, Propriedades e Extrato) e Passar a vez à direita, com 8px entre elas.
+1. **Respiro de cima** (68px): espaço livre, sem teclas. O que ficava ali passou para os gestos e para o rodapé.
 2. **Visor**: ocupa toda a altura que sobra. É o único bloco flexível.
 3. **Teclado**: três colunas iguais, teclas centralizadas em cada uma, 13px entre as fileiras.
 4. **Rodapé** (62px): três teclas na proporção 20/20/60, com 12px entre elas.
+5. **Respiro de baixo** (68px): igual ao de cima, para a tela ficar simétrica.
 
 | Teclado | Coluna 1 | Coluna 2 | Coluna 3 |
 |---|---|---|---|
@@ -301,20 +359,31 @@ Uma coluna em retrato, com 14px de margem lateral e 14px entre os blocos. De cim
 | Fileira 3 | 4 | 5 | 6 |
 | Fileira 4 | 1 | 2 | 3 |
 | Fileira 5 | C | 0 | ponto |
-| **Rodapé** | Bloqueio (20%) | Trocar (20%) | Confirmar (60%) |
+| **Rodapé** | Bloqueio (20%) | Trocar (20%) | Confirmar ou Passar a vez (60%) |
 
-Dentro do visor: topo com fio de 2px embaixo, linha de quem paga, linha de quem recebe (50px cada), recado e, preso à base, o valor. Cada linha tem triângulo (30px), etiqueta do Cartão (34px), nome (o que sobra) e Saldo, com 7px entre eles.
+Dentro do visor: topo com fio de 2px embaixo, linha de quem paga, linha de quem recebe (50px cada), recado e, preso à base, o valor. O recado só aparece com o aviso de recusa; não há dicas fixas no visor. Cada linha tem triângulo (30px), etiqueta do Cartão (34px), nome (o que sobra) e Saldo, com 7px entre eles.
 
 O Cartão é lido por trás do celular, no alto. Por isso as ações ficam embaixo, ao alcance do polegar, e servem também com o celular em pé num suporte.
 
-A medida de referência é o POCO X4 GT, com 431 × 885px de página. Nada foi testado em telas mais baixas ou largas. O protótipo tem ainda uma barra preta de 44px no topo, que não faz parte do design.
+A medida de referência é o POCO X4 GT, com 431 × 885px de página. Nada foi testado em telas mais baixas ou largas. O protótipo tem ainda uma barra preta de 44px no topo, com os Cartões simulados, que não faz parte do design.
+
+**Painéis.** Cada borda da Máquina guarda um painel:
+
+| Arrasto na Máquina | Painel | De onde entra |
+|---|---|---|
+| Para cima | Extrato | De baixo, como recibo |
+| Para baixo | Configurações | De cima, com a largura da tela |
+| Para a direita | Saldos | Da esquerda, com 88% da largura (até 400px) |
+| Para a esquerda | Propriedades | Da direita, com 88% da largura (até 400px) |
+
+Saldos e Propriedades ocupam a altura toda, e a faixa da Máquina que sobra ao lado continua à vista.
 
 ### Named Rules
-**A Regra da Posição Original.** M, flecha, K, números, C, 0 e ponto não mudam de lugar. Função nova vai para o topo ou para o rodapé.
+**A Regra da Posição Original.** M, flecha, K, números, C, 0 e ponto não mudam de lugar. Função nova vai para o rodapé ou para um painel; o topo fica livre.
 
 **A Regra do Visor Elástico.** Quando falta altura, quem encolhe é o visor. As teclas mantêm o tamanho.
 
-**A Regra do Arrasto.** Na Máquina, arrastar de baixo para cima puxa o Extrato; no recibo, arrastar para baixo devolve à Máquina. O papel segue o dedo e decide ao soltar: passou de 30% da altura ou saiu num gesto rápido, completa; senão, volta. Um arrasto que começa numa tecla não a aperta.
+**A Regra do Arrasto.** Cada painel abre arrastando a Máquina na direção dele e fecha com o gesto contrário. O painel segue o dedo e decide ao soltar: passou de 30% do tamanho ou saiu num gesto rápido, completa; senão, volta. Um arrasto que começa numa tecla não a aperta. Com a lista rolada, arrastar rola a lista em vez de fechar. Gestos dentro de uma camada não mexem no painel.
 
 ## Elevation & Depth
 
@@ -326,6 +395,9 @@ A profundidade é a de um objeto: teclas saltam do corpo e o visor afunda nele. 
 - **Visor afundado** (`visor-afundado`): sombra interna a partir do alto.
 - **Borda do corpo** (`corpo-borda`): luz na lateral esquerda e sombra na direita.
 - **Papel** (sem sombra): o recibo é plano. A separação vem do picote e do fundo que escurece, na proporção do quanto o papel subiu.
+- **Vidro** (`vidro-painel`): o painel desfoca a Máquina em 4px e escurece o resto da tela em 13%. Cada camada empilhada por cima desfoca 2,7px a mais.
+- **Cartão cinza** (`cartao-cinza`): o mesmo relevo do corpo, com luz no canto de cima e sombra no de baixo, para os blocos do painel de Saldos e das Configurações.
+- **Título de posse** (`titulo`): sombra curta de cartão sobre a mesa.
 
 ### Named Rules
 **A Regra da Tecla que Afunda.** Toda tecla desce 2px ao toque. É a confirmação visual de que foi apertada.
@@ -333,6 +405,8 @@ A profundidade é a de um objeto: teclas saltam do corpo e o visor afunda nele. 
 ## Shapes
 
 Cantos suaves de plástico moldado: 12px nas teclas, 13px em M e K e 10px nas do topo. A flecha e o C são círculos de 64px, como na original. O visor tem canto de 9px dentro de uma moldura de 9px. O recibo não tem canto arredondado: a borda de cima é picotada em dentes de 16 × 8px, como papel destacado da impressora.
+
+O título de posse tem canto de 6px e uma moldura preta interna de 1.6px, a 9px da borda; nenhum texto da carta passa dessa moldura. Os blocos cinza têm canto de 14px.
 
 Triângulos só existem para `−` e `+`. O lado vazio usa o contorno tracejado de um Cartão. Ícones são traçados de 2px com pontas redondas; a flecha do Início é a exceção, com ponta cheia para a esquerda e cauda em V que afina até as pontas.
 
@@ -346,8 +420,7 @@ Teclas de plástico, táteis e sem cor.
 - **Flecha:** redonda. Lança 2M como recebimento do Início.
 - **Bloqueio:** círculo cortado. Cancela os Cartões; com dois, pergunta qual sai.
 - **Trocar:** duas setas verticais opostas. Inverte Pagador e Recebedor.
-- **Teclas de ícone do topo:** 50 × 44px, só com o desenho e o nome lido pelo leitor de tela. Saldos é uma pilha de moedas, Sons um alto-falante, Propriedades uma casa com a porta aberta embaixo e Extrato um recibo com o canto dobrado e a borda de baixo picotada.
-- **Confirmar:** visto verde e texto. Inativa até a Transação estar completa; se tocada antes, o visor diz o que falta.
+- **Confirmar e Passar a vez:** a tecla larga do rodapé. Sem valor digitado e sem Cartão encostado, vira **Passar a vez**, com uma seta. Com valor ou Cartão, volta a ser **Confirmar**, com o visto verde. Confirmar fica inativa até a Transação estar completa; se tocada antes, o visor diz o que falta.
 - **Estados:** repouso, apertada e inativa. O foco por teclado usa contorno de 3px.
 
 ### Visor
@@ -360,13 +433,49 @@ Moldura escura, fundo oliva e texto em segmentos.
 Retângulo na cor do Jogador, com contorno interno fino para o amarelo não sumir no visor. Sem Cartão, vira tracejado, com "Banco" ou "Falta" e o nome de quem está na vez.
 
 ### Leitura do Cartão
-O Cartão desce de cima e cobre o visor com a cor e o nome do dono. Depois de uma pausa, encolhe até virar a etiqueta da linha. Dura 1 segundo.
+A réplica do Cartão desce do topo da tela, um pouco inclinada, e para a 56% da altura. Depois de uma pausa, encolhe até virar a etiqueta de cor ao lado do nome, na linha em que entrou. Dura 1,5 segundo.
 
 ### Dinheiro em movimento
 Ao confirmar, uma placa escura com `-valor` vai do Pagador ao centro, e outra com `+valor` vai do centro ao Recebedor. O Saldo de cada um conta junto. São cerca de 2,2 segundos entre dois Jogadores, sem ler Cartões até acabar.
 
 ### Folhas
-Painel claro que sobe de baixo, com cantos de 16px no alto. Título, uma escolha por linha e "Voltar" ou "Fechar" por último. Serve para Saldos, Sons, Propriedades, Passar a vez e a pergunta de qual Cartão sai.
+Painel claro que sobe de baixo, com cantos de 16px no alto. Título, uma escolha por linha e "Voltar" ou "Fechar" por último. Serve para Passar a vez e a pergunta de qual Cartão sai.
+
+### Painel de Saldos
+Vidro vindo da esquerda. O título e cada Jogador ficam em **cartões cinza** do mesmo plástico da Máquina: o Cartão em miniatura, o nome, os selos "na vez" e "na cadeia", e o Saldo num pedaço de visor LCD (`saldo-lcd`). Saldo negativo fica em vermelho.
+
+### Painel de Propriedades
+Vidro vindo da direita, com uma seção por Jogador: etiqueta de cor, nome e quantas Propriedades tem. As cartas ficam em três colunas, como miniaturas do título de posse.
+- **Jogador da vez:** leva o selo verde "na vez" e, no fim das cartas dele, a carta tracejada **+ Comprou?**, que abre a lista das Propriedades do Banco. Só ele adiciona e mexe nas próprias Propriedades.
+- **Outros Jogadores:** as cartas só ampliam para ver. Quem não tem nenhuma mostra "Nenhuma Propriedade".
+- **Tocar** amplia a carta. **Segurar** escolhe a carta para uma Proposta; sem soltar, **arrastar** por cima de outras faz o mesmo com elas, e perto da borda o painel rola sozinho. Com alguma escolhida, um toque simples também escolhe ou desfaz.
+- **Carta escolhida:** contorno verde de 7px e um visto num círculo verde no canto.
+- **Barra de seleção:** presa ao pé do painel, escura, com "Ana entrega 3 · recebe 2", Limpar e Montar Proposta. Também mostra por que uma carta não pode entrar.
+- **Desfazer:** depois de adicionar ou devolver uma Propriedade, uma barra escura igual oferece Desfazer por 6 segundos.
+
+### Título de posse
+A carta de 260 × 390px reproduz o título do jogo, com "TÍTULO DE POSSE", o nome na faixa da cor do grupo, a tabela de aluguel, o valor da hipoteca, o custo da casa e a regra do grupo no pé. Aeroportos e companhias usam a versão com desenho no lugar da faixa. A miniatura é a mesma carta reduzida a 42%.
+- **Casas:** casinhas verdes numa plaqueta branca no pé da carta, até quatro. A quinta troca todas por um hotel vermelho.
+- **Hipotecada:** a carta fica cinza e apagada, com o carimbo HIPOTECADA inclinado em vermelho por cima.
+
+### Carta ampliada
+Tocar na miniatura faz a carta crescer do lugar dela até ocupar a tela, sobre um fundo escurecido; tocar de novo a devolve ao mesmo lugar. Embaixo, um painel de vidro com o dono e as ações:
+- **Casas:** − e +, de 0 a 4 e depois o hotel. O número é um rascunho; ao voltar, uma camada pergunta "Deseja comprar 2 casas?" com o Saldo antes e depois.
+- **Hipotecar** ou **Quitar hipoteca**, sempre com uma camada de confirmação que mostra quanto entra ou sai e o Saldo antes e depois.
+- **Devolver ao Banco:** pede um segundo toque, com o texto "Toque de novo para devolver".
+- **Carta de outro Jogador:** só o dono e "Só para ver", sem botões.
+
+### Proposta
+Uma camada de vidro sobre o painel de Propriedades, com altura fixa de 88% da tela.
+- **Topo fixo:** o título "Proposta" e, à direita, o Saldo de quem monta em LCD; embaixo, de quem para quem e quantas Propostas restam na Vez.
+- **Miolo com rolagem:** as duas colunas "Ana entrega" e "Beto entrega", com as Propriedades e o dinheiro de cada lado, e o resumo do que se move. É a única parte que rola.
+- **Pé fixo:** o teclado do dinheiro, quando aberto, o motivo de um bloqueio, em vermelho, e Voltar e Apresentar.
+- **Hipotecada:** etiqueta "hipotecada" e, para quem decide, os botões Quitar e Só 10% com o rótulo "Ana decide". Do outro lado, "Beto decide ao abrir · previsto 10%".
+- **Passar o celular:** o nome e a réplica do Cartão de quem recebe, balançando. Os termos ficam desfocados em 18px, com um cadeado escuro por cima e o pedido para encostar o Cartão. O Cartão certo abre os termos e mostra Recusar e Aceitar; o errado mostra "Este Cartão não é de Beto".
+- **Fim:** o resultado, com os Saldos antes e depois, e abaixo "Devolva o celular para Ana" com o Cartão da Ana. O jogo só continua quando o Cartão da Ana encosta.
+
+### Painel de Configurações
+Vidro que desce do topo, com o título e cada grupo em cartões cinza. **Sons** tem as três chaves: Leitura de Cartões, Teclas e Movimentação do Saldo. **Partida** tem Encerrar a Partida, que antes pergunta com o aviso do que será apagado.
 
 ### Recibo do Extrato
 O Extrato sai como um recibo de papel térmico, em vez de folha.
@@ -378,8 +487,8 @@ O Extrato sai como um recibo de papel térmico, em vez de folha.
 - **Fechar:** arrastando para baixo, pela tecla Fechar ou tocando fora. O papel desce em 0,24 segundo.
 - **Rolagem:** só a lista rola. Com ela fora do topo, arrastar para baixo rola a lista em vez de fechar.
 
-### Chave liga e desliga
-56 × 32px, verde quando ligada. Usada nos três controles de Sons.
+### Interruptor
+Tecla basculante antiga, de 78 × 42px, numa moldura escura afundada. A metade da esquerda tem um **O** (desligado) e a da direita um **I** (ligado). A metade escolhida fica de pé, clara e com sombra para fora; a outra fica abaixada, com sombra para dentro e apagada a 62%. Usado nas três chaves de Sons.
 
 ## Do's and Don'ts
 
@@ -388,7 +497,9 @@ O Extrato sai como um recibo de papel térmico, em vez de folha.
 - **Do** escrever no visor o que falta fazer: "Encoste o Cartão", "Digite o valor", "Escolha K ou M".
 - **Do** usar "Vez de Ana", porque o app não sabe se o nome pede "da" ou "do".
 - **Do** mostrar o Cartão com cor e nome juntos.
-- **Do** respeitar a opção do Android de reduzir animações: os Saldos mudam sem placas voando, e o recibo aparece e some sem deslizar.
+- **Do** respeitar a opção do Android de reduzir animações: os Saldos mudam sem placas voando, e o recibo e os painéis aparecem e somem sem deslizar.
+- **Do** pedir o Cartão de quem decide: o de quem recebe para abrir a Proposta, e o de quem está na vez para continuar o jogo.
+- **Do** manter fixos o título e os botões de uma camada comprida; só a lista rola.
 
 ### Don't:
 - **Don't** colorir teclas ou usar a cor de um Cartão em outra coisa.
@@ -396,4 +507,6 @@ O Extrato sai como um recibo de papel térmico, em vez de folha.
 - **Don't** criar tecla para apagar um dígito. Quem erra aperta C e digita de novo.
 - **Don't** usar vírgula decimal no visor.
 - **Don't** usar Courier Prime ou o papel fora do Extrato.
-- **Don't** pôr o nome Monopoly ou o logotipo no corpo da máquina enquanto a issue #15 não decidir o uso da marca.
+- **Don't** deixar texto do título de posse passar da moldura interna da carta.
+- **Don't** aumentar o desfoque do vidro a ponto de esconder a Máquina atrás dos painéis.
+- **Don't** pôr o nome Monopoly ou o logotipo no corpo da máquina, no Cartão ou no título de posse enquanto a issue #15 não decidir o uso da marca. O Cartão leva "BANCO".
