@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T06:46:01Z",
+  "generatedAt": "2026-12-22T07:06:36Z",
   "title": "Design System: Máquina",
   "extensions": {
     "colorMeta": {
@@ -835,7 +835,7 @@
       {
         "name": "vidro-destaque",
         "value": "backdrop-filter: blur(9.5px) saturate(1.1) brightness(1.45); ::backdrop #0006",
-        "purpose": "Nova Partida: o fundo escurece 40% e o vidro clareia o que está atrás na mesma proporção, para o painel manter o brilho."
+        "purpose": "Nova Partida, Sorteio e Resultado: o fundo escurece 40% e o vidro clareia o que está atrás na mesma proporção, para o painel manter o brilho."
       }
     ],
     "motion": [
@@ -994,6 +994,14 @@
       "description": "Aparece por 6 segundos depois de cada ação; Desfazer não pede Cartão, e arrastar para os lados a dispensa.",
       "html": "<div class=\"ds-desfaz\"><p>Ana pagou 1M a Beto</p><button>Desfazer</button></div>",
       "css": ".ds-desfaz{display:flex;align-items:center;gap:10px;width:380px;padding:8px 8px 8px 14px;border-radius:14px;background:#17201ce6;color:#fff;font:500 15px/1.3 Archivo,sans-serif;box-shadow:0 6px 20px #0005;touch-action:none}.ds-desfaz p{flex:1;margin:0}.ds-desfaz button{height:44px;padding:0 14px;border:0;border-radius:10px;background:#ffd27a;color:#17201c;font:700 16px Archivo,sans-serif}"
+    },
+    {
+      "name": "Linha da classificação",
+      "kind": "custom",
+      "refersTo": "linha-classificacao",
+      "description": "Um Jogador no Resultado: posição, etiqueta de cor, nome, patrimônio em LCD e a conta aberta; o vencedor leva contorno verde.",
+      "html": "<div class=\"ds-class\"><header><span class=\"ds-pos\">1</span><i style=\"background:#ffff00\"></i><b>Ana</b><span class=\"ds-lcd\">17.6M</span></header><ul><li><span>Dinheiro</span><b>15M</b></li><li><span>Propriedades</span><b>2.6M</b></li></ul></div>",
+      "css": ".ds-class{width:380px;padding:10px 12px;border-radius:12px;background:#ffffff8c;box-shadow:inset 0 0 0 3px #12a14a;font:500 16px Archivo,sans-serif;color:#17201c}.ds-class header{display:flex;align-items:center;gap:10px}.ds-class b{font-size:19px}.ds-pos{width:22px;font:22px/1 Visor14,monospace;text-align:center}.ds-class i{width:30px;height:20px;border-radius:4px;box-shadow:inset 0 0 0 1.5px #0003}.ds-lcd{margin-left:auto;font:22px/1.15 Visor14,monospace;background:#cbd8b4;color:#17231a;padding:3px 9px 1px;border-radius:4px;box-shadow:inset 0 2px 4px #17231a59}.ds-class ul{list-style:none;margin:8px 0 0;padding:0 0 0 32px;display:grid;gap:3px}.ds-class li{display:flex;justify-content:space-between;font-size:15px}.ds-class li b{font-size:15px}"
     }
   ],
   "narrative": {
@@ -1029,7 +1037,7 @@
       },
       {
         "name": "A Regra do Vidro Discreto",
-        "body": "O vidro desfoca pouco: 4px nos painéis e 4px mais 2,7px por camada empilhada. A exceção é a Nova Partida, que abre sozinha e pede destaque: 9,5px. Brilho forte e borda luminosa foram testados e saíram; a borda só deixa passar o fundo.",
+        "body": "O vidro desfoca pouco: 4px nos painéis e 4px mais 2,7px por camada empilhada. A exceção são as folhas que abrem sozinhas e pedem destaque (Nova Partida, Sorteio e Resultado): 9,5px. Brilho forte e borda luminosa foram testados e saíram; a borda só deixa passar o fundo.",
         "section": "colors"
       },
       {
