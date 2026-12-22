@@ -10,3 +10,27 @@ test('limites e apagar', () => { const s = L.novoEstado(); L.tocarCartao(s, 1); 
 test('passar a vez: só na espera; negativo sai', () => { const s = L.novoEstado(); L.tocarCartao(s, 1); assert.ok(!L.podePassar(s)); L.remover(s, 'todos'); s.vez = 5; L.passarVez(s); assert.equal(s.vez, 1); assert.equal(L.jog(s, 5), undefined); });
 test('formato', () => assert.deepEqual([2e6, 1.75e6, 350e3, -300e3, 0].map(L.fmt), ['2M', '1,75M', '350K', '−300K', '0']));
 test('C só limpa o valor; os Cartões ficam', () => { const s = L.novoEstado(); assert.equal(L.limparValor(s).tipo, 'nada'); L.tocarCartao(s, 1); L.tocarCartao(s, 2); t(s, '3', 'M'); L.limparValor(s); assert.deepEqual([s.paga, s.recebe, s.teclas.length], [1, 2, 0]); assert.equal(L.limparValor(s).tipo, 'nada'); assert.deepEqual([s.paga, s.recebe], [1, 2]); });
+test('falido: o Cartão é recusado com o nome', () => { const s = L.novoEstado(); s.vez = 5; L.passarVez(s); const e = L.tocarCartao(s, 5); assert.equal(e.msg, 'Edu saiu da Partida'); assert.equal(s.falidos[0].nome, 'Edu'); });
+test('aviso de Saldo negativo antes de confirmar', () => { const s = L.novoEstado(); s.vez = 4; L.tocarCartao(s, 4); t(s, '1', 'M'); assert.deepEqual(L.ficaNegativo(s), { nome: 'Maria Eduarda', fica: -360_000 }); L.limparValor(s); t(s, '5', '0', 'K'); assert.equal(L.ficaNegativo(s), null); });
+test('aluguel: grupo completo, casas, aeroportos, serviços e hipoteca', () => {
+  const a = { tipo: 'terreno', aluguel: [40e3, 200e3, 600e3, 1.8e6, 3.2e6, 4.5e6] }, b = { tipo: 'terreno', aluguel: [20e3] };
+  assert.equal(L.aluguel(a, { doDono: [a], doGrupo: [a, b] }), 40e3);
+  assert.equal(L.aluguel(a, { doDono: [a, b], doGrupo: [a, b] }), 80e3);
+  assert.equal(L.aluguel(a, { doDono: [a, b], doGrupo: [a, b], casas: 2 }), 600e3);
+  assert.equal(L.aluguel(a, { doDono: [a, b], doGrupo: [a, b], hipotecada: true }), 0);
+  const ar = () => ({ tipo: 'aeroporto', aluguel: [250e3, 500e3, 1e6, 2e6] }), x = ar();
+  assert.equal(L.aluguel(x, { doDono: [x, ar(), ar()] }), 1e6);
+  const sv = { tipo: 'servico' }, sv2 = { tipo: 'servico' };
+  assert.equal(L.aluguel(sv, { doDono: [sv], dados: 7 }), 280e3);
+  assert.equal(L.aluguel(sv, { doDono: [sv, sv2], dados: 7 }), 700e3);
+  assert.equal(L.preco({ hipoteca: 300e3 }), 600e3);
+});
+test('Nova Partida: nomes, limites e Saldo inicial', () => {
+  assert.equal(L.faltaParaComecar([{ id: 1, nome: 'Ana' }]), 'Encoste pelo menos 2 Cartões');
+  assert.equal(L.faltaParaComecar([{ id: 1, nome: 'Ana' }, { id: 3, nome: ' ana ' }]), 'Corrija os nomes marcados');
+  assert.equal(L.problemaNome('', ['Ana']), 'Falta o nome');
+  assert.equal(L.limpaNome('<b>Maria Eduarda Silva'), 'bMaria Eduarda');
+  const s = L.novaPartida([{ id: 6, nome: 'Zé ' }, { id: 2, nome: 'Bia' }], false);
+  assert.deepEqual(s.jogadores.map(j => [j.id, j.nome, j.saldo]), [[6, 'Zé', 15e6], [2, 'Bia', 15e6]]);
+  assert.equal(s.vez, 6); assert.equal(s.leilao, false);
+});
