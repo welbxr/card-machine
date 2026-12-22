@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-21T20:48:46Z",
+  "generatedAt": "2026-12-22T00:51:19Z",
   "title": "Design System: Máquina",
   "extensions": {
     "colorMeta": {
@@ -513,6 +513,96 @@
           "#c3ccc6",
           "#eaf0ec"
         ]
+      },
+      "papel": {
+        "role": "neutral",
+        "displayName": "Papel do recibo",
+        "canonical": "#f8f6f0",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262521",
+          "#43423d",
+          "#63615c",
+          "#84827d",
+          "#a7a59f",
+          "#cbc9c4",
+          "#efeeeb"
+        ]
+      },
+      "papel-borda": {
+        "role": "neutral",
+        "displayName": "Borda do papel",
+        "canonical": "#eeebe3",
+        "tonalRamp": [
+          "#0c0b08",
+          "#272520",
+          "#44423b",
+          "#64615a",
+          "#85827b",
+          "#a8a59d",
+          "#cbc9c3",
+          "#f0eeea"
+        ]
+      },
+      "papel-tinta": {
+        "role": "neutral",
+        "displayName": "Tinta de impressora",
+        "canonical": "#2a2724",
+        "tonalRamp": [
+          "#0c0b09",
+          "#272522",
+          "#45413e",
+          "#64605d",
+          "#85827e",
+          "#a8a4a0",
+          "#ccc8c5",
+          "#f0eeec"
+        ]
+      },
+      "papel-tinta-fraca": {
+        "role": "neutral",
+        "displayName": "Tinta fraca",
+        "canonical": "#5e5850",
+        "tonalRamp": [
+          "#0d0b08",
+          "#28241f",
+          "#474139",
+          "#666058",
+          "#888179",
+          "#aba49b",
+          "#cec8c1",
+          "#f2eee9"
+        ]
+      },
+      "papel-botao": {
+        "role": "neutral",
+        "displayName": "Tecla de papel",
+        "canonical": "#ebe7dc",
+        "tonalRamp": [
+          "#0c0b07",
+          "#27251e",
+          "#454239",
+          "#646158",
+          "#868278",
+          "#a9a59a",
+          "#ccc9c0",
+          "#f0eee8"
+        ]
+      },
+      "papel-botao-sombra": {
+        "role": "neutral",
+        "displayName": "Relevo da tecla de papel",
+        "canonical": "#d3ccbb",
+        "tonalRamp": [
+          "#0d0b05",
+          "#29251a",
+          "#474133",
+          "#676152",
+          "#888272",
+          "#aba594",
+          "#cec9bb",
+          "#f2eee5"
+        ]
       }
     },
     "typographyMeta": {
@@ -555,6 +645,18 @@
       "folha-corpo": {
         "displayName": "Corpo da folha",
         "purpose": "Opções e textos das folhas."
+      },
+      "recibo-titulo": {
+        "displayName": "Título do recibo",
+        "purpose": "EXTRATO no alto do recibo."
+      },
+      "recibo-corpo": {
+        "displayName": "Linha do recibo",
+        "purpose": "Pagador, Recebedor e textos do recibo."
+      },
+      "recibo-valor": {
+        "displayName": "Valor do recibo",
+        "purpose": "Valor de cada Transação no Extrato."
       }
     },
     "shadows": [
@@ -594,6 +696,16 @@
         "name": "dinheiro",
         "value": "cubic-bezier(.22,1,.36,1)",
         "purpose": "Placa do valor, 850 ms por passo; o Saldo conta em 750 ms."
+      },
+      {
+        "name": "impressao",
+        "value": "steps(7, end)",
+        "purpose": "Recibo subindo aos solavancos em 700 ms, aberto pelo ícone."
+      },
+      {
+        "name": "solta-papel",
+        "value": "cubic-bezier(.22,1,.36,1)",
+        "purpose": "Recibo completando ou desfazendo o arrasto em 240 ms."
       }
     ],
     "breakpoints": []
@@ -656,6 +768,14 @@
       "css": ".ds-folha{background:#f6f7f4;color:#17201c;padding:22px 18px 18px;border-radius:16px 16px 0 0;width:395px;max-width:100%}.ds-op{display:block;width:100%;min-height:58px;border:0;border-radius:10px;background:#dfe4dd;color:#17201c;margin-top:8px;font:600 19px/1.3 Archivo,sans-serif}.ds-op:hover{filter:brightness(.97)}.ds-op:active{filter:brightness(.92)}.ds-op:focus-visible{outline:3px solid #17201c;outline-offset:2px}.ds-perigo{background:#b5271a;color:#fff}"
     },
     {
+      "name": "Recibo do Extrato",
+      "kind": "custom",
+      "refersTo": "recibo",
+      "description": "Extrato em papel térmico com borda picotada.",
+      "html": "<div class=\"ds-recibo\"><header><h2>Extrato</h2><p>21/12/2026 21:46</p><p>2 Transações</p></header><ul><li><span>002<br>21:03</span><span><b>Banco</b><small>para Edu</small></span><strong>2M</strong></li><li><span>001<br>20:44</span><span><b>Ana</b><small>para Beto</small></span><strong>580K</strong></li></ul><p class=\"fim\">*** Fim do Extrato ***</p><button>Fechar</button></div>",
+      "css": ".ds-recibo{width:395px;max-width:100%;padding:30px 22px 18px;color:#2a2724;font:400 19px/1.35 'Courier Prime',monospace;text-transform:uppercase;background:linear-gradient(#eeebe3,#f8f6f0 40px,#f8f6f0 70%,#f1eee6);mask:conic-gradient(from 135deg at 50% 0,#000 90deg,#0000 0) 50% 0/16px 8px repeat-x,linear-gradient(#000 0 0) 0 7.5px/100% 100% no-repeat}.ds-recibo header{text-align:center;padding-bottom:14px;border-bottom:2px dashed #2a27248c}.ds-recibo h2{margin:0 0 6px;font-size:26px;letter-spacing:.24em}.ds-recibo header p{margin:0;font-size:16px;color:#5e5850}.ds-recibo ul{list-style:none;margin:0;padding:0}.ds-recibo li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1.5px dashed #2a272447}.ds-recibo li>span:first-child{font-size:14px;line-height:1.4;color:#5e5850}.ds-recibo li>span:nth-child(2){display:flex;flex-direction:column}.ds-recibo small{font-size:16px;color:#5e5850}.ds-recibo strong{margin-left:auto;font-size:24px}.ds-recibo .fim{text-align:center;font-size:15px;color:#5e5850;margin:14px 0 10px}.ds-recibo button{display:block;width:100%;min-height:58px;border:0;border-radius:6px;background:#ebe7dc;color:#2a2724;font:700 19px 'Courier Prime',monospace;text-transform:uppercase;letter-spacing:.12em;box-shadow:inset 0 -3px 0 #d3ccbb}.ds-recibo button:hover{background:#e6e1d4}.ds-recibo button:active{transform:translateY(2px);box-shadow:inset 0 -1px 0 #d3ccbb}.ds-recibo button:focus-visible{outline:3px solid #2a2724;outline-offset:2px}"
+    },
+    {
       "name": "Chave liga e desliga",
       "kind": "input",
       "refersTo": "chave-ligada",
@@ -666,7 +786,7 @@
   ],
   "narrative": {
     "northStar": "A máquina original na mesa",
-    "overview": "O celular faz o papel da máquina de cartões que faltava na caixa. A tela inteira é o corpo do aparelho: plástico cinza, teclas off-white em relevo e um visor de LCD esverdeado. Quem já usou a original encontra M, flecha, K, números, C, 0 e ponto no mesmo lugar.\n\nO que é do jogo aparece no visor, em letras de segmentos. O que a máquina original não tinha, como confirmar, trocar e cancelar os Cartões, entra como mais uma tecla do mesmo plástico. A cor forte fica reservada para os Cartões, o que permite reconhecer de quem é cada lado.\n\nEste documento registra a tela aprovada na issue #13. O protótipo está na branch `prototype/tela-maquina` e as medidas em `px` equivalem a `dp`. Extrato, Propriedades, Propostas, Leilão e configuração da Partida ainda não têm tela definida.",
+    "overview": "O celular faz o papel da máquina de cartões que faltava na caixa. A tela inteira é o corpo do aparelho: plástico cinza, teclas off-white em relevo e um visor de LCD esverdeado. Quem já usou a original encontra M, flecha, K, números, C, 0 e ponto no mesmo lugar.\n\nO que é do jogo aparece no visor, em letras de segmentos. O que a máquina original não tinha, como confirmar, trocar e cancelar os Cartões, entra como mais uma tecla do mesmo plástico. A cor forte fica reservada para os Cartões, o que permite reconhecer de quem é cada lado.\n\nEste documento registra a tela aprovada na issue #13 e o Extrato em forma de recibo. O protótipo está na branch `prototype/tela-maquina` e as medidas em `px` equivalem a `dp`. O conteúdo de cada linha do Extrato ainda depende da #14. Propriedades, Propostas, Leilão e configuração da Partida ainda não têm tela definida.",
     "keyCharacteristics": [
       "Um aparelho só, em retrato, ocupando a tela toda.",
       "Teclas físicas: relevo, sulco em volta e afundamento ao toque.",
@@ -690,8 +810,13 @@
         "section": "colors"
       },
       {
+        "name": "A Regra do Papel",
+        "body": "Off-white e tinta de impressora existem só no Extrato. O recibo não usa amarelo: o papel amarelado pareceu velho demais.",
+        "section": "colors"
+      },
+      {
         "name": "A Regra do Visor",
-        "body": "Texto do jogo no visor usa Visor14 em maiúsculas. Tecla e folha usam Archivo. As duas não se misturam na mesma superfície.",
+        "body": "Texto do jogo no visor usa Visor14 em maiúsculas. Tecla e folha usam Archivo. O recibo usa só Courier Prime. Nenhuma superfície mistura duas delas.",
         "section": "typography"
       },
       {
@@ -710,6 +835,11 @@
         "section": "layout"
       },
       {
+        "name": "A Regra do Arrasto",
+        "body": "Na Máquina, arrastar de baixo para cima puxa o Extrato; no recibo, arrastar para baixo devolve à Máquina. O papel segue o dedo e decide ao soltar: passou de 30% da altura ou saiu num gesto rápido, completa; senão, volta. Um arrasto que começa numa tecla não a aperta.",
+        "section": "layout"
+      },
+      {
         "name": "A Regra da Tecla que Afunda",
         "body": "Toda tecla desce 2px ao toque. É a confirmação visual de que foi apertada.",
         "section": "elevation"
@@ -720,13 +850,14 @@
       "Do escrever no visor o que falta fazer: \"Encoste o Cartão\", \"Digite o valor\", \"Escolha K ou M\".",
       "Do usar \"Vez de Ana\", porque o app não sabe se o nome pede \"da\" ou \"do\".",
       "Do mostrar o Cartão com cor e nome juntos.",
-      "Do respeitar a opção do Android de reduzir animações: os Saldos mudam sem placas voando."
+      "Do respeitar a opção do Android de reduzir animações: os Saldos mudam sem placas voando, e o recibo aparece e some sem deslizar."
     ],
     "donts": [
       "Don't colorir teclas ou usar a cor de um Cartão em outra coisa.",
       "Don't pedir para encostar o Cartão na tela: ele só lê por trás, no alto.",
       "Don't criar tecla para apagar um dígito. Quem erra aperta C e digita de novo.",
       "Don't usar vírgula decimal no visor.",
+      "Don't usar Courier Prime ou o papel fora do Extrato.",
       "Don't pôr o nome Monopoly ou o logotipo no corpo da máquina enquanto a issue #15 não decidir o uso da marca."
     ]
   }
