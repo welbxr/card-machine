@@ -113,6 +113,11 @@ typography:
     fontFamily: "Courier Prime, monospace"
     fontSize: "24px"
     fontWeight: 700
+  relogio:
+    fontFamily: "Visor14"
+    fontSize: "88px"
+    fontWeight: 400
+    lineHeight: 1
   titulo-nome:
     fontFamily: "Kumbh Sans, sans-serif"
     fontSize: "18.5px"
@@ -253,6 +258,24 @@ components:
     rounded: "{rounded.interruptor}"
     width: "78px"
     height: "42px"
+  relogio-leilao:
+    backgroundColor: "{colors.lcd}"
+    textColor: "{colors.lcd-tinta}"
+    typography: "{typography.relogio}"
+    rounded: "{rounded.botao}"
+    padding: "14px 0 18px"
+  campo-nome:
+    backgroundColor: "#ffffff"
+    textColor: "{colors.folha-tinta}"
+    typography: "{typography.folha-corpo}"
+    rounded: "{rounded.botao}"
+    height: "46px"
+    padding: "0 12px"
+  painel-vidro-destaque:
+    backgroundColor: "{colors.vidro}"
+    textColor: "{colors.folha-tinta}"
+    rounded: "{rounded.folha}"
+    padding: "22px 18px 18px"
 ---
 
 # Design System: Máquina
@@ -298,7 +321,7 @@ As seis cores dos Cartões, na ordem dos chips. Cada uma tem a sua tinta, para o
 - **Off-white das teclas** (`tecla`, `tecla-tinta`, `tecla-sombra`): todas as teclas, sem exceção.
 - **Tecla inativa** (`tecla-inativa`, `tecla-inativa-tinta`): quando a ação não está disponível.
 - **Folha** (`folha`, `folha-tinta`, `folha-tinta-fraca`, `folha-botao`): perguntas que sobem de baixo e o texto dos painéis. `folha-perigo` marca a escolha que descarta tudo, devolve ao Banco, recusa uma Proposta ou leva à Falência.
-- **Vidro** (`vidro`): branco translúcido dos painéis e das camadas. Nos painéis, fica entre 18% e 30% de opacidade, com desfoque de 4px e borda branca a 22%. Nas camadas por cima deles, como a carta ampliada e a Proposta, sobe para 68% a 78%, para o texto continuar legível.
+- **Vidro** (`vidro`): branco translúcido dos painéis e das camadas. Nos painéis, fica entre 18% e 30% de opacidade, com desfoque de 4px e borda branca a 22%. Na Nova Partida, o vidro fica em destaque (veja Elevation). Nas camadas por cima deles, como a carta ampliada e a Proposta, sobe para 68% a 78%, para o texto continuar legível.
 - **Verde de escolha** (`escolha`): carta escolhida, tecla forte das camadas (Montar, Apresentar, Aceitar) e o selo "na vez". Não é cor de Jogador.
 - **Título de posse** (`titulo-papel`, `titulo-tinta`): o papel e a tinta das cartas de Propriedade. A faixa de cima leva a cor do grupo, que é do jogo e não de Jogador.
 - **Carimbo** (`carimbo`) e **hotel** (`hotel`): o carimbo HIPOTECADA, em vermelho, e o hotel desenhado sobre a carta. As casas usam `escolha`.
@@ -314,7 +337,7 @@ As seis cores dos Cartões, na ordem dos chips. Cada uma tem a sua tinta, para o
 
 **A Regra do Papel.** Off-white e tinta de impressora existem só no Extrato. O recibo não usa amarelo: o papel amarelado pareceu velho demais.
 
-**A Regra do Vidro Discreto.** O vidro desfoca pouco: 4px nos painéis e 4px mais 2,7px por camada empilhada. Brilho forte e borda luminosa foram testados e saíram; a borda só deixa passar o fundo.
+**A Regra do Vidro Discreto.** O vidro desfoca pouco: 4px nos painéis e 4px mais 2,7px por camada empilhada. A exceção é a Nova Partida, que abre sozinha e pede destaque: 9,5px. Brilho forte e borda luminosa foram testados e saíram; a borda só deixa passar o fundo.
 
 ## Typography
 
@@ -361,7 +384,7 @@ Uma coluna em retrato, com 14px de margem lateral e 14px entre os blocos. De cim
 | Fileira 5 | C | 0 | ponto |
 | **Rodapé** | Bloqueio (20%) | Trocar (20%) | Confirmar ou Passar a vez (60%) |
 
-Dentro do visor: topo com fio de 2px embaixo, linha de quem paga, linha de quem recebe (50px cada), recado e, preso à base, o valor. O recado só aparece com o aviso de recusa; não há dicas fixas no visor. Cada linha tem triângulo (30px), etiqueta do Cartão (34px), nome (o que sobra) e Saldo, com 7px entre eles.
+Dentro do visor: topo com fio de 2px embaixo, linha de quem paga, linha de quem recebe (50px cada), recado e, preso à base, o valor. O recado só aparece com o aviso de recusa ou com o aviso de Saldo negativo; não há dicas fixas no visor. Cada linha tem triângulo (30px), etiqueta do Cartão (34px), nome (o que sobra) e Saldo, com 7px entre eles.
 
 O Cartão é lido por trás do celular, no alto. Por isso as ações ficam embaixo, ao alcance do polegar, e servem também com o celular em pé num suporte.
 
@@ -396,6 +419,7 @@ A profundidade é a de um objeto: teclas saltam do corpo e o visor afunda nele. 
 - **Borda do corpo** (`corpo-borda`): luz na lateral esquerda e sombra na direita.
 - **Papel** (sem sombra): o recibo é plano. A separação vem do picote e do fundo que escurece, na proporção do quanto o papel subiu.
 - **Vidro** (`vidro-painel`): o painel desfoca a Máquina em 4px e escurece o resto da tela em 13%. Cada camada empilhada por cima desfoca 2,7px a mais.
+- **Vidro em destaque** (`vidro-destaque`): só na Nova Partida. O fundo escurece 40%, e o vidro desfoca 9,5px e clareia o que está atrás 1,45 vez, para o painel manter o mesmo brilho dos outros enquanto o resto da tela some.
 - **Cartão cinza** (`cartao-cinza`): o mesmo relevo do corpo, com luz no canto de cima e sombra no de baixo, para os blocos do painel de Saldos e das Configurações.
 - **Título de posse** (`titulo`): sombra curta de cartão sobre a mesa.
 
@@ -428,6 +452,7 @@ Moldura escura, fundo oliva e texto em segmentos.
 - **Espera:** topo com a vez e o Saldo, e a frase grande.
 - **Transação:** as duas linhas, o recado e o valor.
 - **Recusa:** o recado aparece invertido, claro sobre escuro, por 2,6 segundos.
+- **Saldo negativo:** com a Transação pronta, se quem paga vai ficar negativo, o recado invertido diz "EDU FICA COM -1.3M" e fica até confirmar ou mudar o valor.
 
 ### Etiqueta do Cartão
 Retângulo na cor do Jogador, com contorno interno fino para o amarelo não sumir no visor. Sem Cartão, vira tracejado, com "Banco" ou "Falta" e o nome de quem está na vez.
@@ -442,16 +467,16 @@ Ao confirmar, uma placa escura com `-valor` vai do Pagador ao centro, e outra co
 Painel claro que sobe de baixo, com cantos de 16px no alto. Título, uma escolha por linha e "Voltar" ou "Fechar" por último. Serve para Passar a vez e a pergunta de qual Cartão sai.
 
 ### Painel de Saldos
-Vidro vindo da esquerda. O título e cada Jogador ficam em **cartões cinza** do mesmo plástico da Máquina: o Cartão em miniatura, o nome, os selos "na vez" e "na cadeia", e o Saldo num pedaço de visor LCD (`saldo-lcd`). Saldo negativo fica em vermelho.
+Vidro vindo da esquerda. O título e cada Jogador ficam em **cartões cinza** do mesmo plástico da Máquina: o Cartão em miniatura, o nome, os selos "na vez" e "na cadeia", e o Saldo num pedaço de visor LCD (`saldo-lcd`). Saldo negativo fica em vermelho. Quem faliu continua no fim da lista, com o Cartão apagado, o nome riscado e "saiu da Partida", sem Saldo.
 
 ### Painel de Propriedades
 Vidro vindo da direita, com uma seção por Jogador: etiqueta de cor, nome e quantas Propriedades tem. As cartas ficam em três colunas, como miniaturas do título de posse.
-- **Jogador da vez:** leva o selo verde "na vez" e, no fim das cartas dele, a carta tracejada **+ Comprou?**, que abre a lista das Propriedades do Banco. Só ele adiciona e mexe nas próprias Propriedades.
+- **Jogador da vez:** leva o selo verde "na vez" e, no fim das cartas dele, a carta tracejada **+ Comprar**, que abre a lista das Propriedades do Banco (veja Compra). Só ele compra e mexe nas próprias Propriedades.
 - **Outros Jogadores:** as cartas só ampliam para ver. Quem não tem nenhuma mostra "Nenhuma Propriedade".
 - **Tocar** amplia a carta. **Segurar** escolhe a carta para uma Proposta; sem soltar, **arrastar** por cima de outras faz o mesmo com elas, e perto da borda o painel rola sozinho. Com alguma escolhida, um toque simples também escolhe ou desfaz.
 - **Carta escolhida:** contorno verde de 7px e um visto num círculo verde no canto.
 - **Barra de seleção:** presa ao pé do painel, escura, com "Ana entrega 3 · recebe 2", Limpar e Montar Proposta. Também mostra por que uma carta não pode entrar.
-- **Desfazer:** depois de adicionar ou devolver uma Propriedade, uma barra escura igual oferece Desfazer por 6 segundos.
+- **Aviso:** depois de comprar, hipotecar, construir ou devolver, uma barra escura igual mostra o que mudou e o Saldo. Só a devolução ao Banco oferece Desfazer, por 6 segundos; o que o desfazer desfaz é a issue #12.
 
 ### Título de posse
 A carta de 260 × 390px reproduz o título do jogo, com "TÍTULO DE POSSE", o nome na faixa da cor do grupo, a tabela de aluguel, o valor da hipoteca, o custo da casa e a regra do grupo no pé. Aeroportos e companhias usam a versão com desenho no lugar da faixa. A miniatura é a mesma carta reduzida a 42%.
@@ -463,7 +488,27 @@ Tocar na miniatura faz a carta crescer do lugar dela até ocupar a tela, sobre u
 - **Casas:** − e +, de 0 a 4 e depois o hotel. O número é um rascunho; ao voltar, uma camada pergunta "Deseja comprar 2 casas?" com o Saldo antes e depois.
 - **Hipotecar** ou **Quitar hipoteca**, sempre com uma camada de confirmação que mostra quanto entra ou sai e o Saldo antes e depois.
 - **Devolver ao Banco:** pede um segundo toque, com o texto "Toque de novo para devolver".
-- **Carta de outro Jogador:** só o dono e "Só para ver", sem botões.
+- **Carta de outro Jogador:** o dono e a única ação, **Cobrar aluguel**, na tecla verde com o valor calculado ("Cobrar aluguel · 120K") e o motivo embaixo ("Beto tem o grupo completo: aluguel em dobro. Ana paga a Beto."). No serviço, no lugar da tecla, a grade verde de 2 a 12 pergunta quanto deram os dados. Hipotecada, a tecla aparece apagada, com "Hipotecada: sem aluguel". Ao cobrar, o painel fecha e o visor fica pronto para Confirmar, sem Cartão.
+
+### Compra
+A carta **+ Comprar** abre uma camada de vidro com as Propriedades do Banco em três colunas e o pedido "Toque na Propriedade em que Ana caiu".
+- **Pergunta:** uma camada de confirmação empilhada, "Comprar Dallas por 600K?", com o Saldo antes e depois e o que acontece se não comprar: "vai a leilão" ou "continua do Banco".
+- **Teclas:** Não comprar e Comprar, verde e maior, e embaixo Escolher outra. Sem Saldo, Comprar fica apagada, com "Saldo insuficiente: Ana tem 300K" em vermelho.
+
+### Leilão
+Uma camada de vidro que não fecha pelo Voltar do Android nem tocando fora.
+- **Topo:** "Leilão", o lance inicial em LCD à direita e o nome da Propriedade.
+- **Cronômetro** (`relogio-leilao`): um pedaço de visor largo, com os segundos em segmentos de 88px e uma barra escura no pé que encolhe com o tempo. Nos últimos 5 segundos, um bipe por segundo.
+- **Novo lance:** a tecla verde, de 76px de altura, a maior da camada. Volta o cronômetro a 15 segundos e conta os lances.
+- **Pé:** Voltar, só antes do primeiro lance, e "Encerrar (Ana)".
+- **Vendido:** o título "Vendido!", o pedido para quem ganhou encostar o Cartão e, depois do Cartão, o nome dele com o Saldo em LCD, o valor digitado num visor alinhado à direita e um teclado pequeno de três colunas. Uma recusa volta o cronômetro e mostra o motivo em vermelho.
+- **Fim:** o dono novo e o valor, com o Saldo antes e depois, e Fechar.
+
+### Nova Partida
+Uma folha que sobe de baixo, em **vidro em destaque** (`painel-vidro-destaque`), e só fecha ao começar.
+- **Lista:** uma linha por Cartão encostado, em branco translúcido: a posição em segmentos, a etiqueta de cor, o campo do nome (`campo-nome`), ↑, ↓ e ✕. Vazia, mostra "Nenhum Cartão ainda" num quadro tracejado.
+- **Campo do nome:** branco, com contorno verde ao digitar. Um problema deixa o contorno vermelho e escreve o motivo embaixo: "Nome repetido".
+- **Pé:** o interruptor Partida com Leilão, o motivo de não poder começar e a tecla escura **Começar com Ana**, apagada até poder.
 
 ### Proposta
 Uma camada de vidro sobre o painel de Propriedades, com altura fixa de 88% da tela.
@@ -475,7 +520,7 @@ Uma camada de vidro sobre o painel de Propriedades, com altura fixa de 88% da te
 - **Fim:** o resultado, com os Saldos antes e depois, e abaixo "Devolva o celular para Ana" com o Cartão da Ana. O jogo só continua quando o Cartão da Ana encosta.
 
 ### Painel de Configurações
-Vidro que desce do topo, com o título e cada grupo em cartões cinza. **Sons** tem as três chaves: Leitura de Cartões, Teclas e Movimentação do Saldo. **Partida** tem Encerrar a Partida, que antes pergunta com o aviso do que será apagado.
+Vidro que desce do topo, com o título e cada grupo em cartões cinza. **Sons** tem as três chaves: Leitura de Cartões, Teclas e Movimentação do Saldo. **Jogadores** tem um campo de nome por Jogador, com a etiqueta de cor, para corrigir um erro de digitação; um nome que não serve volta ao anterior, com o motivo. **Partida** tem Encerrar a Partida, que antes pergunta com o aviso do que será apagado e depois abre a Nova Partida.
 
 ### Recibo do Extrato
 O Extrato sai como um recibo de papel térmico, em vez de folha.
@@ -488,7 +533,7 @@ O Extrato sai como um recibo de papel térmico, em vez de folha.
 - **Rolagem:** só a lista rola. Com ela fora do topo, arrastar para baixo rola a lista em vez de fechar.
 
 ### Interruptor
-Tecla basculante antiga, de 78 × 42px, numa moldura escura afundada. A metade da esquerda tem um **O** (desligado) e a da direita um **I** (ligado). A metade escolhida fica de pé, clara e com sombra para fora; a outra fica abaixada, com sombra para dentro e apagada a 62%. Usado nas três chaves de Sons.
+Tecla basculante antiga, de 78 × 42px, numa moldura escura afundada. A metade da esquerda tem um **O** (desligado) e a da direita um **I** (ligado). A metade escolhida fica de pé, clara e com sombra para fora; a outra fica abaixada, com sombra para dentro e apagada a 62%. Usado nas três chaves de Sons e em Partida com Leilão.
 
 ## Do's and Don'ts
 
@@ -498,7 +543,8 @@ Tecla basculante antiga, de 78 × 42px, numa moldura escura afundada. A metade d
 - **Do** usar "Vez de Ana", porque o app não sabe se o nome pede "da" ou "do".
 - **Do** mostrar o Cartão com cor e nome juntos.
 - **Do** respeitar a opção do Android de reduzir animações: os Saldos mudam sem placas voando, e o recibo e os painéis aparecem e somem sem deslizar.
-- **Do** pedir o Cartão de quem decide: o de quem recebe para abrir a Proposta, e o de quem está na vez para continuar o jogo.
+- **Do** pedir o Cartão de quem decide: o de quem recebe para abrir a Proposta, o de quem está na vez para continuar o jogo e o de quem ganhou o Leilão.
+- **Do** mostrar o valor calculado na própria tecla, com o motivo embaixo, quando a Máquina faz a conta: "Cobrar aluguel · 120K".
 - **Do** manter fixos o título e os botões de uma camada comprida; só a lista rola.
 
 ### Don't:
