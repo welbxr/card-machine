@@ -8,7 +8,7 @@ const tela = $('#tela'), folha = $('#folha'), proto = $('#proto');
 // Linhas de exemplo para o recibo não abrir vazio; não mexem nos Saldos.
 const EXEMPLO_EXTRATO = [['Banco', 'Ana', 2e6, '20:41'], ['Ana', 'Beto', 580e3, '20:44'], ['Caio', 'Banco', 150e3, '20:47'], ['Beto', 'Maria Eduarda', 1.5e6, '20:52'], ['Edu', 'Caio', 60e3, '20:55'], ['Maria Eduarda', 'Banco', 2.08e6, '20:58'], ['Banco', 'Edu', 2e6, '21:03']]
   .map(([paga, recebe, valor, h], i) => ({ n: i + 1, hora: h, paga, recebe, valor, ex: true })).reverse();
-const extrato = [...EXEMPLO_EXTRATO];
+const extrato = [{ sep: 'Vez de Ana · 21:05' }, ...EXEMPLO_EXTRATO];
 const hora = d => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const tres = n => String(n).padStart(3, '0');
 // Só para a lista não abrir vazia; os dados reais saem da issue #3.
@@ -204,12 +204,22 @@ function trata(ev) {
   desenha();
   if (ev.tipo === 'lido') TELAS[v].leu?.(ev.id, tela.firstElementChild);
 }
-function registra(paga, recebe, valor, nota) {
-  extrato.unshift({ n: extrato.length + 1, hora: hora(new Date()), paga, recebe, valor, nota });
+// o Extrato (#14): Transações numeradas, com etiqueta quando a Máquina sabe o motivo; separadores de Vez e saídas sem número
+const proximo = () => extrato.filter(e => e.n).length + 1;
+function registra(paga, recebe, valor, nota, partes) {
+  extrato.unshift({ n: proximo(), hora: hora(new Date()), paga, recebe, valor, nota, partes });
 }
 function anota(valor) {
   const lado = id => id ? nome(id) : 'Banco';
-  extrato.unshift({ n: extrato.length + 1, hora: hora(new Date()), paga: lado(s.paga), recebe: lado(s.recebe), valor, nota: s.nota });
+  extrato.unshift({ n: proximo(), hora: hora(new Date()), paga: lado(s.paga), recebe: lado(s.recebe), valor, nota: s.nota });
+}
+const quantas = k => (k === 1 ? '1 Transação' : `${k} Transações`);
+const marcaVez = () => extrato.unshift({ sep: `Vez de ${nome(s.vez)} · ${hora(new Date())}` });
+function linhaDoExtrato(e) {
+  if (e.sep) return `<li class="sep">— ${e.sep} —</li>`;
+  if (e.saiu) return `<li class="saiu">${e.saiu} saiu da Partida</li>`;
+  const partes = (e.partes || []).map(x => `<small class="parte">${x}</small>`).join('');
+  return `<li class="${e.desfeita ? 'desfeita' : ''}"><span class="n">${tres(e.n)}<br>${e.hora}</span><span class="q"><b>${e.paga}</b><small>${e.partes ? 'com' : 'para'} ${e.recebe}</small>${e.nota ? `<small class="nota">${e.nota}</small>` : ''}${partes}${e.desfeita ? `<small class="nota">desfeita às ${e.desfeita}</small>` : ''}${e === desfazivel?.linhas[0] ? desfazNoExtrato() : ''}</span><strong>${e.valor ? F(e.valor) : '<span class="sem">sem dinheiro</span>'}</strong></li>`;
 }
 function tiraVoo() { document.querySelectorAll('.voo-cartao').forEach(e => e.remove()); }
 function cartao(id) {
@@ -224,8 +234,8 @@ function cartao(id) {
 /* ---------- folhas ---------- */
 const FOLHAS = {
   saldos: () => `<h2>Saldos</h2><div class="saldos">${s.jogadores.map(j => `<div class="linha"><div class="mini">${desenhoCartao(j)}</div><div><b>${j.nome}</b>${j.id === s.vez ? '<span>na vez</span>' : ''}${s.cadeia.includes(j.id) ? '<span>na cadeia</span>' : ''}<p class="lcd ${j.saldo < 0 ? 'neg' : ''}">${F(j.saldo)}</p></div></div>`).join('')}${s.falidos.map(j => `<div class="linha falido"><div class="mini">${desenhoCartao(j)}</div><div><b>${j.nome}</b><span>saiu da Partida</span></div></div>`).join('')}</div><button data-do="fecha">Fechar</button>`,
-  extrato: () => `<header><h2>Extrato</h2><p>${new Date().toLocaleDateString('pt-BR')} ${hora(new Date())}</p><p>${extrato.length === 1 ? '1 Transação' : `${extrato.length} Transações`}</p>${extrato.some(e => e.ex) ? `<p>001 a ${tres(EXEMPLO_EXTRATO.length)} são exemplo</p>` : ''}</header>
-    ${extrato.length ? `<ul class="rola">${extrato.map(e => `<li class="${e.desfeita ? 'desfeita' : ''}"><span class="n">${tres(e.n)}<br>${e.hora}</span><span class="q"><b>${e.paga}</b><small>para ${e.recebe}</small>${e.nota ? `<small class="nota">${e.nota}</small>` : ''}${e.desfeita ? `<small class="nota">desfeita às ${e.desfeita}</small>` : ''}${e === desfazivel?.linhas[0] ? desfazNoExtrato() : ''}</span><strong>${F(e.valor)}</strong></li>`).join('')}</ul>` : '<p class="vazio">Nenhuma Transação ainda</p>'}
+  extrato: () => `<header><h2>Extrato</h2><p>${new Date().toLocaleDateString('pt-BR')} ${hora(new Date())}</p><p>${quantas(extrato.filter(e => e.n && !e.desfeita).length)}</p>${extrato.some(e => e.ex) ? `<p>001 a ${tres(EXEMPLO_EXTRATO.length)} são exemplo</p>` : ''}</header>
+    ${extrato.some(e => e.n) ? `<ul class="rola">${extrato.map(linhaDoExtrato).join('')}</ul>` : '<p class="vazio">Nenhuma Transação ainda</p>'}
     <p class="fim">*** Fim do Extrato ***</p><button data-do="fecha">Fechar</button>`,
   props: () => `<h2>Propriedades</h2><p class="dica">Toque numa carta para ver. Segure e arraste para escolher várias para uma Proposta. Na vez de ${nome(s.vez)}, só as de ${nome(s.vez)} podem ser alteradas.</p>${s.jogadores.map(j => {
     const lista = deQuem(j.id), daVez = j.id === s.vez;
@@ -589,12 +599,14 @@ function aceita() {
   for (const p of vai) donos.set(p.n, com);
   for (const p of vem) donos.set(p.n, vez);
   if (dif) { L.jog(s, paga).saldo -= dif; L.jog(s, recebe).saldo += dif; }
-  registra(nome(dif ? paga : vez), nome(dif ? recebe : com), dif, nota);
   for (const h of hips) {
     L.jog(s, h.id).saldo -= h.valor;
     if (h.modo === 'quita') hipotecadas.delete(h.p.n);
-    registra(nome(h.id), 'Banco', h.valor, `${h.p.nome}: ${h.modo === 'quita' ? 'quitou a hipoteca ao receber' : '10% da hipoteca, que continua'}`);
   }
+  const entregou = (id, lado) => (textoLado(id, lado) === 'nada' ? [] : [`${nome(id)} entregou ${textoLado(id, lado)}`]);
+  const partes = [...entregou(vez, 'vez'), ...entregou(com, 'com'),
+    ...hips.map(h => `${nome(h.id)} ${h.modo === 'quita' ? 'quitou a hipoteca de' : 'pagou 10% da hipoteca de'} ${h.p.nome}: ${F(h.valor)}`)];
+  registra(nome(dif ? paga : vez), nome(dif ? recebe : com), dif, 'Proposta', partes);
   sel.clear(); prop.fase = 'fim'; prop.msg = '';
   const linha = id => `<li><i style="background:${L.jog(s, id).cor}"></i><span>${nome(id)}</span><strong>${F(antes[id])} → ${F(L.jog(s, id).saldo)}</strong></li>`;
   const hipTxt = hips.map(h => `<br><b>${nome(h.id)}</b> ${h.modo === 'quita' ? 'quitou' : 'pagou 10% de'} ${h.p.nome}: <b>${F(h.valor)}</b> ao Banco.`).join('');
@@ -632,7 +644,7 @@ function compra(n) {
   if (j.saldo < v) return;
   const antes = retrato();
   j.saldo -= v; donos.set(n, comprador);
-  registra(j.nome, 'Banco', v, `${p.nome}: compra`);
+  registra(j.nome, 'Banco', v, `Compra · ${p.nome}`);
   toca.sai(); fechaSobre(); redesenhaProps();
   guardaAcao(antes, `${p.nome} é de ${j.nome}. Pago: ${F(v)}`);
   mostraNova(n);
@@ -725,7 +737,7 @@ function confirmaLance() {
   if (j.saldo < total) { toca.recusa(); return correLeilao(`Saldo insuficiente: ${j.nome} tem ${F(j.saldo)}. O Leilão continua.`); }
   const antes = j.saldo, retratoAntes = retrato();
   j.saldo -= total; donos.set(lei.n, j.id);
-  registra(j.nome, 'Banco', total, `${p.nome}: leilão`);
+  registra(j.nome, 'Banco', total, `Leilão · ${p.nome}`);
   toca.sai(); guardaAcao(retratoAntes, `${p.nome} é de ${j.nome}. Pago: ${F(total)}`);
   lei.fase = 'fim';
   lei.fimHtml = `<h2>Leilão encerrado</h2><p class="de">${p.nome} é de <b>${j.nome}</b> por <b>${F(total)}</b>.</p>
@@ -780,7 +792,7 @@ function cobranca(p, hip) {
 function cobra(dados) {
   const p = PROPRIEDADES[aberta - 1], dono = donos.get(aberta);
   if (L.cartoes(s).length || s.teclas.length) return desenhaAcoes('Termine antes a Transação que está na Máquina');
-  Object.assign(s, { paga: s.vez, recebe: dono, soRecebe: false, teclas: ['+' + aluguelDe(aberta, +dados || 0)], nota: `${p.nome}: aluguel` });
+  Object.assign(s, { paga: s.vez, recebe: dono, soRecebe: false, teclas: ['+' + aluguelDe(aberta, +dados || 0)], nota: `Aluguel · ${p.nome}${p.tipo === 'servico' ? ` (dados ${dados})` : ''}` });
   toca.lido(); fechaSobre(); fechaFolha();
 }
 // a marca nova aparece na carta ampliada e na miniatura atrás dela
@@ -824,8 +836,8 @@ function fechaHip(sim) {
     if (quitar && dono.saldo < valor) return;
     const antes = retrato();
     dono.saldo += quitar ? -valor : valor;
-    if (quitar) { hipotecadas.delete(n); registra(dono.nome, 'Banco', valor, `${p.nome}: quitou a hipoteca (${F(p.hipoteca)} + 10%)`); }
-    else { hipotecadas.add(n); registra('Banco', dono.nome, valor, `${p.nome}: hipotecada`); }
+    if (quitar) { hipotecadas.delete(n); registra(dono.nome, 'Banco', valor, `Quitação · ${p.nome}`); }
+    else { hipotecadas.add(n); registra('Banco', dono.nome, valor, `Hipoteca · ${p.nome}`); }
     toca[quitar ? 'sai' : 'entra']();
     guardaAcao(antes, `${quitar ? 'Pago' : 'Recebido'}: ${F(valor)}. Saldo de ${dono.nome}: ${F(dono.saldo)}`);
     trocaMarcas();
@@ -837,8 +849,8 @@ function textoObra() {
   const p = PROPRIEDADES[aberta - 1], de = obras.get(aberta) || 0, para = rascunho, qtd = Math.abs(para - de);
   const pecas = (a, b) => { const hotel = b === 5 || a === 5, casas = Math.abs(b - a) - (hotel ? 1 : 0); return [casas && `${casas} ${casas === 1 ? 'casa' : 'casas'}`, hotel && 'o hotel'].filter(Boolean).join(' e '); };
   return para > de
-    ? { compra: true, valor: qtd * p.casa, frase: `Comprar ${pecas(de, para)}`, pergunta: `Deseja comprar ${pecas(de, para)}?` }
-    : { compra: false, valor: qtd * p.casa / 2, frase: `Vender ${pecas(para, de)}`, pergunta: `Deseja vender ${pecas(para, de)}?` };
+    ? { compra: true, valor: qtd * p.casa, quais: pecas(de, para), frase: `Comprar ${pecas(de, para)}`, pergunta: `Deseja comprar ${pecas(de, para)}?` }
+    : { compra: false, valor: qtd * p.casa / 2, quais: pecas(para, de), frase: `Vender ${pecas(para, de)}`, pergunta: `Deseja vender ${pecas(para, de)}?` };
 }
 const contaObras = k => (k === 5 ? 'hotel' : k ? `${k} ${k === 1 ? 'casa' : 'casas'}` : 'nenhuma construção');
 function perguntaObra() {
@@ -858,7 +870,7 @@ function fechaObra(sim) {
     const antes = retrato();
     dono.saldo += o.compra ? -o.valor : o.valor;
     if (rascunho) obras.set(n, rascunho); else obras.delete(n);
-    const nota = `${p.nome}: ${o.frase.toLowerCase()} · agora ${contaObras(rascunho)}`;
+    const quais = o.quais.replace('o hotel', 'hotel'), nota = `${o.compra ? quais[0].toUpperCase() + quais.slice(1) : `Venda de ${quais}`} · ${p.nome}`;
     o.compra ? registra(dono.nome, 'Banco', o.valor, nota) : registra('Banco', dono.nome, o.valor, nota);
     toca[o.compra ? 'sai' : 'entra']();
     guardaAcao(antes, `${o.compra ? 'Pago' : 'Recebido'}: ${F(o.valor)}. Saldo de ${dono.nome}: ${F(dono.saldo)}`);
@@ -999,7 +1011,7 @@ function comecaPartida() {
 }
 function recomeca(estado, novosDonos, linhas) {
   fechaDesfazer(); s = estado; donos = novosDonos; sel.clear(); obras.clear(); hipotecadas.clear();
-  extrato.splice(0, Infinity, ...linhas); mostra = {}; aviso = ''; monta();
+  extrato.splice(0, Infinity, ...linhas); marcaVez(); mostra = {}; aviso = ''; monta();
 }
 // corrigir o nome no meio da Partida: mesmas regras da Nova Partida; um nome que não serve volta ao anterior
 function renomeia(id, valor) {
@@ -1056,7 +1068,12 @@ const ACOES = {
   pSimulaVez: () => cartaoNaProposta(s.vez),
   config: () => abre('config'), encerrar: () => { encerrando = true; abre('config'); }, naoEncerra: () => { encerrando = false; abre('config'); }, encerra: () => ACOES.zera(),
   montar: () => montaProposta(), limpaSel: () => { sel.clear(); marcaSel(); }, com: id => { prop.com = +id; prop.fase = 'monta'; desenhaProposta(); }, fechaSobre: () => fechaSobre(), extrato: () => abre('extrato'), sons: () => abre('sons'), passar: () => abre('passar'), painel: () => abre('painel'), fecha: () => fechaFolha(),
-  passou: q => { folha.close(); const ev = L.passarVez(s, q === 'cadeia'); fechaDesfazer(); devolveDosFalidos(); trata(ev); },
+  passou: q => {
+    folha.close();
+    const antes = s.falidos.length, ev = L.passarVez(s, q === 'cadeia');
+    for (const j of s.falidos.slice(antes)) extrato.unshift({ saiu: j.nome });
+    marcaVez(); fechaDesfazer(); devolveDosFalidos(); trata(ev);
+  },
   solta: () => { s.cadeia = s.cadeia.filter(i => i !== s.vez); folha.close(); desenha(); },
   nfc: () => { folha.close(); ligaNfc(); },
   cheia: () => { folha.close(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); },
