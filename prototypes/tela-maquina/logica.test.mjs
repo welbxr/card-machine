@@ -34,3 +34,31 @@ test('Nova Partida: nomes, limites e Saldo inicial', () => {
   assert.deepEqual(s.jogadores.map(j => [j.id, j.nome, j.saldo]), [[6, 'Zé', 15e6], [2, 'Bia', 15e6]]);
   assert.equal(s.vez, 6); assert.equal(s.leilao, false);
 });
+test('fim da Partida: patrimônio, classificação e Partida rápida', () => {
+  const s = L.novaPartida([{ id: 1, nome: 'Ana' }, { id: 2, nome: 'Bia' }, { id: 3, nome: 'Caio' }], true, true);
+  const dallas = { hipoteca: 300e3, casa: 500e3 }, ny = { hipoteca: 2e6, casa: 2e6 };
+  // hotel normal vale 5 casas; na rápida, 4
+  assert.equal(L.patrimonio({ rapida: false }, { saldo: 1e6 }, [{ p: dallas, casas: 5 }]).total, 1e6 + 600e3 + 2.5e6);
+  assert.equal(L.patrimonio(s, { saldo: 1e6 }, [{ p: dallas, casas: 5 }]).hoteis, 2e6);
+  assert.deepEqual(L.patrimonio(s, { saldo: -300e3 }, [{ p: ny, hipotecada: true }, { p: dallas, casas: 2 }]),
+    { dinheiro: -300e3, propriedades: 600e3, hipotecadas: 2e6, casas: 1e6, hoteis: 0, total: 3.3e6 });
+  assert.equal(L.degraus(s, 5) - L.degraus(s, 3), 1);
+  // desempate pelo dinheiro, depois empate
+  const bens = { 1: [{ p: dallas }], 2: [], 3: [] };
+  s.jogadores[0].saldo = 1e6; s.jogadores[1].saldo = 1.6e6; s.jogadores[2].saldo = 1.6e6;
+  let c = L.classifica(s, id => bens[id]);
+  assert.deepEqual(c.vencedores.map(j => j.nome), ['Bia', 'Caio']);
+  s.jogadores[2].saldo = 1.5e6; c = L.classifica(s, id => bens[id]);
+  assert.deepEqual(c.ativos.map(x => x.j.nome), ['Bia', 'Ana', 'Caio']);
+  assert.deepEqual(c.vencedores.map(j => j.nome), ['Bia']);
+  // rápida acaba na segunda Falência; encerrada recusa Cartão
+  assert.equal(L.acabou(s), false);
+  s.falidos.push({ id: 5 }, { id: 4 }); assert.equal(L.acabou(s), true);
+  assert.deepEqual(L.classifica(s, id => bens[id]).falidos.map(j => j.id), [4, 5]);
+  s.fim = { modo: 'venceu' }; assert.equal(L.tocarCartao(s, 1).tipo, 'recusa');
+  // sorteio: 2 diferentes para cada um, sem repetir
+  const m = L.sorteia([1, 2, 3], [1, 2, 3, 4, 5, 6, 7, 8]);
+  const todas = [...m.values()].flat();
+  assert.equal(todas.length, 6); assert.equal(new Set(todas).size, 6);
+});
+
