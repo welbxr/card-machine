@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Maquininha</string>
+
+    <!-- Visor -->
+    <string name="turn_of">Vez de %1$s</string>
+    <string name="match_ended_top">Fim da Partida</string>
+    <string name="tap_card_big">Encoste\no Cartão</string>
+    <string name="tap_card_of">Encoste o Cartão de %1$s</string>
+    <string name="match_ended_big">Partida\nencerrada</string>
+    <string name="bank">Banco</string>
+    <string name="missing_side">Falta</string>
+    <string name="goes_negative">%1$s fica com %2$s</string>
+    <string name="nfc_off">O NFC está desligado. Toque para ligar</string>
+    <string name="nfc_missing">Este celular não tem NFC</string>
+
+    <!-- O que falta para confirmar -->
+    <string name="missing_tap_card">Encoste o Cartão</string>
+    <string name="missing_turn">É a vez de %1$s. Falta encostar o Cartão de %1$s</string>
+    <string name="missing_k_or_m">Escolha K ou M</string>
+    <string name="missing_value">Digite o valor</string>
+    <string name="missing_minimum">O mínimo é 10K</string>
+
+    <!-- Recusas -->
+    <string name="refuse_match_ended">Partida encerrada</string>
+    <string name="refuse_left_match">%1$s saiu da Partida</string>
+    <string name="refuse_not_in_match">Este Cartão não está na Partida</string>
+    <string name="refuse_not_registered">Cartão não cadastrado</string>
+    <string name="refuse_two_cards">Já há dois Cartões. Cancele para trocar</string>
+    <string name="refuse_turn_of">É a vez de %1$s</string>
+    <string name="refuse_random_uid">Este chip muda a cada leitura; use outro</string>
+    <string name="refuse_not_turn_card">Este Cartão não é de %1$s</string>
+
+    <!-- Teclas -->
+    <string name="key_confirm">Confirmar</string>
+    <string name="key_pass">Passar a vez</string>
+    <string name="key_result">Ver resultado</string>
+    <string name="key_cancel_cards">Cancelar os Cartões</string>
+    <string name="key_swap">Inverter Pagador e Recebedor</string>
+    <string name="key_go">Início: receber 2M</string>
+    <string name="key_clear">Limpar o valor</string>
+
+    <!-- Folhas -->
+    <string name="back">Voltar</string>
+    <string name="close">Fechar</string>
+    <string name="which_card_leaves">Qual Cartão sai?</string>
+    <string name="both_cards">Os dois</string>
+    <string name="pass_to">Passar a vez para %1$s?</string>
+    <string name="pass_bankrupt">%1$s está com %2$s e sai da Partida.</string>
+    <string name="pass_confirm">Passar a vez</string>
+
+    <!-- Desfazer -->
+    <string name="undo">Desfazer</string>
+    <string name="paid_to">%1$s pagou %2$s a %3$s</string>
+    <string name="paid_bank">%1$s pagou %2$s ao Banco</string>
+    <string name="received_bank">%1$s recebeu %2$s do Banco</string>
+    <string name="undo_tap_card">Encoste o Cartão de %1$s para desfazer</string>
+
+    <!-- Extrato -->
+    <string name="statement_title">EXTRATO</string>
+    <plurals name="statement_count">
+        <item quantity="one">%1$d TRANSAÇÃO</item>
+        <item quantity="many">%1$d TRANSAÇÕES</item>
+        <item quantity="other">%1$d TRANSAÇÕES</item>
+    </plurals>
+    <string name="statement_empty">NENHUMA TRANSAÇÃO AINDA</string>
+    <string name="statement_to">PARA %1$s</string>
+    <string name="statement_bank">BANCO</string>
+    <string name="statement_turn">— VEZ DE %1$s · %2$s —</string>
+    <string name="statement_left">%1$s SAIU DA PARTIDA</string>
+    <string name="statement_end">— FIM DA PARTIDA · %1$s —</string>
+    <string name="statement_undone">DESFEITA ÀS %1$s</string>
+    <string name="statement_footer">*** FIM DO EXTRATO ***</string>
+
+    <!-- Saldos -->
+    <string name="balances_title">Saldos</string>
+    <string name="badge_turn">na vez</string>
+    <string name="left_match">saiu da Partida</string>
+
+    <!-- Configurações -->
+    <string name="settings_title">Configurações</string>
+    <string name="sounds">Sons</string>
+    <string name="sound_cards">Leitura de Cartões</string>
+    <string name="sound_keys">Teclas</string>
+    <string name="sound_money">Movimentação do Saldo</string>
+    <string name="sound_note">A vibração da leitura continua ligada.</string>
+    <string name="players">Jogadores</string>
+    <string name="players_note">Toque num nome para corrigir.</string>
+    <string name="cards">Cartões</string>
+    <string name="cards_note">Troque o chip de um Cartão perdido ou estragado.</string>
+    <string name="cards_open">Cartões cadastrados</string>
+    <string name="match">Partida</string>
+    <string name="end_ranking">Encerrar com apuração</string>
+    <string name="end_ranking_warning">Vence quem tiver o maior patrimônio agora.</string>
+    <string name="end_discard">Encerrar sem vencedor</string>
+    <string name="end_discard_warning">A Partida e o Extrato serão apagados.</string>
+    <string name="end">Encerrar</string>
+
+    <!-- Cartões (#16, #20) -->
+    <string name="cards_title">Cartões</string>
+    <string name="cards_intro">Encoste um chip atrás do celular, no alto, e escolha a cor dele. Qualquer chip NFC de número fixo serve: adesivo, cartão de transporte, crachá.</string>
+    <string name="cards_tap_again">Encoste de novo para confirmar</string>
+    <string name="cards_choose_color">De que cor é este Cartão?</string>
+    <string name="cards_registered">cadastrado</string>
+    <string name="cards_missing">sem chip</string>
+    <string name="cards_swap">Trocar chip</string>
+    <string name="cards_register">Cadastrar</string>
+    <string name="cards_waiting">Encoste o novo chip do Cartão %1$s</string>
+    <string name="cards_already">Este chip já é o Cartão %1$s</string>
+    <string name="cards_done">Cartão %1$s cadastrado</string>
+    <string name="cards_ready">Pronto</string>
+    <string name="use_without_card">Usar sem Cartão</string>
+    <string name="using_without_card">Jogando sem Cartão</string>
+    <string name="keyed_button">%1$s (sem Cartão)</string>
+    <string name="statement_keyed">· SEM CARTÃO</string>
+    <string name="cards_need_two">Cadastre pelo menos 2 Cartões</string>
+    <string-array name="card_colors">
+        <item>amarelo</item>
+        <item>azul</item>
+        <item>verde-água</item>
+        <item>verde-limão</item>
+        <item>púrpura</item>
+        <item>laranja</item>
+    </string-array>
+
+    <!-- Nova Partida (#18) -->
+    <string name="new_match">Nova Partida</string>
+    <string name="new_match_hint">Encoste o Cartão de cada Jogador, na ordem da mesa.</string>
+    <string name="new_match_empty">Nenhum Cartão ainda</string>
+    <string name="name_hint">Nome</string>
+    <string name="name_missing">Falta o nome</string>
+    <string name="name_repeated">Nome repetido</string>
+    <string name="start_few">Encoste pelo menos 2 Cartões</string>
+    <string name="start_bad_names">Corrija os nomes marcados</string>
+    <string name="start_with">Começar com %1$s</string>
+    <string name="start">Começar</string>
+    <string name="move_up">Subir</string>
+    <string name="move_down">Descer</string>
+    <string name="remove">Tirar</string>
+
+    <!-- Resultado (#19) -->
+    <string name="won">%1$s venceu!</string>
+    <string name="tie">Empate entre %1$s</string>
+    <string name="and">e</string>
+    <string name="ended_last">Fim da Partida</string>
+    <string name="ended_quick">Partida rápida</string>
+    <string name="worth_properties">Propriedades</string>
+    <string name="worth_mortgaged">Hipotecadas</string>
+    <string name="worth_houses">Casas</string>
+    <string name="worth_hotels">Hotéis</string>
+    <string name="ended_ranking">Encerrada com apuração</string>
+    <string name="result_meta">%1$s · %2$s · %3$s</string>
+    <string name="duration_min">%1$d min</string>
+    <string name="duration_h">%1$dh%2$02d</string>
+    <plurals name="transactions">
+        <item quantity="one">%1$d Transação</item>
+        <item quantity="many">%1$d Transações</item>
+        <item quantity="other">%1$d Transações</item>
+    </plurals>
+    <string name="cash">Dinheiro</string>
+    <string name="see_statement">Ver Extrato</string>
+    <!-- Propriedades (#7, #9, #11) -->
+    <string name="props_title">Propriedades</string>
+    <plurals name="props_count">
+        <item quantity="one">%d Propriedade</item>
+        <item quantity="other">%d Propriedades</item>
+    </plurals>
+    <string name="props_none">Nenhuma Propriedade</string>
+    <string name="buy_card">Comprar</string>
+    <string name="buy_title">Comprar do Banco</string>
+    <string name="buy_where">Toque na Propriedade em que %1$s caiu.</string>
+    <string name="buy_question">Comprar %1$s por %2$s?</string>
+    <string name="goes_to_auction">Se %1$s não comprar, %2$s vai a leilão.</string>
+    <string name="stays_if_not">Se %1$s não comprar, %2$s continua do Banco.</string>
+    <string name="not_buy">Não comprar</string>
+    <string name="buy">Comprar</string>
+    <string name="choose_another">Escolher outra</string>
+    <string name="pays_bank">%1$s paga %2$s ao Banco · Saldo %3$s → %4$s</string>
+    <string name="bank_pays">O Banco paga %1$s a %2$s · Saldo %3$s → %4$s</string>
+    <string name="payoff_detail">%1$s paga %2$s ao Banco: a hipoteca de %3$s mais 10%% · Saldo %4$s → %5$s</string>
+    <string name="missing_balance">Falta Saldo: %1$s tem %2$s</string>
+    <string name="no_balance">Saldo insuficiente: %1$s tem %2$s</string>
+    <string name="bought_bar">%1$s é de %2$s. Pago: %3$s</string>
+    <string name="stays_with_bank">%1$s continua do Banco</string>
+    <string name="paid_bar">Pago: %1$s. Saldo de %2$s: %3$s</string>
+    <string name="received_bar">Recebido: %1$s. Saldo de %2$s: %3$s</string>
+
+    <string name="deed_title">Título de posse</string>
+    <string name="deed_rent">Aluguel</string>
+    <plurals name="deed_with_houses">
+        <item quantity="one">Com %d casa</item>
+        <item quantity="other">Com %d casas</item>
+    </plurals>
+    <string name="deed_with_hotel">Com hotel</string>
+    <string name="deed_with_airports">Com %d aeroportos</string>
+    <string name="deed_mortgage">Valor da hipoteca</string>
+    <string name="deed_house_cost">Custo de cada casa</string>
+    <string name="deed_hotel_cost">Hotel: %1$s mais %2$d casas</string>
+    <string name="deed_rule">Grupo completo sem construções: aluguel em dobro.</string>
+    <string name="deed_utility_rule">Com um serviço, o aluguel é a soma dos dados × 40K. Com os dois, × 100K.</string>
+    <string name="deed_stamp">Hipotecada</string>
+
+    <plurals name="houses">
+        <item quantity="one">%d casa</item>
+        <item quantity="other">%d casas</item>
+    </plurals>
+    <string name="the_hotel">o hotel</string>
+    <string name="houses_none">Nenhuma</string>
+    <string name="hotel">Hotel</string>
+    <string name="houses_buy">Comprar %1$s</string>
+    <string name="houses_sell">Vender %1$s</string>
+    <string name="houses_become_hotel">As %1$d casas viram um hotel.</string>
+    <string name="houses_confirm_on_back">%1$s: %2$s. Confirme ao voltar.</string>
+    <string name="houses_ask_buy">Deseja comprar %1$s?</string>
+    <string name="houses_ask_sell">Deseja vender %1$s?</string>
+    <string name="no_undo">Não, desfazer</string>
+    <string name="yes_buy">Sim, comprar</string>
+    <string name="yes_sell">Sim, vender</string>
+    <string name="build_need_group">Para construir, %1$s precisa ter todas as do grupo</string>
+    <string name="build_group_mortgaged">Quite as hipotecas do grupo antes de construir</string>
+    <string name="less_house">Tirar uma casa</string>
+    <string name="more_house">Pôr uma casa</string>
+
+    <string name="mortgage_btn">Hipotecar</string>
+    <string name="payoff_btn">Quitar hipoteca</string>
+    <string name="mortgage_sell_first">Venda as casas e o hotel do grupo antes de hipotecar</string>
+    <string name="ask_mortgage">Deseja hipotecar %1$s?</string>
+    <string name="ask_payoff">Deseja quitar a hipoteca de %1$s?</string>
+    <string name="no">Não</string>
+    <string name="yes_mortgage">Sim, hipotecar</string>
+    <string name="yes_payoff">Sim, quitar</string>
+    <string name="owner_mortgaged">%1$s · hipotecada</string>
+
+    <string name="charge_rent">Cobrar aluguel · %1$s</string>
+    <string name="charge_rent_plain">Cobrar aluguel</string>
+    <string name="mortgaged_no_rent">Hipotecada: sem aluguel.</string>
+    <string name="rent_pays">%1$s. %2$s paga a %3$s.</string>
+    <string name="rent_finish_first">Termine antes a Transação que está na Máquina</string>
+    <string name="rent_with">Com %1$s</string>
+    <string name="rent_whole_group">%1$s tem o grupo completo: aluguel em dobro</string>
+    <string name="rent_no_houses">Sem construções</string>
+    <plurals name="owner_airports">
+        <item quantity="one">%1$s tem %2$d aeroporto</item>
+        <item quantity="other">%1$s tem %2$d aeroportos</item>
+    </plurals>
+    <string name="utility_ask">Quanto deram os dados? %1$s × dados, porque %2$s tem %3$s.</string>
+    <string name="one_utility">um serviço</string>
+    <string name="both_utilities">os dois serviços</string>
+    <string name="dice_value">Dados: %1$d, aluguel %2$s</string>
+
+    <string name="auction_title">Leilão</string>
+    <string name="new_bid">Novo lance</string>
+    <string name="end_auction">Encerrar (%1$s)</string>
+    <plurals name="bids">
+        <item quantity="one">%d lance</item>
+        <item quantity="other">%d lances</item>
+    </plurals>
+    <string name="auction_start_at">Lance inicial %1$s</string>
+    <string name="sold">Vendido!</string>
+    <string name="sold_tap">Quem ganhou encosta o Cartão.</string>
+    <string name="auction_type">Digite o valor e confirme.</string>
+    <string name="auction_below_min">O lance mínimo é %1$s</string>
+    <string name="auction_none">Ninguém deu lance: %1$s continua do Banco.</string>
+    <string name="auction_result">%1$s comprou %2$s por %3$s.</string>
+    <string name="balance_change">Saldo %1$s → %2$s</string>
+    <string name="confirm_btn">Confirmar</string>
+    <string name="seconds_left">%1$d segundos</string>
+    <string name="statement_with">COM %1$s</string>
+    <string name="note_rent">Aluguel · %1$s</string>
+    <string name="note_rent_dice">Aluguel · %1$s (dados %2$d)</string>
+    <string name="note_buy">Compra · %1$s</string>
+    <string name="note_auction">Leilão · %1$s</string>
+    <string name="note_draw">Sorteio · %1$s</string>
+    <string name="note_houses">%1$s · %2$s</string>
+    <string name="note_houses_sell">Venda de %1$s · %2$s</string>
+    <string name="note_mortgage">Hipoteca · %1$s</string>
+    <string name="note_payoff">Quitação · %1$s</string>
+    <string name="note_trade">Proposta</string>
+    <string name="part_gave">%1$s entregou %2$s</string>
+    <string name="part_payoff_full">%1$s quitou a hipoteca de %2$s: %3$s</string>
+    <string name="part_payoff_interest">%1$s pagou 10%% da hipoteca de %2$s: %3$s</string>
+    <string name="with_auction">Partida com Leilão</string>
+    <string name="quick_match">Partida rápida</string>
+    <string name="quick_note">2 Propriedades sorteadas para cada um, hotel com 3 casas e fim na segunda Falência</string>
+    <string name="draw_title">Sorteio</string>
+    <!-- Proposta (#10) -->
+    <string name="trade_title">Proposta</string>
+    <string name="trade_selection">%1$s entrega %2$d · recebe %3$d</string>
+    <string name="clear">Limpar</string>
+    <string name="trade_mount">Montar Proposta</string>
+    <string name="trade_has_houses">Com casa ou hotel, a Propriedade não pode ser negociada</string>
+    <string name="trade_only_two">A Proposta é entre %1$s e só mais um Jogador</string>
+    <string name="trade_who">Para quem é a Proposta?</string>
+    <string name="balance_of">Saldo de %1$s</string>
+    <string name="trade_from_to">de %1$s para %2$s · %3$d de %4$d nesta Vez</string>
+    <string name="trade_gives">%1$s entrega</string>
+    <string name="trade_nothing">Nada ainda</string>
+    <string name="trade_add_money">+ Dinheiro</string>
+    <string name="trade_change_money">Mudar o dinheiro</string>
+    <string name="trade_mortgaged">hipotecada</string>
+    <string name="trade_decides">%1$s decide</string>
+    <string name="trade_decides_later">%1$s decide ao abrir · previsto 10%%: %2$s</string>
+    <string name="trade_will_pay_off">%1$s quita: %2$s</string>
+    <string name="trade_will_pay_interest">%1$s paga 10%%: %2$s</string>
+    <string name="trade_pay_off">Quitar · %1$s</string>
+    <string name="trade_only_interest">Só 10%% · %1$s</string>
+    <string name="trade_no_money">Sem dinheiro entre os dois: só as Propriedades trocam de dono.</string>
+    <string name="trade_cancels_out">Os valores se anulam: nenhum dinheiro se move.</string>
+    <string name="trade_difference">Só a diferença se move: %1$s paga %2$s a %3$s.</string>
+    <string name="trade_mortgage_cost">%1$s paga %2$s ao Banco pela hipoteca.</string>
+    <string name="trade_present">Apresentar</string>
+    <string name="trade_no_property">Inclua pelo menos uma Propriedade: dinheiro por dinheiro não vale</string>
+    <string name="trade_too_little">%1$s precisa entregar uma Propriedade ou pelo menos %2$s</string>
+    <string name="trade_no_balance">Falta Saldo: %1$s tem %2$s e pagaria %3$s</string>
+    <string name="trade_no_balance_mortgage">Falta Saldo: %1$s tem %2$s e pagaria %3$s, com a hipoteca</string>
+    <string name="trade_no_attempts">As 3 Propostas desta Vez já foram usadas</string>
+    <string name="trade_pass_to">Passe o celular para</string>
+    <string name="trade_from">Proposta de %1$s para</string>
+    <string name="trade_tap_to_open">Para abrir, %1$s encosta o Cartão atrás do celular</string>
+    <string name="trade_wrong_card">Este Cartão não é de %1$s</string>
+    <string name="refuse">Recusar</string>
+    <string name="accept">Aceitar</string>
+    <string name="trade_accepted">Proposta aceita</string>
+    <string name="trade_refused">Proposta recusada</string>
+    <plurals name="trades_left">
+        <item quantity="one">Resta %d Proposta nesta Vez.</item>
+        <item quantity="other">Restam %d Propostas nesta Vez.</item>
+    </plurals>
+    <string name="trade_none_left">As 3 Propostas desta Vez foram usadas.</string>
+    <string name="trade_give_back">Devolva o celular para</string>
+    <string name="trade_tap_to_go_on">Para continuar o jogo, %1$s encosta o Cartão atrás do celular</string>
+    <string name="trade_accepted_bar">Proposta aceita</string>
+</resources>
