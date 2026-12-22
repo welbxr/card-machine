@@ -1,0 +1,204 @@
+{
+    "version": 1,
+    "setup": {
+        "players": [
+            {
+                "card": 1,
+                "name": "Ana"
+            },
+            {
+                "card": 2,
+                "name": "Beto"
+            },
+            {
+                "card": 3,
+                "name": "Caio"
+            },
+            {
+                "card": 4,
+                "name": "Duda"
+            }
+        ],
+        "startedAt": 1797951609234,
+        "auction": true,
+        "quick": false
+    },
+    "actions": [
+        {
+            "type": "transfer",
+            "payer": null,
+            "payee": 1,
+            "amount": 2000000,
+            "at": 1797951654234
+        },
+        {
+            "type": "buy",
+            "card": 1,
+            "property": 4,
+            "price": 1000000,
+            "at": 1797951699234,
+            "via": "bank"
+        },
+        {
+            "type": "buy",
+            "card": 1,
+            "property": 5,
+            "price": 1000000,
+            "at": 1797951744234,
+            "via": "bank"
+        },
+        {
+            "type": "buy",
+            "card": 1,
+            "property": 6,
+            "price": 1200000,
+            "at": 1797951789234,
+            "via": "bank"
+        },
+        {
+            "type": "build",
+            "card": 1,
+            "property": 4,
+            "from": 0,
+            "to": 2,
+            "amount": 1000000,
+            "at": 1797951834234
+        },
+        {
+            "type": "build",
+            "card": 1,
+            "property": 5,
+            "from": 0,
+            "to": 2,
+            "amount": 1000000,
+            "at": 1797951879234
+        },
+        {
+            "type": "build",
+            "card": 1,
+            "property": 6,
+            "from": 0,
+            "to": 1,
+            "amount": 500000,
+            "at": 1797951924234
+        },
+        {
+            "type": "pass",
+            "at": 1797951969234
+        },
+        {
+            "type": "buy",
+            "card": 2,
+            "property": 3,
+            "price": 2000000,
+            "at": 1797952014234,
+            "via": "bank"
+        },
+        {
+            "type": "buy",
+            "card": 2,
+            "property": 11,
+            "price": 2000000,
+            "at": 1797952059234,
+            "via": "bank"
+        },
+        {
+            "type": "buy",
+            "card": 2,
+            "property": 8,
+            "price": 1500000,
+            "at": 1797952104234,
+            "via": "bank"
+        },
+        {
+            "type": "transfer",
+            "payer": 2,
+            "payee": 1,
+            "amount": 900000,
+            "at": 1797952149234,
+            "rent": 5
+        },
+        {
+            "type": "pass",
+            "at": 1797952194234
+        },
+        {
+            "type": "buy",
+            "card": 3,
+            "property": 12,
+            "price": 1800000,
+            "at": 1797952239234,
+            "via": "bank"
+        },
+        {
+            "type": "buy",
+            "card": 3,
+            "property": 13,
+            "price": 1800000,
+            "at": 1797952284234,
+            "via": "bank"
+        },
+        {
+            "type": "buy",
+            "card": 3,
+            "property": 23,
+            "price": 3000000,
+            "at": 1797952329234,
+            "via": "bank"
+        },
+        {
+            "type": "mortgage",
+            "card": 3,
+            "property": 23,
+            "on": true,
+            "amount": 1500000,
+            "at": 1797952374234
+        },
+        {
+            "type": "transfer",
+            "payer": 3,
+            "payee": 2,
+            "amount": 500000,
+            "at": 1797952419234,
+            "rent": 3
+        },
+        {
+            "type": "pass",
+            "at": 1797952464234
+        },
+        {
+            "type": "transfer",
+            "payer": null,
+            "payee": 4,
+            "amount": 2000000,
+            "at": 1797952509234
+        },
+        {
+            "type": "buy",
+            "card": 4,
+            "property": 27,
+            "price": 3500000,
+            "at": 1797952554234,
+            "via": "bank"
+        },
+        {
+            "type": "buy",
+            "card": 4,
+            "property": 15,
+            "price": 2200000,
+            "at": 1797952599234,
+            "via": "bank"
+        },
+        {
+            "type": "transfer",
+            "payer": 4,
+            "payee": null,
+            "amount": 750000,
+            "at": 1797952644234
+        },
+        {
+            "type": "pass",
+            "at": 1797952689234
+        }
+    ]
+}
