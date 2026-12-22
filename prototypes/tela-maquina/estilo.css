@@ -338,6 +338,9 @@ body[data-v=M] .voa{font:34px/1.3 Visor14;background:#17231a;color:#cbd8b4;borde
 #folha[data-k=config] .dupla button:not(.perigo){background:#f1ede4;color:#23211d}
 #folha[data-k=config] .dupla .perigo{background:#b01d12;color:#fff}
 #folha[data-k=config] .alerta{color:#5b1209 !important;font-weight:600}
+#folha[data-k=config]{touch-action:pan-y;overscroll-behavior:contain}
+#folha[data-k=config] .grupo>button:not(.perigo){background:#f1ede4;color:#23211d}
+#folha[data-k=config] .dupla .forte{background:#17201c;color:#fff}
 .M footer .sim svg{flex:none}
 .M.aviso .num{display:none}
 
@@ -418,7 +421,7 @@ body[data-v=M] .voa{font:34px/1.3 Visor14;background:#17231a;color:#cbd8b4;borde
 #folha input[type=text]:focus{outline:0;box-shadow:inset 0 0 0 2.5px #12a14a}
 #folha input[type=text]::placeholder{color:#8b968f}
 /* Nova Partida: uma linha por Cartão encostado, com nome, setas e ✕ */
-#folha[data-k=nova]{max-height:96dvh;overflow:auto}
+:is(#folha[data-k=nova],#folha[data-k=sorteio],#folha[data-k=fim]){max-height:96dvh;overflow:auto}
 #folha .ordem{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
 #folha .ordem li{height:auto;min-height:62px;padding:6px 4px 6px 10px;border:0;border-radius:12px;gap:8px}
 #folha .ordem .pos{width:22px;font:22px/1 Visor14;color:#17201c;text-align:center}
@@ -445,10 +448,10 @@ body[data-v=M] .voa{font:34px/1.3 Visor14;background:#17231a;color:#cbd8b4;borde
 /* Nova Partida: o vidro do painel de Propriedades, em destaque. O fundo escurece de 13% para 40% de preto, e o vidro
    clareia o que está atrás na mesma proporção (0,87 / 0,6 ≈ 1,45), para o painel manter o brilho. Desfoque de 35% na escala
    das camadas (10% = 2,7px): 9,5px */
-#folha[data-k=nova]{background:linear-gradient(155deg,#ffffff4d,#ffffff2e 55%,#ffffff3d);-webkit-backdrop-filter:blur(9.5px) saturate(1.1) brightness(1.45);backdrop-filter:blur(9.5px) saturate(1.1) brightness(1.45);border:1px solid #ffffff38;border-bottom:0;box-shadow:0 -8px 30px #0003}
-#folha[data-k=nova]::backdrop{background:#0006}
-#folha[data-k=nova] h2{text-shadow:0 1px 0 #fff8}
-#folha[data-k=nova] .dica,#folha[data-k=nova] .ex,#folha[data-k=nova] .falta-np{color:#2f3a34}
+:is(#folha[data-k=nova],#folha[data-k=sorteio],#folha[data-k=fim]){background:linear-gradient(155deg,#ffffff4d,#ffffff2e 55%,#ffffff3d);-webkit-backdrop-filter:blur(9.5px) saturate(1.1) brightness(1.45);backdrop-filter:blur(9.5px) saturate(1.1) brightness(1.45);border:1px solid #ffffff38;border-bottom:0;box-shadow:0 -8px 30px #0003}
+:is(#folha[data-k=nova],#folha[data-k=sorteio],#folha[data-k=fim])::backdrop{background:#0006}
+:is(#folha[data-k=nova],#folha[data-k=sorteio],#folha[data-k=fim]) h2{text-shadow:0 1px 0 #fff8}
+:is(#folha[data-k=nova],#folha[data-k=sorteio],#folha[data-k=fim]) .dica,#folha[data-k=nova] .ex,#folha[data-k=nova] .falta-np{color:#2f3a34}
 #folha[data-k=nova] .ordem li{background:#ffffff8c;box-shadow:inset 0 0 0 1px #ffffffb3}
 #folha[data-k=nova] .vazio-np{background:#ffffff59;border-color:#17201c4d;color:#2f3a34}
 #folha[data-k=nova] .leilao-np{border-top-color:#ffffff8c}
@@ -469,3 +472,23 @@ body[data-v=M] .voa{font:34px/1.3 Visor14;background:#17231a;color:#cbd8b4;borde
 #folha[data-k=extrato] li small.parte::before{content:'· '}
 #folha[data-k=extrato] li strong .sem{display:block;font-size:13px;font-weight:700;text-align:right;line-height:1.2;width:5.5em;white-space:normal}
 #folha[data-k=extrato] li.desfeita small.parte{text-decoration:line-through;opacity:.5}
+/* fim da Partida (#19): Partida rápida na Nova Partida, sorteio e classificação */
+#folha .rapida-np span{display:flex;flex-direction:column;gap:2px}
+#folha .rapida-np small{font:500 13px/1.3 Archivo;color:#2f3a34}
+#folha :is(.sorteio,.classifica){display:grid;gap:10px;margin:0 0 14px;padding:0;list-style:none}
+#folha :is(.sorteio section,.classifica>li){display:block;height:auto;padding:10px 12px;border:0;border-radius:12px;background:#ffffff8c;box-shadow:inset 0 0 0 1px #ffffffb3}
+#folha :is(.sorteio section,.classifica>li)>header{display:flex;align-items:center;gap:10px;min-width:0}
+#folha :is(.sorteio section,.classifica>li)>header b{font-size:19px;overflow-wrap:anywhere}
+#folha :is(.sorteio section,.classifica>li)>header i{flex:none;width:30px;height:20px;border-radius:4px;box-shadow:inset 0 0 0 1.5px #0003}
+#folha :is(.sorteio section,.classifica>li)>header .lcd{margin:0 0 0 auto;flex:none;font:22px/1.15 Visor14;text-transform:uppercase;background:#cbd8b4;color:#17231a;padding:3px 9px 1px;border-radius:4px;box-shadow:inset 0 2px 4px #17231a59}
+#folha .sorteio .cartas{grid-template-columns:repeat(2,109px);justify-content:start;gap:12px;margin-top:10px}
+#folha .sorteio .mini-t{height:186px}
+#folha .sorteio .mini-t .preco{position:absolute;left:0;right:0;bottom:0;text-align:center;font:700 15px Archivo;color:#17201c}
+#folha .classifica .pos{flex:none;width:22px;font:22px/1 Visor14;color:#17201c;text-align:center}
+#folha .classifica>li.venceu{box-shadow:inset 0 0 0 3px #12a14a}
+#folha .classifica .conta{margin:8px 0 0;padding:0 0 0 32px;display:grid;gap:3px}
+#folha .classifica .conta li{height:auto;border:0;justify-content:space-between;font-size:15px}
+#folha .classifica .conta li span{font-size:15px;color:#2f3a34}
+#folha .classifica .conta b{font-variant-numeric:tabular-nums}
+#folha .classifica .falido{opacity:.65}
+#folha .classifica .falido .saiu{margin-left:auto;font-size:14px;color:#2f3a34}
