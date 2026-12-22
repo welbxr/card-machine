@@ -42,6 +42,9 @@ const v = 'M';
 const F = x => v === 'M' ? L.fmt(x).replace(',', '.').replace('−', '-') : L.fmt(x);
 let mostra = {}, aviso = '', avisoT, ultima = Date.now(), nfc = 'desligado';
 const sons = { cartao: true, tecla: true, dinheiro: true };
+// #20: quem joga sem Cartão, quem entrou pela tecla nesta Transação, e a cor que espera um chip novo
+const semCartao = new Set(), viaTecla = new Set();
+let trocando = null, trocaMsg = '';
 
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const I = {
@@ -97,7 +100,7 @@ const tri = sinal => `<svg class="tri ${sinal === '+' ? 'mais' : 'menos'}" viewB
 const M = {
   monta: () => `<section class="M">
     <header aria-hidden="true"></header>
-    <div class="visor"><p class="topo"><span class="vez"></span><i></i></p><div class="linhas"></div><p class="recado" role="status"></p>
+    <div class="visor"><p class="topo"><span class="vez"></span><i></i></p><div class="linhas"></div><div class="sem-cartao"></div><p class="recado" role="status"></p>
       <div class="num"><span aria-hidden="true">~~~~~~~</span><output data-valor></output></div></div>
     <div class="teclas">
       ${tecla('M', 'M', 'uni')}<button class="redonda" data-do="inicio" aria-label="Início: receber 2M"><svg viewBox="0 0 48 24"><path class="ponta" d="M2 12L15 4.5v15z"/><path d="M14 12h20"/><path class="ponta cauda" d="M30 12L46.5 3.5L39.5 12L46.5 20.5z"/></svg></button>${tecla('K', 'K', 'uni')}
@@ -116,6 +119,7 @@ const M = {
     poe($('.linhas', r), JSON.stringify([s.paga, s.recebe, s.vez, s.soRecebe, !!s.fim]), n ? linha('paga', '-', 'Paga') + linha('recebe', '+', 'Recebe')
       : s.fim ? '<p class="espera">Partida<br>encerrada</p>'
         : `<p class="espera${s.soRecebe ? ' menor' : ''}">${s.soRecebe ? `Encoste o Cartão de ${nome(s.vez)}` : 'Encoste<br>o Cartão'}</p>`);
+    poe($('.sem-cartao', r), JSON.stringify([...semCartao, s.paga, s.recebe, s.vez, s.soRecebe, s.animando, !!s.fim]), teclasSemCartao());
     // as dicas saíram do visor; só o aviso de uma recusa aparece, por alguns segundos
     const fica = !aviso && !s.animando && L.ficaNegativo(s);
     $('.recado', r).textContent = aviso || (fica ? `${fica.nome} fica com ${F(fica.fica)}` : '');
@@ -212,7 +216,8 @@ function registra(paga, recebe, valor, nota, partes) {
 }
 function anota(valor) {
   const lado = id => id ? nome(id) : 'Banco';
-  extrato.unshift({ n: proximo(), hora: hora(new Date()), paga: lado(s.paga), recebe: lado(s.recebe), valor, nota: s.nota });
+  extrato.unshift({ n: proximo(), hora: hora(new Date()), paga: lado(s.paga), recebe: lado(s.recebe), valor, nota: s.nota, sem: marcasSemCartao() });
+  viaTecla.clear();
 }
 const quantas = k => (k === 1 ? '1 Transação' : `${k} Transações`);
 const marcaVez = () => extrato.unshift({ sep: `Vez de ${nome(s.vez)} · ${hora(new Date())}` });
@@ -220,8 +225,39 @@ function linhaDoExtrato(e) {
   if (e.sep) return `<li class="sep">— ${e.sep} —</li>`;
   if (e.saiu) return `<li class="saiu">${e.saiu} saiu da Partida</li>`;
   const partes = (e.partes || []).map(x => `<small class="parte">${x}</small>`).join('');
-  return `<li class="${e.desfeita ? 'desfeita' : ''}"><span class="n">${tres(e.n)}<br>${e.hora}</span><span class="q"><b>${e.paga}</b><small>${e.partes ? 'com' : 'para'} ${e.recebe}</small>${e.nota ? `<small class="nota">${e.nota}</small>` : ''}${partes}${e.desfeita ? `<small class="nota">desfeita às ${e.desfeita}</small>` : ''}${e === desfazivel?.linhas[0] ? desfazNoExtrato() : ''}</span><strong>${e.valor ? F(e.valor) : '<span class="sem">sem dinheiro</span>'}</strong></li>`;
+  return `<li class="${e.desfeita ? 'desfeita' : ''}"><span class="n">${tres(e.n)}<br>${e.hora}</span><span class="q"><b>${e.paga}</b><small>${e.partes ? 'com' : 'para'} ${e.recebe}</small>${e.nota ? `<small class="nota">${e.nota}</small>` : ''}${e.sem ? `<small class="nota">· ${e.sem}</small>` : ''}${partes}${e.desfeita ? `<small class="nota">desfeita às ${e.desfeita}</small>` : ''}${e === desfazivel?.linhas[0] ? desfazNoExtrato() : ''}</span><strong>${e.valor ? F(e.valor) : '<span class="sem">sem dinheiro</span>'}</strong></li>`;
 }
+/* ---------- Cartão perdido (#20) ---------- */
+// o Cartão de id poderia ser encostado agora? testa numa cópia, sem mexer na Partida
+const cabeAgora = id => L.tocarCartao(structuredClone(s), id).tipo === 'lido';
+const teclaSem = (id, acao = 'semCartao') => { const j = L.jog(s, id); return `<button class="tecla-sem" data-do="${acao}" data-v="${id}" style="--c:${j.cor}"><i></i>${j.nome} (sem Cartão)</button>`; };
+function teclasSemCartao() {
+  if (s.fim || s.animando) return '';
+  return [...semCartao].filter(id => L.jog(s, id) && cabeAgora(id)).map(id => teclaSem(id)).join('');
+}
+function porTecla(id) { viaTecla.add(id); cartao(id); }
+function marcasSemCartao() {
+  const ids = [s.paga, s.recebe].filter(id => id && viaTecla.has(id));
+  return ids.length ? 'sem Cartão' : '';
+}
+function secaoCartoes() {
+  const linhas = s.jogadores.map(j => {
+    const sem = semCartao.has(j.id), troca = trocando === j.id;
+    return `<div class="cartao-linha"><i style="background:${j.cor}"></i><b>${j.nome}</b>
+      <button data-do="${troca ? 'naoTroca' : 'trocaChip'}" data-v="${j.id}">${troca ? 'Voltar' : 'Trocar chip'}</button>
+      <button class="${sem ? 'forte' : 'traco'}" data-do="usaSem" data-v="${j.id}">${sem ? 'Jogando sem Cartão' : 'Usar sem Cartão'}</button></div>`;
+  }).join('');
+  const espera = trocando ? `<p class="alerta">${trocaMsg || `Encoste o novo chip do Cartão de ${nome(trocando)}`}</p>
+    <div class="dupla"><button data-do="chipNovo">Simular chip novo (protótipo)</button><button data-do="chipMuda">Simular chip que muda (protótipo)</button></div>` : `<p>${trocaMsg || 'Troque o chip de um Cartão perdido. Sem chip, o Jogador usa a tecla com o nome dele.'}</p>`;
+  return linhas + espera;
+}
+// a troca lê o chip duas vezes; um chip que muda de número a cada leitura é recusado
+function chipNovo(muda) {
+  if (!trocando) return;
+  if (muda) { trocaMsg = 'Este chip muda a cada leitura; use outro'; toca.recusa(); return abre('config'); }
+  toca.lido(); semCartao.delete(trocando); trocaMsg = `Chip novo no Cartão de ${nome(trocando)}. O antigo foi esquecido.`; trocando = null; abre('config'); desenha();
+}
+
 function tiraVoo() { document.querySelectorAll('.voo-cartao').forEach(e => e.remove()); }
 function cartao(id) {
   if (folha.open && folha.dataset.k === 'nova') return entraNaPartida(id);
@@ -246,6 +282,7 @@ const FOLHAS = {
   }).join('')}<div class="barra-sel" aria-live="polite"></div><button data-do="fecha">Fechar</button>`,
   config: () => `<h2>Configurações</h2><section class="grupo"><h3>Sons</h3>${[['cartao', 'Leitura de Cartões'], ['tecla', 'Teclas'], ['dinheiro', 'Movimentação do Saldo']].map(([k, t]) => `<label>${t}<input type="checkbox" role="switch" data-som="${k}" ${sons[k] ? 'checked' : ''}></label>`).join('')}<p>A vibração da leitura continua ligada.</p></section>
     <section class="grupo jogadores"><h3>Jogadores</h3>${s.jogadores.map(j => `<label class="nome"><i style="background:${j.cor}"></i><input type="text" data-renome="${j.id}" value="${j.nome}" maxlength="${L.NOME_MAX}" enterkeyhint="done" autocomplete="off" aria-label="Nome do Jogador do Cartão ${j.id}"></label>`).join('')}${renomeMsg ? `<p class="alerta">${renomeMsg}</p>` : '<p>Toque num nome para corrigir.</p>'}</section>
+    <section class="grupo cartoes"><h3>Cartões</h3>${secaoCartoes()}</section>
     <section class="grupo"><h3>Partida</h3>${secaoPartida()}</section>`,
   cancelar: () => `<h2>Qual Cartão sai da Transação?</h2><button data-do="tira" data-v="paga">Só ${nome(s.paga)}</button><button data-do="tira" data-v="recebe">Só ${nome(s.recebe)}</button><button class="perigo" data-do="tira" data-v="todos">Os dois${s.teclas.length ? ', e o valor' : ''}</button><button data-do="fecha">Voltar</button>`,
   passar: () => {
@@ -565,24 +602,23 @@ function desenhaProposta() {
       </div>
       ${prop.msg || (aberta && faltaAceite()) ? `<p class="msg">${prop.msg || faltaAceite()}</p>` : ''}
       ${aberta ? `<div class="dupla"><button class="perigo" data-do="pRecusa">Recusar</button><button class="forte" data-do="pAceita" ${faltaAceite() ? 'disabled' : ''}>Aceitar</button></div>`
-        : `<button class="simula" data-do="pSimula">Simular o Cartão de ${nome(com)} (protótipo)</button>`}`;
+        : `${semCartao.has(com) ? teclaSem(com, 'pSem') : ''}<button class="simula" data-do="pSimula">Simular o Cartão de ${nome(com)} (protótipo)</button>`}`;
     return;
   }
   if (prop.fase === 'fim') {
     c.innerHTML = `${prop.fimHtml}<div class="passa devolve"><p class="aviso-g">Devolva o celular para</p><h2>${nome(vez)}</h2>
         <div class="cartao-g">${desenhoCartao(L.jog(s, vez))}</div><p class="pede">Para continuar o jogo, ${nome(vez)} encosta o Cartão atrás do celular</p></div>
-      ${prop.msg ? `<p class="msg">${prop.msg}</p>` : ''}<button class="simula" data-do="pSimulaVez">Simular o Cartão de ${nome(vez)} (protótipo)</button>`;
+      ${prop.msg ? `<p class="msg">${prop.msg}</p>` : ''}${semCartao.has(vez) ? teclaSem(vez, 'pSemVez') : ''}<button class="simula" data-do="pSimulaVez">Simular o Cartão de ${nome(vez)} (protótipo)</button>`;
   }
 }
 // o Saldo de quem decide, para saber quanto ainda pode oferecer
 const saldoDe = (id, classe = '') => `<p class="saldo-p ${classe}"><small>Saldo de ${nome(id)}</small><b class="lcd${L.jog(s, id).saldo < 0 ? ' neg' : ''}">${F(L.jog(s, id).saldo)}</b></p>`;
-// o teclado pequeno da Proposta e do Leilão: aplica uma tecla à lista, sem passar do máximo por Transação
+// o teclado pequeno da Proposta e do Leilão: aplica uma tecla à lista
 function aplicaTecla(lista, k) {
   const pend = L.valor({ teclas: lista }).pendente;
   if (k === '⌫') lista.pop();
   else if (k === 'K' || k === 'M') { if (pend) lista.push(k); }
   else if (k !== ',' || !pend.includes(',')) lista.push(k);
-  if (L.valor({ teclas: lista }).total > L.MAX) lista.pop();
 }
 // "1.5M + 2": o valor fechado e o número ainda sem K ou M
 function valorDigitado(teclas) {
@@ -730,7 +766,7 @@ function desenhaLeilao() {
   if (lei.fase === 'vendido') {
     c.innerHTML = `<h2>Vendido!</h2><p class="de">${p.nome}</p>
       <div class="encoste"><i class="icone-cartao" style="--c:#8a8f8c"></i><p>Quem ganhou encosta o Cartão atrás do celular</p></div>${msg}
-      <p class="ex">Protótipo: simular o Cartão de</p><div class="simula-c">${[...s.jogadores, ...s.falidos].map(j => `<button data-do="lCartao" data-v="${j.id}" style="--c:${j.cor}">${j.nome}</button>`).join('')}</div>`;
+      ${[...semCartao].filter(id => L.jog(s, id)).map(id => teclaSem(id, 'lSem')).join('')}<p class="ex">Protótipo: simular o Cartão de</p><div class="simula-c">${[...s.jogadores, ...s.falidos].map(j => `<button data-do="lCartao" data-v="${j.id}" style="--c:${j.cor}">${j.nome}</button>`).join('')}</div>`;
     return;
   }
   if (lei.fase === 'valor') {
@@ -999,7 +1035,7 @@ function refazTela(d) {
 function desfazNoExtrato() {
   if (desfazivel.vez !== s.vez) return '';
   if (!pedeDesfazer) return '<button class="desfazer" data-do="exDesfaz">Desfazer</button>';
-  return `<span class="pede-cartao">${cartaoErrado || `Encoste o Cartão de ${nome(s.vez)} para desfazer`}<button data-do="exSimula">Simular o Cartão (protótipo)</button><button data-do="exNao">Voltar</button></span>`;
+  return `<span class="pede-cartao">${cartaoErrado || `Encoste o Cartão de ${nome(s.vez)} para desfazer`}${semCartao.has(s.vez) ? teclaSem(s.vez, 'exSem') : ''}<button data-do="exSimula">Simular o Cartão (protótipo)</button><button data-do="exNao">Voltar</button></span>`;
 }
 function cartaoDoDesfazer(id) {
   if (id !== s.vez) { cartaoErrado = `Este Cartão não é de ${nome(s.vez)}`; toca.recusa(); abre('extrato'); cartaoErrado = ''; return; }
@@ -1105,7 +1141,11 @@ const ACOES = {
     trata(L.confirmar(s))?.then(() => { const e = extrato[0]; guardaAcao(antes, `${e.paga} pagou ${F(e.valor)} a ${e.recebe}`, true); });
   },
   desfazer: () => desfaz(), exDesfaz: () => { pedeDesfazer = true; abre('extrato'); }, exNao: () => { pedeDesfazer = false; abre('extrato'); },
-  exSimula: () => cartao(s.vez),
+  exSimula: () => cartao(s.vez), exSem: () => cartao(s.vez),
+  semCartao: id => porTecla(+id), pSem: () => cartaoNaProposta(prop.com), pSemVez: () => cartaoNaProposta(s.vez), lSem: id => cartaoNoLeilao(+id),
+  usaSem: id => { id = +id; semCartao.has(id) ? semCartao.delete(id) : semCartao.add(id); trocaMsg = ''; abre('config'); desenha(); },
+  trocaChip: id => { trocando = +id; trocaMsg = ''; abre('config'); }, naoTroca: () => { trocando = null; trocaMsg = ''; abre('config'); },
+  chipNovo: () => chipNovo(false), chipMuda: () => chipNovo(true),
   cancelar: () => { if (s.animando) return; L.cartoes(s).length === 2 ? abre('cancelar') : trata(L.remover(s, 'todos')); },
   limpaValor: () => trata(L.limparValor(s)),
   tira: q => { folha.close(); trata(L.remover(s, q)); },
