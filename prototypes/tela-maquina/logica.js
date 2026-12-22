@@ -1,6 +1,6 @@
 // PROTÓTIPO DESCARTÁVEL da issue #13. Regras da tela da Máquina, sem nada de interface.
 // Um "evento" devolvido por cada ação diz à tela o que animar e qual som tocar.
-export const MIN = 10_000, MAX = 20_000_000, INICIO = 2_000_000, OCIOSO_MS = 30_000;
+export const MIN = 10_000, INICIO = 2_000_000, OCIOSO_MS = 30_000;
 // Leilão (#11): lance inicial e segundos do cronômetro, que voltam ao máximo a cada Novo lance
 export const LANCE_MIN = 50_000, LEILAO_S = 15;
 
@@ -101,7 +101,6 @@ export function teclar(s, t) {
     novo.push(t);
   }
   const antes = s.teclas; s.teclas = novo;
-  if (valor(s).total > MAX && valor(s).total > total) { s.teclas = antes; return recusa('O máximo é 20M por Transação'); }
   if (!novo.length) s.soRecebe = false;
   return { tipo: 'tecla' };
 }
