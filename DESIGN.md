@@ -528,10 +528,13 @@ Vidro que desce do topo, com o título e cada grupo em cartões cinza. **Sons** 
 
 ### Recibo do Extrato
 O Extrato sai como um recibo de papel térmico, em vez de folha.
-- **Cabeçalho:** EXTRATO centralizado e espaçado, data e hora de abertura e o número de Transações, fechado por uma linha tracejada.
-- **Linha:** número de três dígitos e hora à esquerda, Pagador e "para" Recebedor no meio, valor à direita. A mais recente vem primeiro, e os tracejados separam as linhas. A linha desfeita fica riscada (veja Desfazer).
+- **Cabeçalho:** EXTRATO centralizado e espaçado, data e hora de abertura e o número de Transações que valem, sem as desfeitas, fechado por uma linha tracejada.
+- **Linha:** número de três dígitos e hora à esquerda, Pagador e "para" Recebedor no meio, valor à direita, sem Saldo. A mais recente vem primeiro, e os tracejados separam as linhas. A linha desfeita fica riscada (veja Desfazer).
+- **Etiqueta:** embaixo do Recebedor, em 14px, só quando a Máquina sabe o motivo: "COMPRA · DALLAS", "LEILÃO · DALLAS", "ALUGUEL · DALLAS" ("(DADOS 8)" no serviço), "HIPOTECA", "QUITAÇÃO", "2 CASAS", "HOTEL", "VENDA DE 2 CASAS" e "PROPOSTA". As Transações digitadas não levam etiqueta.
+- **Proposta:** uma entrada só, "ANA" e "COM BETO", com a etiqueta PROPOSTA e um item com ponto para o que cada lado entregou e para cada hipoteca paga ao Banco. À direita, a diferença em dinheiro ou "SEM DINHEIRO" em letra pequena, em duas linhas.
+- **Separador de Vez:** sem número, centralizado em cinza: "— VEZ DE BETO · 21:05 —". A Falência entra do mesmo jeito, em negrito: "EDU SAIU DA PARTIDA".
 - **Pé:** "*** FIM DO EXTRATO ***" e a tecla Fechar no mesmo papel, com relevo de 3px que afunda ao toque.
-- **Vazio:** "NENHUMA TRANSAÇÃO AINDA", centralizado.
+- **Vazio:** "NENHUMA TRANSAÇÃO AINDA", centralizado. A lista mostra a Partida inteira, sem limite nem filtro, e só ela rola.
 - **Abrir:** pelo ícone, o papel sobe em sete solavancos em 0,7 segundo, como saindo da impressora. Pelo arrasto, segue o dedo.
 - **Fechar:** arrastando para baixo, pela tecla Fechar ou tocando fora. O papel desce em 0,24 segundo.
 - **Rolagem:** só a lista rola. Com ela fora do topo, arrastar para baixo rola a lista em vez de fechar.
