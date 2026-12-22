@@ -26,10 +26,10 @@ export function faltaParaComecar(lista) {
   if (lista.some((j, i) => problemaNome(j.nome, lista.filter((_, k) => k !== i).map(o => o.nome)))) return 'Corrija os nomes marcados';
   return '';
 }
-export function novaPartida(lista, leilao) {
+export function novaPartida(lista, leilao, rapida = false) {
   const s = novoEstado();
   s.jogadores = lista.map(({ id, nome }) => ({ ...CARTOES.find(c => c.id === id), nome: nome.trim(), saldo: SALDO_INICIAL }));
-  s.vez = s.jogadores[0].id; s.leilao = leilao;
+  Object.assign(s, { vez: s.jogadores[0].id, leilao, rapida, inicio: Date.now() });
   return s;
 }
 
@@ -44,6 +44,7 @@ export function novoEstado() {
     ],
     vez: 1, paga: null, recebe: null, soRecebe: false, teclas: [],
     animando: false, leilao: true, cadeia: [], falidos: [], nota: null,
+    rapida: false, inicio: Date.now() - 85 * 60_000, fim: null,
   };
 }
 
@@ -72,6 +73,7 @@ export function fmt(v) {
 const recusa = msg => ({ tipo: 'recusa', msg });
 
 export function tocarCartao(s, id) {
+  if (s.fim) return recusa('Partida encerrada');
   if (s.animando || cartoes(s).includes(id)) return { tipo: 'nada' };
   const falido = s.falidos.find(j => j.id === id);
   if (falido) return recusa(`${falido.nome} saiu da Partida`);
@@ -183,10 +185,41 @@ export function proximo(s) {
 }
 export const podePassar = s => !s.animando && !cartoes(s).length && !s.teclas.length && s.jogadores.length > 1;
 export function passarVez(s, cadeia = false) {
-  if (!podePassar(s)) return { tipo: 'nada' };
+  if (s.fim || !podePassar(s)) return { tipo: 'nada' };
   const atual = jog(s, s.vez), prox = proximo(s);
   if (cadeia) s.cadeia.push(atual.id);
   s.vez = prox.id;
   if (atual.saldo < 0) { s.jogadores = s.jogadores.filter(j => j !== atual); s.falidos.push(atual); }
   return { tipo: 'tecla' };
+}
+
+/* ---------- fim da Partida (#19) ---------- */
+// na Partida rápida, o hotel vem depois de 3 casas; o hotel é guardado como 5
+export const casasDoHotel = s => (s.rapida ? 3 : 4);
+// quantas construções (casas, e o hotel como mais uma) cada estado representa: é o que se paga ao construir
+export const degraus = (s, k) => (k === 5 ? casasDoHotel(s) + 1 : k);
+// sobra um só Jogador; na Partida rápida, acaba também na segunda Falência
+export const acabou = s => s.jogadores.length <= 1 || (s.rapida && s.falidos.length >= 2);
+// o patrimônio, como no manual: dinheiro, Propriedades pelo preço, hipotecadas pela metade, casas e hotel pelo custo
+export function patrimonio(s, j, bens) {
+  const conta = { dinheiro: j.saldo, propriedades: 0, hipotecadas: 0, casas: 0, hoteis: 0 };
+  for (const { p, casas = 0, hipotecada = false } of bens) {
+    if (hipotecada) conta.hipotecadas += preco(p) / 2; else conta.propriedades += preco(p);
+    if (casas === 5) conta.hoteis += degraus(s, 5) * p.casa; else if (casas) conta.casas += casas * p.casa;
+  }
+  return { ...conta, total: Object.values(conta).reduce((a, b) => a + b, 0) };
+}
+// quem continua, do maior patrimônio ao menor (desempate pelo dinheiro); depois quem faliu, do último a sair ao primeiro
+export function classifica(s, bensDe) {
+  const ativos = s.jogadores.map(j => ({ j, conta: patrimonio(s, j, bensDe(j.id)) }))
+    .sort((a, b) => b.conta.total - a.conta.total || b.conta.dinheiro - a.conta.dinheiro);
+  // vence o primeiro e quem empatar com ele no patrimônio e no dinheiro
+  const [a] = ativos, empatou = x => x.conta.total === a.conta.total && x.conta.dinheiro === a.conta.dinheiro;
+  return { vencedores: ativos.filter(empatou).map(x => x.j), ativos, falidos: [...s.falidos].reverse() };
+}
+// Partida rápida: 2 Propriedades sorteadas para cada Jogador, na ordem da Partida
+export function sorteia(ids, numeros, rand = Math.random) {
+  const monte = [...numeros];
+  for (let i = monte.length - 1; i > 0; i--) { const k = Math.floor(rand() * (i + 1)); [monte[i], monte[k]] = [monte[k], monte[i]]; }
+  return new Map(ids.map((id, i) => [id, monte.slice(2 * i, 2 * i + 2)]));
 }
