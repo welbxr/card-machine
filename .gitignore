@@ -1,2 +1,14 @@
 # Fotos do tabuleiro e das cartas do jogo: conteúdo da Hasbro, nunca entra no repositório (#15)
 images/
+
+# Android e Gradle
+.gradle/
+build/
+local.properties
+.kotlin/
+*.iml
+.idea/
+# chave de assinatura e senhas ficam fora do repositório (#17)
+keystore.properties
+*.jks
+*.keystore
