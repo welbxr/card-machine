@@ -33,7 +33,6 @@ const comMarcas = p => {
 const doGrupo = n => { const g = PROPRIEDADES[n - 1].grupo; return g ? PROPRIEDADES.filter(p => p.grupo === g).map(p => p.n) : [n]; };
 const construido = n => doGrupo(n).some(x => obras.get(x));
 const todos = (q, r = document) => [...r.querySelectorAll(q)];
-const FORA = { id: 6, cor: '#e87000' };
 // Cartão real: só o segundo byte do UID, como está registrado na issue #2.
 const CHIPS = { '32': 1, a5: 2, '2f': 3, f7: 4, e6: 5, fa: 6 };
 
@@ -52,6 +51,9 @@ const I = {
   bloqueio: svg('<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>'),
   mais: svg('<path d="M12 5.5v.01M12 12v.01M12 18.5v.01"/>'),
   soma: svg('<path d="M12 5v14M5 12h14"/>'),
+  sobe: svg('<path d="M6 15l6-6 6 6"/>'),
+  desce: svg('<path d="M6 9l6 6 6-6"/>'),
+  tira: svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'),
 };
 
 /* ---------- som e vibração ---------- */
@@ -114,7 +116,9 @@ const M = {
     poe($('.linhas', r), JSON.stringify([s.paga, s.recebe, s.vez, s.soRecebe]), n ? linha('paga', '-', 'Paga') + linha('recebe', '+', 'Recebe')
       : `<p class="espera${s.soRecebe ? ' menor' : ''}">${s.soRecebe ? `Encoste o Cartão de ${nome(s.vez)}` : 'Encoste<br>o Cartão'}</p>`);
     // as dicas saíram do visor; só o aviso de uma recusa aparece, por alguns segundos
-    $('.recado', r).textContent = aviso;
+    const fica = !aviso && !s.animando && L.ficaNegativo(s);
+    $('.recado', r).textContent = aviso || (fica ? `${fica.nome} fica com ${F(fica.fica)}` : '');
+    $('.recado', r).classList.toggle('neg', !!fica);
     const passa = !n && !s.teclas.length && !s.animando, b = $('.sim', r);
     b.dataset.do = passa ? 'passar' : 'confirmar';
     poe(b, passa, passa ? `${I.vez}Passar a vez` : `${I.ok}Confirmar`);
@@ -155,7 +159,7 @@ function desenha() {
   const passar = $('[data-do=passar]', r); if (passar) passar.disabled = !L.podePassar(s);
   $('[data-do=inicio]', r).disabled = !L.podeInicio(s);
   $('[data-do=inverter]', r).disabled = s.animando || !L.cartoes(s).length;
-  proto.innerHTML = `<b>Cartões simulados</b>${[...s.jogadores, FORA].map(j => `<button class="c" data-do="cartao" data-v="${j.id}" style="--c:${j.cor}" aria-label="Encostar o Cartão ${j.nome || 'fora da Partida'}">${j.nome?.[0] ?? '?'}</button>`).join('')}<button data-do="painel" aria-label="Mais controles">${I.mais}</button>`;
+  proto.innerHTML = `<b>Cartões simulados</b>${L.CARTOES.map(c => { const j = L.jog(s, c.id) ?? s.falidos.find(f => f.id === c.id); return `<button class="c${j && !L.jog(s, c.id) ? ' falido' : ''}" data-do="cartao" data-v="${c.id}" style="--c:${c.cor}" aria-label="Encostar o Cartão ${j?.nome ?? 'fora da Partida'}">${j?.nome[0] ?? '?'}</button>`; }).join('')}<button data-do="painel" aria-label="Mais controles">${I.mais}</button>`;
   $('#estado').textContent = JSON.stringify({ ...s, valor: L.valor(s), falta: L.falta(s), nfc }, null, 1);
 }
 function avisa(msg) { aviso = msg; clearTimeout(avisoT); avisoT = setTimeout(() => { aviso = ''; desenha(); }, 2600); }
@@ -205,10 +209,12 @@ function registra(paga, recebe, valor, nota) {
 }
 function anota(valor) {
   const lado = id => id ? nome(id) : 'Banco';
-  extrato.unshift({ n: extrato.length + 1, hora: hora(new Date()), paga: lado(s.paga), recebe: lado(s.recebe), valor });
+  extrato.unshift({ n: extrato.length + 1, hora: hora(new Date()), paga: lado(s.paga), recebe: lado(s.recebe), valor, nota: s.nota });
 }
 function tiraVoo() { document.querySelectorAll('.voo-cartao').forEach(e => e.remove()); }
 function cartao(id) {
+  if (folha.open && folha.dataset.k === 'nova') return entraNaPartida(id);
+  if (lei) return cartaoNoLeilao(id);
   if (prop) return cartaoNaProposta(id);
   if (folha.open) { if (!['saldos', 'config', 'props', 'extrato'].includes(folha.dataset.k)) return; folha.close(); }
   trata(L.tocarCartao(s, id));
@@ -216,17 +222,18 @@ function cartao(id) {
 
 /* ---------- folhas ---------- */
 const FOLHAS = {
-  saldos: () => `<h2>Saldos</h2><div class="saldos">${s.jogadores.map(j => `<div class="linha"><div class="mini">${desenhoCartao(j)}</div><div><b>${j.nome}</b>${j.id === s.vez ? '<span>na vez</span>' : ''}${s.cadeia.includes(j.id) ? '<span>na cadeia</span>' : ''}<p class="lcd ${j.saldo < 0 ? 'neg' : ''}">${F(j.saldo)}</p></div></div>`).join('')}</div><button data-do="fecha">Fechar</button>`,
+  saldos: () => `<h2>Saldos</h2><div class="saldos">${s.jogadores.map(j => `<div class="linha"><div class="mini">${desenhoCartao(j)}</div><div><b>${j.nome}</b>${j.id === s.vez ? '<span>na vez</span>' : ''}${s.cadeia.includes(j.id) ? '<span>na cadeia</span>' : ''}<p class="lcd ${j.saldo < 0 ? 'neg' : ''}">${F(j.saldo)}</p></div></div>`).join('')}${s.falidos.map(j => `<div class="linha falido"><div class="mini">${desenhoCartao(j)}</div><div><b>${j.nome}</b><span>saiu da Partida</span></div></div>`).join('')}</div><button data-do="fecha">Fechar</button>`,
   extrato: () => `<header><h2>Extrato</h2><p>${new Date().toLocaleDateString('pt-BR')} ${hora(new Date())}</p><p>${extrato.length === 1 ? '1 Transação' : `${extrato.length} Transações`}</p>${extrato.some(e => e.ex) ? `<p>001 a ${tres(EXEMPLO_EXTRATO.length)} são exemplo</p>` : ''}</header>
     ${extrato.length ? `<ul class="rola">${extrato.map(e => `<li><span class="n">${tres(e.n)}<br>${e.hora}</span><span class="q"><b>${e.paga}</b><small>para ${e.recebe}</small>${e.nota ? `<small class="nota">${e.nota}</small>` : ''}</span><strong>${F(e.valor)}</strong></li>`).join('')}</ul>` : '<p class="vazio">Nenhuma Transação ainda</p>'}
     <p class="fim">*** Fim do Extrato ***</p><button data-do="fecha">Fechar</button>`,
   props: () => `<h2>Propriedades</h2><p class="dica">Toque numa carta para ver. Segure e arraste para escolher várias para uma Proposta. Na vez de ${nome(s.vez)}, só as de ${nome(s.vez)} podem ser alteradas.</p>${s.jogadores.map(j => {
     const lista = deQuem(j.id), daVez = j.id === s.vez;
-    const mais = daVez ? `<button class="mini-t mais" data-do="mais" data-v="${j.id}" aria-label="Adicionar Propriedade comprada por ${j.nome}"><span class="titulo vazio">${I.soma}<small>Comprou?</small></span></button>` : '';
+    const mais = daVez ? `<button class="mini-t mais" data-do="mais" data-v="${j.id}" aria-label="Comprar uma Propriedade do Banco para ${j.nome}"><span class="titulo vazio">${I.soma}<small>Comprar</small></span></button>` : '';
     return `<section class="dono${daVez ? ' da-vez' : ''}"><header><i style="background:${j.cor}"></i><b>${j.nome}</b>${daVez ? '<em>na vez</em>' : ''}<span>${lista.length === 1 ? '1 Propriedade' : `${lista.length} Propriedades`}</span></header>
       ${lista.length || daVez ? `<div class="cartas">${lista.map(p => `<button class="mini-t${sel.has(p.n) ? ' sel' : ''}" data-do="carta" data-v="${p.n}" aria-label="${p.nome}">${comMarcas(p)}</button>`).join('')}${mais}</div>` : '<p class="nada">Nenhuma Propriedade</p>'}</section>`;
   }).join('')}<div class="barra-sel" aria-live="polite"></div><div class="desfaz" aria-live="polite"></div><button data-do="fecha">Fechar</button>`,
   config: () => `<h2>Configurações</h2><section class="grupo"><h3>Sons</h3>${[['cartao', 'Leitura de Cartões'], ['tecla', 'Teclas'], ['dinheiro', 'Movimentação do Saldo']].map(([k, t]) => `<label>${t}<input type="checkbox" role="switch" data-som="${k}" ${sons[k] ? 'checked' : ''}></label>`).join('')}<p>A vibração da leitura continua ligada.</p></section>
+    <section class="grupo jogadores"><h3>Jogadores</h3>${s.jogadores.map(j => `<label class="nome"><i style="background:${j.cor}"></i><input type="text" data-renome="${j.id}" value="${j.nome}" maxlength="${L.NOME_MAX}" enterkeyhint="done" autocomplete="off" aria-label="Nome do Jogador do Cartão ${j.id}"></label>`).join('')}${renomeMsg ? `<p class="alerta">${renomeMsg}</p>` : '<p>Toque num nome para corrigir.</p>'}</section>
     <section class="grupo"><h3>Partida</h3>${encerrando ? `<p class="alerta">Encerrar apaga os Saldos, as Propriedades e o Extrato desta Partida.</p><div class="dupla"><button data-do="naoEncerra">Voltar</button><button class="perigo" data-do="encerra">Encerrar</button></div>` : '<button class="perigo" data-do="encerrar">Encerrar a Partida</button>'}</section>`,
   cancelar: () => `<h2>Qual Cartão sai da Transação?</h2><button data-do="tira" data-v="paga">Só ${nome(s.paga)}</button><button data-do="tira" data-v="recebe">Só ${nome(s.recebe)}</button><button class="perigo" data-do="tira" data-v="todos">Os dois${s.teclas.length ? ', e o valor' : ''}</button><button data-do="fecha">Voltar</button>`,
   passar: () => {
@@ -234,16 +241,27 @@ const FOLHAS = {
     return j.saldo < 0 ? `<h2>${j.nome} vai à Falência</h2><p>O Saldo está em ${F(j.saldo)}. Se passar a vez agora, ${j.nome} sai da Partida e as Propriedades ficam sem dono.</p><button class="perigo" data-do="passou">Falir e passar para ${p}</button><button data-do="fecha">Voltar</button>`
       : `<h2>Passar a vez para ${p}?</h2><button class="forte" data-do="passou">Passar para ${p}</button>${s.leilao ? (preso ? '<button data-do="solta">Saí da cadeia</button>' : '<button data-do="passou" data-v="cadeia">Fui para a cadeia e passo a vez</button>') : ''}<button data-do="fecha">Voltar</button>`;
   },
-  painel: () => `<h2>Controles do protótipo</h2><p>As bolinhas do topo simulam os Cartões. A última não está na Partida.</p><button class="forte" data-do="nfc">${nfc === 'ligado' ? 'Cartões reais ligados' : 'Usar os Cartões reais (NFC)'}</button><button data-do="cheia">Tela cheia</button><button data-do="leilao">Partida com Leilão: ${s.leilao ? 'sim' : 'não'}</button><button data-do="zera">Recomeçar</button><button data-do="fecha">Fechar</button>`,
+  nova: () => {
+    const falta = L.faltaParaComecar(nova.lista);
+    return `<h2>Nova Partida</h2><p class="dica">Encoste o Cartão de cada Jogador, na ordem tirada nos dados, e digite o nome.</p>
+    ${nova.lista.length ? `<ol class="ordem">${nova.lista.map((j, i, l) => { const c = L.CARTOES.find(x => x.id === j.id); return `<li data-id="${j.id}"><span class="pos">${i + 1}</span><i style="background:${c.cor}"></i><span class="campo"><input type="text" data-nome="${j.id}" value="${j.nome}" maxlength="${L.NOME_MAX}" placeholder="Nome" enterkeyhint="done" autocomplete="off" aria-label="Nome do Jogador do Cartão ${i + 1}"><small class="motivo"></small></span><button data-do="npSobe" data-v="${i}" aria-label="Subir" ${i ? '' : 'disabled'}>${I.sobe}</button><button data-do="npSobe" data-v="${i + 1}" aria-label="Descer" ${i < l.length - 1 ? '' : 'disabled'}>${I.desce}</button><button class="tira" data-do="npTira" data-v="${j.id}" aria-label="Tirar da Partida">${I.tira}</button></li>`; }).join('')}</ol>` : '<p class="vazio-np">Nenhum Cartão ainda</p>'}
+    <p class="ex">Protótipo: simular o Cartão</p><div class="simula-np">${L.CARTOES.map(c => `<button data-do="npCartao" data-v="${c.id}" style="--c:${c.cor}" aria-label="Simular o Cartão ${c.id}" ${nova.lista.some(j => j.id === c.id) ? 'disabled' : ''}>${c.id}</button>`).join('')}</div>
+    <label class="leilao-np">Partida com Leilão<input type="checkbox" role="switch" data-np-leilao ${nova.leilao ? 'checked' : ''}></label>
+    <p class="falta-np" aria-live="polite">${falta}</p>
+    <button class="forte" data-do="npComeca" ${falta ? 'disabled' : ''}>${falta ? 'Começar' : `Começar com ${nova.lista[0].nome.trim()}`}</button>`;
+  },
+  painel: () => `<h2>Controles do protótipo</h2><p>As bolinhas do topo simulam os 6 Cartões. As com "?" não estão na Partida.</p><button class="forte" data-do="nfc">${nfc === 'ligado' ? 'Cartões reais ligados' : 'Usar os Cartões reais (NFC)'}</button><button data-do="cheia">Tela cheia</button><button data-do="zera">Nova Partida</button><button data-do="exemplo">Voltar aos dados de exemplo</button><button data-do="fecha">Fechar</button>`,
 };
 function abre(k) {
   folha.dataset.k = k; folha.innerHTML = FOLHAS[k](); if (!folha.open) folha.showModal();
   // os painéis abrem com o foco no próprio papel, sem contorno na primeira carta ou na lista
   if (k in PAINEIS) { folha.tabIndex = -1; folha.focus(); } else folha.removeAttribute('tabindex');
 }
-folha.addEventListener('click', e => { if (e.target === folha) fechaFolha(); });
-folha.addEventListener('cancel', e => { if (prop && ['passa', 'aberta', 'fim'].includes(prop.fase)) e.preventDefault(); });
-folha.addEventListener('close', () => { encerrando = false; folha.classList.remove('arrasta'); limpaPainel(); sel.clear(); prop = null; desenha(); });
+// no meio de um Leilão, de uma Proposta passada a outro Jogador ou da Nova Partida, o painel não fecha
+const preso = () => lei || folha.dataset.k === 'nova' || (prop && ['passa', 'aberta', 'fim'].includes(prop.fase));
+folha.addEventListener('click', e => { if (e.target === folha && !preso()) fechaFolha(); });
+folha.addEventListener('cancel', e => { if (preso()) e.preventDefault(); });
+folha.addEventListener('close', () => { paraLeilao(); encerrando = false; renomeMsg = ''; folha.classList.remove('arrasta'); limpaPainel(); sel.clear(); prop = null; desenha(); });
 
 // Gestos dos painéis: na Máquina, arrastar para cima puxa o Extrato, para baixo as Configurações, para a direita os Saldos e para a esquerda as Propriedades.
 // Em cada painel, o gesto contrário devolve à Máquina. "sai" é a direção em que o painel some (+1: para baixo ou para a direita).
@@ -332,7 +350,7 @@ function sobre(html, classe, empilha = false) {
   c.style.setProperty('--nivel', todos('.sobre').length);
   folha.append(c); c.showPopover(); return c;
 }
-function fechaSobre() { prop = null; todos('.sobre').forEach(c => c.remove()); todos('.mini-t', folha).forEach(m => (m.style.visibility = '')); }
+function fechaSobre() { prop = null; paraLeilao(); todos('.sobre').forEach(c => c.remove()); todos('.mini-t', folha).forEach(m => (m.style.visibility = '')); }
 // a carta cresce do lugar dela até ocupar a tela e, ao tocar de novo, volta para o mesmo lugar
 function amplia(n) {
   const mini = $(`.mini-t[data-v="${n}"]`, folha); if (!mini) return;
@@ -522,13 +540,23 @@ function desenhaProposta() {
 }
 // o Saldo de quem decide, para saber quanto ainda pode oferecer
 const saldoDe = (id, classe = '') => `<p class="saldo-p ${classe}"><small>Saldo de ${nome(id)}</small><b class="lcd${L.jog(s, id).saldo < 0 ? ' neg' : ''}">${F(L.jog(s, id).saldo)}</b></p>`;
+// o teclado pequeno da Proposta e do Leilão: aplica uma tecla à lista, sem passar do máximo por Transação
+function aplicaTecla(lista, k) {
+  const pend = L.valor({ teclas: lista }).pendente;
+  if (k === '⌫') lista.pop();
+  else if (k === 'K' || k === 'M') { if (pend) lista.push(k); }
+  else if (k !== ',' || !pend.includes(',')) lista.push(k);
+  if (L.valor({ teclas: lista }).total > L.MAX) lista.pop();
+}
+// "1.5M + 2": o valor fechado e o número ainda sem K ou M
+function valorDigitado(teclas) {
+  const { total, pendente } = L.valor({ teclas });
+  return [total ? F(total) : '', pendente.replace(',', '.')].filter(Boolean).join(' + ') || '0';
+}
 function teclaProposta(t) {
   const lista = prop.teclas[prop.edita];
-  if (t === 'OK') { if (!L.valor({ teclas: lista }).pendente) prop.edita = null; }
-  else if (t === '⌫') lista.pop();
-  else if (t === 'K' || t === 'M') { if (L.valor({ teclas: lista }).pendente) lista.push(t); }
-  else if (t !== ',' || !L.valor({ teclas: lista }).pendente.includes(',')) lista.push(t);
-  if (dinheiroDe(prop.edita ?? 'vez') > L.MAX) lista.pop();
+  if (t !== 'OK') aplicaTecla(lista, t);
+  else if (!L.valor({ teclas: lista }).pendente) prop.edita = null;
   toca.tecla(); desenhaProposta();
 }
 function apresenta() {
@@ -577,20 +605,133 @@ function recusaProposta() {
   desenhaProposta();
 }
 function fimProposta() { prop = null; fechaSobre(); redesenhaProps(); }
-// "+": escolher, entre as que ainda são do Banco, a Propriedade que o Jogador comprou
+// "+": escolher a Propriedade sem dono em que o Jogador da vez caiu; a compra desconta o preço (#7)
 function escolheCompra(id) {
   comprador = id;
   const livres = PROPRIEDADES.filter(p => !donos.has(p.n));
-  sobre(`<div class="fundo" data-do="fechaSobre"></div><div class="cartao-prop compra"><h2>Propriedade comprada</h2><p class="de">Toque na que <b>${nome(id)}</b> comprou do Banco.</p>
+  sobre(`<div class="fundo" data-do="fechaSobre"></div><div class="cartao-prop compra"><h2>Comprar do Banco</h2><p class="de">Toque na Propriedade em que <b>${nome(id)}</b> caiu.</p>
     <div class="cartas">${livres.map(p => `<button class="mini-t" data-do="compra" data-v="${p.n}" aria-label="${p.nome}">${titulo(p)}</button>`).join('')}</div>
-    <p class="ex">Exemplo: o preço de compra ainda não sai do Saldo, porque ele fica no tabuleiro e falta na #3.</p><button data-do="fechaSobre">Voltar</button></div>`, 'proposta');
+    <button data-do="fechaSobre">Voltar</button></div>`, 'proposta');
+}
+// a pergunta: Comprar desconta o preço; Não comprar leva a leilão, se a Partida tiver Leilão (#11)
+function perguntaCompra(n) {
+  const p = PROPRIEDADES[n - 1], j = L.jog(s, comprador), v = L.preco(p), falta = j.saldo < v;
+  sobre(`<div class="fundo"></div><div class="cartao-prop confirma"><h3 class="pergunta">Comprar ${p.nome} por ${F(v)}?</h3>
+    <p class="conta">${j.nome} paga ${F(v)} ao Banco · Saldo ${F(j.saldo)} → ${F(j.saldo - v)}</p>
+    ${falta ? `<p class="msg">Saldo insuficiente: ${j.nome} tem ${F(j.saldo)}</p>` : ''}
+    <p class="conta">${s.leilao ? `Se ${j.nome} não comprar, ${p.nome} vai a leilão.` : `Se ${j.nome} não comprar, ${p.nome} continua do Banco.`}</p>
+    <div class="dupla"><button data-do="naoCompra" data-v="${n}">Não comprar</button><button class="forte" data-do="simCompra" data-v="${n}" ${falta ? 'disabled' : ''}>Comprar</button></div>
+    <button data-do="fechaEmpilhada">Escolher outra</button></div>`, 'proposta empilhada', true);
 }
 function compra(n) {
-  donos.set(n, comprador); fechaSobre(); redesenhaProps();
-  avisaDesfaz(`${PROPRIEDADES[n - 1].nome} foi para ${nome(comprador)}`, n);
+  const p = PROPRIEDADES[n - 1], j = L.jog(s, comprador), v = L.preco(p);
+  if (j.saldo < v) return;
+  j.saldo -= v; donos.set(n, comprador);
+  registra(j.nome, 'Banco', v, `${p.nome}: compra`);
+  toca.sai(); fechaSobre(); redesenhaProps();
+  avisaDesfaz(`${p.nome} é de ${j.nome}. Pago: ${F(v)}. Saldo: ${F(j.saldo)}`);
+  mostraNova(n);
+}
+function naoCompra(n) {
+  if (s.leilao) return abreLeilao(n);
+  fechaSobre(); avisaDesfaz(`${PROPRIEDADES[n - 1].nome} continua do Banco`);
+}
+function mostraNova(n) {
   const nova = $(`.mini-t[data-v="${n}"]`, folha);
   nova?.scrollIntoView({ block: 'nearest', behavior: calmo ? 'auto' : 'smooth' });
   nova?.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: calmo ? 0 : 380, easing: 'cubic-bezier(.22,1,.36,1)' });
+}
+/* ---------- Leilão (#11): lances falados, cronômetro na tela e o vencedor encosta o Cartão ---------- */
+let lei = null;
+const TECLAS_L = ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫', 'K', 'M', 'C'];
+function abreLeilao(n) {
+  sobre(`<div class="fundo"></div><div class="cartao-prop leilao"></div>`, 'proposta');
+  lei = { n, fase: 'corre', lances: 0, msg: '', quem: 0, teclas: [] };
+  correLeilao();
+}
+// o cronômetro volta a 15 s: ao abrir, a cada Novo lance e depois de uma recusa
+function correLeilao(msg = '') {
+  clearInterval(lei.t);
+  Object.assign(lei, { fase: 'corre', msg, fim: Date.now() + L.LEILAO_S * 1000, bip: L.LEILAO_S });
+  lei.t = setInterval(tique, 100);
+  desenhaLeilao();
+}
+function paraLeilao() { if (lei) clearInterval(lei.t); lei = null; }
+function tique() {
+  const resta = Math.max(0, lei.fim - Date.now()), seg = Math.ceil(resta / 1000);
+  const b = $('.leilao .relogio b'); if (b) b.textContent = seg;
+  $('.leilao .relogio')?.style.setProperty('--f', resta / (L.LEILAO_S * 1000));
+  if (seg < lei.bip && seg <= 5) { lei.bip = seg; if (seg && sons.tecla) nota(660, 0, .07, 'square', .08); }
+  if (!resta) encerraLeilao();
+}
+function encerraLeilao() {
+  clearInterval(lei.t);
+  lei.fase = lei.lances ? 'vendido' : 'nada'; lei.msg = '';
+  if (lei.lances) { sons.dinheiro && [784, 988, 1175].forEach((f, i) => nota(f, i * .12, .2, 'triangle', .2)); navigator.vibrate?.([80, 60, 80]); }
+  desenhaLeilao();
+}
+function desenhaLeilao() {
+  const c = $('.sobre.proposta .leilao'); if (!c || !lei) return;
+  const p = PROPRIEDADES[lei.n - 1], msg = lei.msg ? `<p class="msg">${lei.msg}</p>` : '';
+  const topo = `<header class="topo-p"><h2>Leilão</h2><p class="saldo-p"><small>Lance inicial</small><b class="lcd">${F(L.LANCE_MIN)}</b></p></header><p class="de">${p.nome}</p>`;
+  if (lei.fase === 'corre') {
+    c.innerHTML = `${topo}<div class="relogio" role="timer" style="--f:1"><b>${L.LEILAO_S}</b><small>segundos</small><i></i></div>
+      <p class="conta">Falem os lances em voz alta. A cada lance, toquem em <b>Novo lance</b> e o tempo volta a ${L.LEILAO_S} s.${lei.lances ? ` · ${lei.lances} ${lei.lances === 1 ? 'lance' : 'lances'}` : ''}</p>${msg}
+      <button class="forte lance" data-do="lLance">Novo lance</button>
+      <div class="dupla">${lei.lances ? '' : '<button data-do="lVolta">Voltar</button>'}<button data-do="lEncerra">Encerrar (${nome(s.vez)})</button></div>`;
+    return;
+  }
+  if (lei.fase === 'nada') {
+    c.innerHTML = `${topo}<p class="dif">Ninguém deu lance. ${p.nome} continua do Banco.</p><button class="forte" data-do="lFecha">Fechar</button>`;
+    return;
+  }
+  if (lei.fase === 'vendido') {
+    c.innerHTML = `<h2>Vendido!</h2><p class="de">${p.nome}</p>
+      <div class="encoste"><i class="icone-cartao" style="--c:#8a8f8c"></i><p>Quem ganhou encosta o Cartão atrás do celular</p></div>${msg}
+      <p class="ex">Protótipo: simular o Cartão de</p><div class="simula-c">${[...s.jogadores, ...s.falidos].map(j => `<button data-do="lCartao" data-v="${j.id}" style="--c:${j.cor}">${j.nome}</button>`).join('')}</div>`;
+    return;
+  }
+  if (lei.fase === 'valor') {
+    c.innerHTML = `<header class="topo-p"><h2>${nome(lei.quem)}</h2>${saldoDe(lei.quem)}</header><p class="de">Lance vencedor por ${p.nome} · mínimo ${F(L.LANCE_MIN)}</p>
+      <p class="lance-v lcd">${valorDigitado(lei.teclas)}</p>
+      <div class="teclado-p" role="group" aria-label="Valor do lance">${TECLAS_L.map(k => `<button data-do="lTecla" data-v="${k}">${k}</button>`).join('')}</div>${msg}
+      <div class="dupla"><button data-do="lOutro">Outro Cartão</button><button class="forte" data-do="lConfirma">Confirmar</button></div>`;
+    return;
+  }
+  c.innerHTML = lei.fimHtml;
+}
+function cartaoNoLeilao(id) {
+  if (lei.fase !== 'vendido') { if (lei.fase === 'corre') { lei.msg = 'Os Cartões ficam para o fim do Leilão'; toca.recusa(); desenhaLeilao(); } return; }
+  const falido = s.falidos.find(j => j.id === id), j = L.jog(s, id);
+  if (!falido && !j) { lei.msg = 'Este Cartão não está na Partida'; toca.recusa(); return desenhaLeilao(); }
+  // quem faliu ou está na cadeia não dá lance: o Leilão volta a correr (#11)
+  if (falido) { toca.recusa(); return correLeilao(`${falido.nome} saiu da Partida. O Leilão continua.`); }
+  if (s.cadeia.includes(id)) { toca.recusa(); return correLeilao(`${j.nome} está na cadeia e não dá lance. O Leilão continua.`); }
+  toca.lido(); Object.assign(lei, { fase: 'valor', quem: id, teclas: [], msg: '' }); desenhaLeilao();
+}
+function teclaLeilao(k) {
+  if (k === 'C') lei.teclas.length = 0; else aplicaTecla(lei.teclas, k);
+  lei.msg = ''; toca.tecla(); desenhaLeilao();
+}
+function confirmaLance() {
+  const { total, pendente } = L.valor({ teclas: lei.teclas }), j = L.jog(s, lei.quem), p = PROPRIEDADES[lei.n - 1];
+  if (pendente) { lei.msg = 'Termine o valor com K ou M'; return desenhaLeilao(); }
+  if (total < L.LANCE_MIN) { toca.recusa(); return correLeilao(`O lance mínimo é ${F(L.LANCE_MIN)}. O Leilão continua.`); }
+  if (j.saldo < total) { toca.recusa(); return correLeilao(`Saldo insuficiente: ${j.nome} tem ${F(j.saldo)}. O Leilão continua.`); }
+  const antes = j.saldo;
+  j.saldo -= total; donos.set(lei.n, j.id);
+  registra(j.nome, 'Banco', total, `${p.nome}: leilão`);
+  toca.sai();
+  lei.fase = 'fim';
+  lei.fimHtml = `<h2>Leilão encerrado</h2><p class="de">${p.nome} é de <b>${j.nome}</b> por <b>${F(total)}</b>.</p>
+    <ul class="saldos-p"><li><i style="background:${j.cor}"></i><span>${j.nome}</span><strong>${F(antes)} → ${F(j.saldo)}</strong></li></ul>
+    <p class="ex">A compra está no Extrato.</p><button class="forte" data-do="lFecha">Fechar</button>`;
+  desenhaLeilao();
+}
+function fechaLeilao() {
+  const n = lei.n, vendida = donos.has(n);
+  paraLeilao(); fechaSobre(); redesenhaProps();
+  if (vendida) mostraNova(n);
 }
 /* ---------- ações da Propriedade ampliada: casas e hotel, hipoteca e devolver ao Banco ---------- */
 let aberta = 0, confirmaDevolve = 0, ultimaCompra = 0, tempoDesfaz = 0, rascunho = 0;
@@ -600,7 +741,7 @@ function desenhaAcoes(msg = '', ok = false) {
   const c = $('.sobre.ampliada .acoes'); if (!c) return;
   const p = PROPRIEDADES[aberta - 1], k = rascunho, hip = hipotecadas.has(aberta), mudou = k !== (obras.get(aberta) || 0);
   if (!daVez(aberta)) {
-    c.innerHTML = `<p class="dono-de"><i style="background:${L.jog(s, donos.get(aberta)).cor}"></i>${nome(donos.get(aberta))}${hip ? ' · hipotecada' : ''}</p><p class="so-ver">Só para ver. ${nome(donos.get(aberta))} mexe nesta Propriedade na vez dele ou dela.</p>`;
+    c.innerHTML = `<p class="dono-de"><i style="background:${L.jog(s, donos.get(aberta)).cor}"></i>${nome(donos.get(aberta))}${hip ? ' · hipotecada' : ''}</p>${cobranca(p, hip)}`;
     return;
   }
   const rotulo = k === 5 ? 'Hotel' : k ? `${k} ${k === 1 ? 'casa' : 'casas'}` : 'Nenhuma';
@@ -609,6 +750,33 @@ function desenhaAcoes(msg = '', ok = false) {
     ${p.tipo === 'terreno' ? `<div class="casas"><button data-do="casaMenos" aria-label="Tirar uma casa" ${k ? '' : 'disabled'}>−</button><div><b>${rotulo}</b>${pecas}</div><button data-do="casaMais" aria-label="${k === 4 ? 'Trocar as 4 casas por um hotel' : 'Pôr uma casa'}" ${k === 5 ? 'disabled' : ''}>+</button></div>` : ''}
     <p class="msg${ok ? ' ok' : ''}" aria-live="polite">${msg || (mudou ? `${textoObra().frase}: ${F(textoObra().valor)}. Confirme ao voltar.` : '')}</p>
     <div class="dupla"><button data-do="hipoteca" ${mudou ? 'disabled' : ''}>${hip ? 'Quitar hipoteca' : 'Hipotecar'}</button><button class="perigo${confirmaDevolve ? ' confirma' : ''}" data-do="devolve" ${mudou ? 'disabled' : ''}>${confirmaDevolve ? 'Toque de novo para devolver' : 'Devolver ao Banco'}</button></div>`;
+}
+// Cobrar aluguel (#7): o Jogador da vez caiu na Propriedade de outro; a Máquina calcula e o visor fica pronto para Confirmar
+const aluguelDe = (n, dados = 0) => {
+  const p = PROPRIEDADES[n - 1], dono = donos.get(n);
+  return L.aluguel(p, { doDono: deQuem(dono), doGrupo: p.grupo ? PROPRIEDADES.filter(x => x.grupo === p.grupo) : [], casas: obras.get(n) || 0, hipotecada: hipotecadas.has(n), dados });
+};
+function porque(p) {
+  const dono = donos.get(p.n), k = obras.get(p.n) || 0;
+  if (p.tipo === 'aeroporto') { const q = deQuem(dono).filter(x => x.tipo === 'aeroporto').length; return `${nome(dono)} tem ${q} ${q === 1 ? 'aeroporto' : 'aeroportos'}`; }
+  if (k) return `Com ${contaObras(k)}`;
+  return doGrupo(p.n).every(x => donos.get(x) === dono) ? `${nome(dono)} tem o grupo completo: aluguel em dobro` : 'Sem construções';
+}
+function cobranca(p, hip) {
+  const dono = donos.get(p.n);
+  if (hip) return `<button class="forte" disabled>Cobrar aluguel</button><p class="so-ver">Hipotecada: sem aluguel.</p>`;
+  if (p.tipo === 'servico') {
+    const dois = deQuem(dono).filter(x => x.tipo === 'servico').length === 2;
+    return `<p class="so-ver">Cobrar aluguel: quanto deram os dados? ${dois ? '10' : '4'} × dados × 10K, porque ${nome(dono)} tem ${dois ? 'os dois serviços' : 'um serviço'}.</p>
+      <div class="dados">${[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(d => `<button class="forte" data-do="cobra" data-v="${d}" aria-label="Dados: ${d}, aluguel ${F(aluguelDe(p.n, d))}">${d}</button>`).join('')}</div>`;
+  }
+  return `<button class="forte" data-do="cobra">Cobrar aluguel · ${F(aluguelDe(p.n))}</button><p class="so-ver">${porque(p)}. ${nome(s.vez)} paga a ${nome(dono)}.</p>`;
+}
+function cobra(dados) {
+  const p = PROPRIEDADES[aberta - 1], dono = donos.get(aberta);
+  if (L.cartoes(s).length || s.teclas.length) return desenhaAcoes('Termine antes a Transação que está na Máquina');
+  Object.assign(s, { paga: s.vez, recebe: dono, soRecebe: false, teclas: ['+' + aluguelDe(aberta, +dados || 0)], nota: `${p.nome}: aluguel` });
+  toca.lido(); fechaSobre(); fechaFolha();
 }
 // a marca nova aparece na carta ampliada e na miniatura atrás dela
 function trocaMarcas() {
@@ -719,7 +887,60 @@ function desfazCompra() {
   if (donoAntes) donos.set(n, donoAntes); else donos.delete(n);
   redesenhaProps();
 }
-folha.addEventListener('change', e => { sons[e.target.dataset.som] = e.target.checked; });
+folha.addEventListener('change', e => {
+  const d = e.target.dataset;
+  if (d.som) sons[d.som] = e.target.checked;
+  if ('npLeilao' in d) nova.leilao = e.target.checked;
+  if (d.renome) renomeia(+d.renome, e.target.value);
+});
+// Nova Partida (#18): cada Cartão encostado vira uma linha, na ordem de encostar; o nome se digita na hora
+let nova = { lista: [], leilao: true }, renomeMsg = '';
+function entraNaPartida(id) {
+  if (!L.CARTOES.some(c => c.id === id)) { toca.recusa(); return; }
+  if (nova.lista.some(j => j.id === id)) return;
+  nova.lista.push({ id, nome: '' }); toca.lido();
+  abre('nova'); marcaNova();
+  const campo = $(`#folha input[data-nome="${id}"]`); campo?.focus(); campo?.scrollIntoView({ block: 'nearest' });
+}
+// os motivos de cada linha e o botão Começar mudam a cada letra, sem redesenhar a lista nem perder o teclado
+function marcaNova() {
+  const l = nova.lista;
+  l.forEach((j, i) => {
+    const li = $(`#folha .ordem li[data-id="${j.id}"]`); if (!li) return;
+    const m = j.nome ? L.problemaNome(j.nome, l.filter((_, k) => k !== i).map(o => o.nome)) : '';
+    $('.motivo', li).textContent = m; li.classList.toggle('erro', !!m);
+  });
+  const falta = L.faltaParaComecar(l), b = $('#folha [data-do=npComeca]'), f = $('#folha .falta-np');
+  if (b) { b.disabled = !!falta; b.textContent = falta ? 'Começar' : `Começar com ${l[0].nome.trim()}`; }
+  if (f) f.textContent = falta;
+}
+folha.addEventListener('input', e => {
+  const id = +e.target.dataset.nome; if (!id) return;
+  const limpo = L.limpaNome(e.target.value); if (limpo !== e.target.value) e.target.value = limpo;
+  nova.lista.find(j => j.id === id).nome = limpo; marcaNova();
+});
+folha.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input[type=text]')) e.target.blur(); });
+function comecaPartida() {
+  if (L.faltaParaComecar(nova.lista)) return;
+  folha.close(); recomeca(L.novaPartida(nova.lista, nova.leilao), new Map(), []);
+}
+function recomeca(estado, novosDonos, linhas) {
+  s = estado; donos = novosDonos; sel.clear(); obras.clear(); hipotecadas.clear();
+  extrato.splice(0, Infinity, ...linhas); mostra = {}; aviso = ''; monta();
+}
+// corrigir o nome no meio da Partida: mesmas regras da Nova Partida; um nome que não serve volta ao anterior
+function renomeia(id, valor) {
+  const j = L.jog(s, id), nome = L.limpaNome(valor).trim();
+  const m = L.problemaNome(nome, s.jogadores.filter(o => o !== j).map(o => o.nome));
+  renomeMsg = m ? `${m}: ${j.nome} continua com o mesmo nome.` : '';
+  if (!m) j.nome = nome;
+  abre('config'); desenha();
+}
+// Falência: as Propriedades voltam ao Banco limpas, sem casas, sem hipoteca e sem leilão (#8)
+function devolveDosFalidos() {
+  const ids = new Set(s.jogadores.map(j => j.id));
+  for (const [n, id] of donos) if (!ids.has(id)) { donos.delete(n); obras.delete(n); hipotecadas.delete(n); }
+}
 
 async function ligaNfc() {
   if (!('NDEFReader' in window)) { avisa('Este navegador não lê NFC'); return desenha(); }
@@ -739,7 +960,14 @@ const ACOES = {
   limpaValor: () => trata(L.limparValor(s)),
   tira: q => { folha.close(); trata(L.remover(s, q)); },
   saldos: () => abre('saldos'), props: () => abre('props'),
-  carta: n => (sel.size ? alterna(+n) : amplia(+n)), reduz: () => reduz(), mais: id => +id === s.vez && escolheCompra(+id), compra: n => compra(+n),
+  carta: n => (sel.size ? alterna(+n) : amplia(+n)), reduz: () => reduz(), mais: id => +id === s.vez && escolheCompra(+id), compra: n => perguntaCompra(+n), simCompra: n => compra(+n), naoCompra: n => naoCompra(+n),
+  fechaEmpilhada: () => todos('.sobre.empilhada').forEach(e => e.remove()), cobra: d => cobra(d),
+  lLance: () => { lei.lances++; toca.tecla(); navigator.vibrate?.(30); correLeilao(); }, lEncerra: () => encerraLeilao(), lFecha: () => fechaLeilao(),
+  lVolta: () => { const n = lei.n; paraLeilao(); escolheCompra(s.vez); perguntaCompra(n); },
+  lCartao: id => cartaoNoLeilao(+id), lTecla: k => teclaLeilao(k), lConfirma: () => confirmaLance(), lOutro: () => { Object.assign(lei, { fase: 'vendido', msg: '' }); desenhaLeilao(); },
+  npSobe: i => { const l = nova.lista; [l[i - 1], l[i]] = [l[i], l[i - 1]]; abre('nova'); marcaNova(); },
+  npTira: id => { nova.lista = nova.lista.filter(j => j.id !== +id); abre('nova'); marcaNova(); },
+  npCartao: id => entraNaPartida(+id), npComeca: () => comecaPartida(),
   casaMais: () => obra(1), casaMenos: () => obra(-1), hipoteca: () => hipoteca(), devolve: () => devolve(), desfazCompra: () => desfazCompra(),
   obraSim: () => fechaObra(true), obraNao: () => fechaObra(false), hipSim: () => fechaHip(true), hipNao: () => fechaHip(false),
   pHip: v => { const [n, modo] = v.split(':'); prop.hip[n] = modo; desenhaProposta(); },
@@ -748,11 +976,12 @@ const ACOES = {
   pSimulaVez: () => cartaoNaProposta(s.vez),
   config: () => abre('config'), encerrar: () => { encerrando = true; abre('config'); }, naoEncerra: () => { encerrando = false; abre('config'); }, encerra: () => ACOES.zera(),
   montar: () => montaProposta(), limpaSel: () => { sel.clear(); marcaSel(); }, com: id => { prop.com = +id; prop.fase = 'monta'; desenhaProposta(); }, fechaSobre: () => fechaSobre(), extrato: () => abre('extrato'), sons: () => abre('sons'), passar: () => abre('passar'), painel: () => abre('painel'), fecha: () => fechaFolha(),
-  passou: q => { folha.close(); trata(L.passarVez(s, q === 'cadeia')); },
+  passou: q => { folha.close(); const ev = L.passarVez(s, q === 'cadeia'); devolveDosFalidos(); trata(ev); },
   solta: () => { s.cadeia = s.cadeia.filter(i => i !== s.vez); folha.close(); desenha(); },
   nfc: () => { folha.close(); ligaNfc(); },
   cheia: () => { folha.close(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); },
-  leilao: () => { s.leilao = !s.leilao; abre('painel'); }, zera: () => { folha.close(); if (s.animando) return; s = L.novoEstado(); donos = donosDeExemplo(); sel.clear(); obras.clear(); hipotecadas.clear(); extrato.splice(0, Infinity, ...EXEMPLO_EXTRATO); mostra = {}; aviso = ''; monta(); },
+  zera: () => { folha.close(); if (s.animando) return; nova = { lista: [], leilao: true }; abre('nova'); },
+  exemplo: () => { folha.close(); if (s.animando) return; recomeca(L.novoEstado(), donosDeExemplo(), EXEMPLO_EXTRATO); },
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) { ultima = Date.now(); ACOES[b.dataset.do](b.dataset.v); } });
 setInterval(() => { if (!s.animando && !folha.open && L.cartoes(s).length && !s.teclas.length && Date.now() - ultima > L.OCIOSO_MS) { L.remover(s, 'todos'); desenha(); } }, 1000);
