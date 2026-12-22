@@ -1,10 +1,10 @@
 // PROTÓTIPO DESCARTÁVEL da issue #13.
 import * as L from './logica.js';
+import { GRUPOS, PROPRIEDADES, titulo, cartao as desenhoCartao } from './cartas.js';
 const $ = (q, r = document) => r.querySelector(q);
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tela = $('#tela'), folha = $('#folha'), proto = $('#proto');
-const NOMES = { M: 'Máquina', A: 'Maquininha', B: 'Dois lados', C: 'Frase' };
 // Linhas de exemplo para o recibo não abrir vazio; não mexem nos Saldos.
 const EXEMPLO_EXTRATO = [['Banco', 'Ana', 2e6, '20:41'], ['Ana', 'Beto', 580e3, '20:44'], ['Caio', 'Banco', 150e3, '20:47'], ['Beto', 'Maria Eduarda', 1.5e6, '20:52'], ['Edu', 'Caio', 60e3, '20:55'], ['Maria Eduarda', 'Banco', 2.08e6, '20:58'], ['Banco', 'Edu', 2e6, '21:03']]
   .map(([paga, recebe, valor, h], i) => ({ n: i + 1, hora: h, paga, recebe, valor, ex: true })).reverse();
@@ -12,13 +12,33 @@ const extrato = [...EXEMPLO_EXTRATO];
 const hora = d => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const tres = n => String(n).padStart(3, '0');
 // Só para a lista não abrir vazia; os dados reais saem da issue #3.
-const EXEMPLO_PROPS = { 1: ['Paris', 'Londres'], 2: ['Roma'], 3: ['Nova York', 'Tóquio', 'Sydney'], 4: [], 5: ['Cairo'] };
+const EXEMPLO_PROPS = { 1: [1, 2, 9], 2: [3, 4, 5, 6], 3: [12, 13, 14, 21], 4: [], 5: [8, 26, 27, 28] };
+// dono de cada Propriedade (número da carta → id do Jogador); as que faltam são do Banco
+const donosDeExemplo = () => new Map(Object.entries(EXEMPLO_PROPS).flatMap(([id, ns]) => ns.map(n => [n, +id])));
+let donos = donosDeExemplo();
+const deQuem = id => PROPRIEDADES.filter(p => donos.get(p.n) === id);
+// construções de cada terreno (0 a 4 casas; 5 é o hotel) e as Propriedades hipotecadas
+const obras = new Map(), hipotecadas = new Set();
+const CASA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 3.5l9 8V21H3z"/></svg>';
+const HOTEL = '<svg viewBox="0 0 44 24" aria-hidden="true"><path d="M2 11 22 3l20 8v10H2z"/></svg>';
+function marcas(n, k = obras.get(n) || 0) {
+  const pecas = k === 5 ? `<span class="obras hotel">${HOTEL}</span>` : k ? `<span class="obras">${CASA.repeat(k)}</span>` : '';
+  return pecas + (hipotecadas.has(n) ? '<span class="carimbo">Hipotecada</span>' : '');
+}
+// o título de posse com as casas, o hotel ou o carimbo de hipoteca por cima
+const comMarcas = p => {
+  const h = titulo(p).replace('class="titulo"', `class="titulo${hipotecadas.has(p.n) ? ' hipotecada' : ''}"`), fim = h.lastIndexOf('</article>');
+  return h.slice(0, fim) + marcas(p.n) + h.slice(fim);
+};
+const doGrupo = n => { const g = PROPRIEDADES[n - 1].grupo; return g ? PROPRIEDADES.filter(p => p.grupo === g).map(p => p.n) : [n]; };
+const construido = n => doGrupo(n).some(x => obras.get(x));
+const todos = (q, r = document) => [...r.querySelectorAll(q)];
 const FORA = { id: 6, cor: '#e87000' };
 // Cartão real: só o segundo byte do UID, como está registrado na issue #2.
 const CHIPS = { '32': 1, a5: 2, '2f': 3, f7: 4, e6: 5, fa: 6 };
 
-let s = L.novoEstado(), v = new URLSearchParams(location.search).get('variant') || 'M';
-if (!NOMES[v]) v = 'M';
+let s = L.novoEstado();
+const v = 'M';
 // A máquina original usa ponto decimal, e a fonte do visor só tem o hífen comum.
 const F = x => v === 'M' ? L.fmt(x).replace(',', '.').replace('−', '-') : L.fmt(x);
 let mostra = {}, aviso = '', avisoT, ultima = Date.now(), nfc = 'desligado';
@@ -26,15 +46,12 @@ const sons = { cartao: true, tecla: true, dinheiro: true };
 
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const I = {
-  saldos: svg('<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>'),
-  som: svg('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/>'),
   inverter: svg('<path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/>'),
-  apaga: svg('<path d="M9 5h11v14H9l-6-7zM12 9.5l5 5M17 9.5l-5 5"/>'),
-  x: svg('<path d="M6 6l12 12M18 6L6 18"/>'), ok: svg('<path d="M4.5 12.5l5 5L19.5 7"/>'),
+  ok: svg('<path d="M4.5 12.5l5 5L19.5 7"/>'),
+  vez: svg('<path d="M4 12h14M13 6.5l5.5 5.5-5.5 5.5"/>'),
   bloqueio: svg('<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>'),
-  props: svg('<path d="M10 20v-4.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V20h2.5a2 2 0 0 0 2-2v-6.5h1.3a.7.7 0 0 0 .4-1.25L12.9 4.7a1.5 1.5 0 0 0-1.8 0l-7 5.55a.7.7 0 0 0 .4 1.25H6V18a2 2 0 0 0 2 2z"/>'),
-  extrato: svg('<path d="M5.5 21V4.5A1.5 1.5 0 0 1 7 3h7.5l4 4v14l-2.17-1.6-2.16 1.6-2.17-1.6-2.17 1.6-2.16-1.6zM14.5 3v3a1 1 0 0 0 1 1h3M8.5 8h3.5M8.5 11.5h6.5M8.5 15h6.5"/>'),
   mais: svg('<path d="M12 5.5v.01M12 12v.01M12 18.5v.01"/>'),
+  soma: svg('<path d="M12 5v14M5 12h14"/>'),
 };
 
 /* ---------- som e vibração ---------- */
@@ -73,110 +90,19 @@ const recado = () => {
 const poe = (el, chave, html) => { if (el && el._k !== chave) { el._k = chave; el.innerHTML = html; } };
 const tecla = (t, rot = t, cls = '') => `<button class="${cls}" data-do="tecla" data-v="${t}" ${rot.startsWith('<') ? 'aria-label="Corrigir"' : ''}>${rot}</button>`;
 
-/* ---------- A: a maquininha ---------- */
-const A = {
-  monta: () => `<section class="A">
-    <header><b class="vez"></b><button data-do="saldos" aria-label="Saldos">${I.saldos}</button><button data-do="sons" aria-label="Sons">${I.som}</button><button class="passar" data-do="passar">Passar a vez</button></header>
-    <div class="visor"><div class="linhas"></div><p class="recado" role="status"></p><output class="valor" data-valor></output></div>
-    <div class="teclas">
-      ${'123'.split('').map(n => tecla(n)).join('')}${tecla('M', 'M', 'uni')}
-      ${'456'.split('').map(n => tecla(n)).join('')}${tecla('K', 'K', 'uni')}
-      ${'789'.split('').map(n => tecla(n)).join('')}<button class="fun" data-do="inverter" aria-label="Inverter Pagador e Recebedor">${I.inverter}</button>
-      ${tecla(',')}${tecla('0')}<button class="fun ini" data-do="inicio">Início <b>+2M</b></button>
-    </div>
-    <footer><button class="nao" data-do="cancelar">${I.x}Cancelar</button><button class="cor" data-do="tecla" data-v="apaga" aria-label="Corrigir">${I.apaga}</button><button class="sim" data-do="confirmar">${I.ok}Confirmar</button></footer></section>`,
-  atualiza(r) {
-    const n = L.cartoes(s).length;
-    $('.vez', r).textContent = `Vez de ${nome(s.vez)}`;
-    r.classList.toggle('vazio', !n);
-    const linha = lado => {
-      const id = s[lado], rot = lado === 'paga' ? 'Paga' : 'Recebe';
-      if (id) return `<div class="linha cheia" data-lado="${lado}" style="${pinta(id)}"><span>${rot}</span><b>${nome(id)}</b><i data-saldo="${id}" class="${neg(id)}">${saldo(id)}</i></div>`;
-      return `<div class="linha" data-lado="${lado}"><span>${rot}</span><b>${L.temVez(s) ? 'Banco' : `Falta ${nome(s.vez)}`}</b><i></i></div>`;
-    };
-    poe($('.linhas', r), JSON.stringify([s.paga, s.recebe, s.vez, L.jog(s, s.vez).saldo * !n]), n ? linha('paga') + linha('recebe')
-      : `<div class="espera"><b>${s.soRecebe ? `Encoste o Cartão de ${nome(s.vez)}` : 'Encoste o Cartão'}</b><span>${nome(s.vez)} tem <i class="${neg(s.vez)}">${saldo(s.vez)}</i></span></div>`);
-    $('.recado', r).textContent = n || aviso ? recado() : '';
-    $('.valor', r).textContent = valorTxt() || (n ? '0' : '');
-  },
-};
-
-/* ---------- B: dois lados ---------- */
-const NOTAS = [10e3, 20e3, 50e3, 100e3, 500e3, 1e6, 5e6];
-const B = {
-  monta: () => `<section class="B">
-    <header><button class="passar" data-do="passar"><b class="vez"></b><span>Passar a vez</span></button><button data-do="saldos" aria-label="Saldos">${I.saldos}</button><button data-do="sons" aria-label="Sons">${I.som}</button></header>
-    <div class="campos"><div class="campo" data-lado="paga"></div><div class="campo" data-lado="recebe"></div>
-      <div class="costura"><output data-valor></output><button data-do="inverter" aria-label="Inverter Pagador e Recebedor">${I.inverter}</button></div></div>
-    <p class="recado" role="status"></p>
-    <div class="notas">${NOTAS.map((n, i) => `<button class="nota n${i}" data-do="tecla" data-v="+${n}"><b>${F(n)}</b></button>`).join('')}<button class="nota ini" data-do="inicio">Início<b>+2M</b></button></div>
-    <footer><button class="nao" data-do="cancelar">Cancelar</button><button class="cor" data-do="tecla" data-v="apaga">Tirar nota</button><button class="sim" data-do="confirmar">Confirmar</button></footer></section>`,
-  atualiza(r) {
-    const n = L.cartoes(s).length;
-    $('.vez', r).textContent = `Vez de ${nome(s.vez)}`; r.classList.toggle('vazio', !n);
-    for (const lado of ['paga', 'recebe']) {
-      const id = s[lado], verbo = lado === 'paga' ? 'paga' : 'recebe', el = $(`[data-lado=${lado}]`, r);
-      let html;
-      if (!n) html = lado === 'paga' ? `<div class="miolo"><b>${s.soRecebe ? `Encoste o Cartão de ${nome(s.vez)}` : 'Encoste o Cartão'}</b><span>${nome(s.vez)} tem <i class="${neg(s.vez)}">${saldo(s.vez)}</i></span></div>` : '';
-      else if (id) html = `<div class="tinta" style="${pinta(id)}"></div><div class="miolo" style="${pinta(id)}"><span>${nome(id)} ${verbo}</span><i data-saldo="${id}" class="${neg(id)}">${saldo(id)}</i></div>`;
-      else html = L.temVez(s) ? `<div class="miolo"><span>Banco ${verbo}</span></div>` : `<div class="miolo"><span>Falta ${nome(s.vez)}</span></div>`;
-      poe(el, [id, n > 0, s.vez, L.temVez(s), s.soRecebe, n ? '' : L.jog(s, s.vez).saldo].join(), html);
-      el.classList.toggle('banco', n > 0 && !id);
-    }
-    $('.recado', r).textContent = n || aviso ? recado() : '';
-    $('[data-valor]', r).textContent = valorTxt() || (n ? '0' : '');
-  },
-};
-
-/* ---------- C: a frase ---------- */
-const C = {
-  monta: () => `<section class="C">
-    <header><b class="vez"></b><button data-do="passar">Passar a vez</button><button data-do="saldos">Saldos</button><button data-do="sons">Sons</button></header>
-    <div class="frase"></div><p class="recado" role="status"></p>
-    <div class="teclas">
-      ${'123'.split('').map(n => tecla(n)).join('')}${tecla('M', 'M', 'uni')}
-      ${'456'.split('').map(n => tecla(n)).join('')}${tecla('K', 'K', 'uni')}
-      ${'789'.split('').map(n => tecla(n)).join('')}<button class="fun ini" data-do="inicio">Início <b>+2M</b></button>
-      ${tecla(',')}${tecla('0')}${tecla('apaga', I.apaga)}<button class="fun" data-do="inverter">Inverter</button>
-    </div>
-    <footer><button class="nao" data-do="cancelar">Cancelar</button><button class="sim" data-do="confirmar"></button></footer></section>`,
-  atualiza(r) {
-    const n = L.cartoes(s).length, val = valorTxt(), t = L.valor(s).total;
-    $('.vez', r).textContent = `Vez de ${nome(s.vez)}`;
-    $('.frase', r).classList.toggle('longa', L.cartoes(s).some(i => nome(i).length > 9));
-    const gente = (id, sinal) => `<mark style="${pinta(id)}">${nome(id)}</mark><small><i data-saldo="${id}" class="${neg(id)}">${saldo(id)}</i>${t && !s.animando ? ` <em>fica com ${F(L.jog(s, id).saldo + sinal * t)}</em>` : ''}</small>`;
-    const vazio = `<u>${nome(s.vez)}?</u>`, banco = L.temVez(s);
-    // só a parte que muda é refeita, para o nome não "entrar" de novo a cada tecla
-    if ($('.frase', r)._m !== !!n) { $('.frase', r)._m = !!n; $('.frase', r).innerHTML = n ? '<p class="q" data-lado="paga"></p><p class="v"><span>paga</span> <output data-valor></output></p><p class="q" data-lado="recebe"></p>' : '<p class="espera"></p>'; }
-    if (!n) $('.espera', r).innerHTML = `${s.soRecebe ? `Encoste o Cartão de ${nome(s.vez)}` : 'Encoste o Cartão'}<small>${nome(s.vez)} tem <i class="${neg(s.vez)}">${saldo(s.vez)}</i>${val ? `. Valor: <b data-valor>${val}</b>` : ''}</small>`;
-    else {
-      const lado = (l, sinal, prefixo, oBanco) => {
-        const el = $(`[data-lado=${l}]`, r), id = s[l], entra = el._id !== id; el._id = id;
-        el.innerHTML = id ? prefixo + gente(id, sinal) : banco ? oBanco : prefixo + vazio;
-        if (entra) { el.classList.remove('entra'); void el.offsetWidth; if (id) el.classList.add('entra'); }
-      };
-      lado('paga', -1, '', 'O Banco'); lado('recebe', 1, 'a ', 'ao Banco');
-      $('[data-valor]', r).textContent = val || '…';
-    }
-    $('.recado', r).textContent = n || aviso ? recado() : '';
-    $('.sim', r).textContent = n && !L.falta(s) ? (s.recebe && !s.paga ? `Receber ${val} do Banco` : `Pagar ${val} ${s.recebe ? 'a ' + nome(s.recebe) : 'ao Banco'}`) : 'Confirmar';
-  },
-};
-
 /* ---------- M: a máquina original ---------- */
 const tri = sinal => `<svg class="tri ${sinal === '+' ? 'mais' : 'menos'}" viewBox="0 0 30 26"><path d="M15 2L28 24H2z"/><path class="s" d="${sinal === '+' ? 'M15 11v9M10.5 15.5h9' : 'M10.5 16.5h9'}"/></svg>`;
-const ico = (acao, nome, i) => `<button class="ico" data-do="${acao}" aria-label="${nome}">${i}</button>`;
 const M = {
   monta: () => `<section class="M">
-    <header>${ico('saldos', 'Saldos', I.saldos)}${ico('sons', 'Sons', I.som)}${ico('props', 'Propriedades', I.props)}${ico('extrato', 'Extrato', I.extrato)}<button class="passar" data-do="passar">Passar a vez</button></header>
+    <header aria-hidden="true"></header>
     <div class="visor"><p class="topo"><span class="vez"></span><i></i></p><div class="linhas"></div><p class="recado" role="status"></p>
-      <div class="num"><span aria-hidden="true">~~~~~~~</span><output data-valor></output></div><div class="chega" aria-hidden="true"></div></div>
+      <div class="num"><span aria-hidden="true">~~~~~~~</span><output data-valor></output></div></div>
     <div class="teclas">
       ${tecla('M', 'M', 'uni')}<button class="redonda" data-do="inicio" aria-label="Início: receber 2M"><svg viewBox="0 0 48 24"><path class="ponta" d="M2 12L15 4.5v15z"/><path d="M14 12h20"/><path class="ponta cauda" d="M30 12L46.5 3.5L39.5 12L46.5 20.5z"/></svg></button>${tecla('K', 'K', 'uni')}
       ${[...'789456123'].map(n => tecla(n)).join('')}
       <button class="redonda" data-do="limpaValor" aria-label="Limpar o valor">C</button>${tecla('0')}${tecla(',', '.')}
     </div>
-    <footer><button data-do="cancelar" aria-label="Cancelar os Cartões">${I.bloqueio}</button><button data-do="inverter" aria-label="Inverter Pagador e Recebedor">${I.inverter}</button><button class="sim" data-do="confirmar">${I.ok}Confirmar</button></footer></section>`,
+    <footer><button data-do="cancelar" aria-label="Cancelar os Cartões">${I.bloqueio}</button><button data-do="inverter" aria-label="Inverter Pagador e Recebedor">${I.inverter}</button><button class="sim" data-do="confirmar"></button></footer></section>`,
   atualiza(r) {
     const n = L.cartoes(s).length;
     $('.vez', r).textContent = `Vez de ${nome(s.vez)}`;
@@ -187,22 +113,36 @@ const M = {
     };
     poe($('.linhas', r), JSON.stringify([s.paga, s.recebe, s.vez, s.soRecebe]), n ? linha('paga', '-', 'Paga') + linha('recebe', '+', 'Recebe')
       : `<p class="espera${s.soRecebe ? ' menor' : ''}">${s.soRecebe ? `Encoste o Cartão de ${nome(s.vez)}` : 'Encoste<br>o Cartão'}</p>`);
-    $('.recado', r).textContent = n || aviso ? recado() : '';
+    // as dicas saíram do visor; só o aviso de uma recusa aparece, por alguns segundos
+    $('.recado', r).textContent = aviso;
+    const passa = !n && !s.teclas.length && !s.animando, b = $('.sim', r);
+    b.dataset.do = passa ? 'passar' : 'confirmar';
+    poe(b, passa, passa ? `${I.vez}Passar a vez` : `${I.ok}Confirmar`);
     $('[data-do=cancelar]', r).disabled = !n || s.animando;
     $('.num', r).hidden = !n && !valorTxt();
     $('[data-valor]', r).textContent = valorTxt() || '0';
   },
-  // o Cartão desce de trás do celular, mostra cor e dono, e vira a etiqueta da linha
+  // o Cartão encostado desliza do topo do celular até um pouco abaixo do meio, para e encolhe até a etiqueta da linha
   leu(id, r) {
-    const c = $('.chega', r), alvo = $(`[data-saldo="${id}"]`, r)?.parentElement.querySelector('em'); if (calmo || !alvo) return;
-    c.style.cssText = pinta(id); c.textContent = nome(id);
-    const a = c.getBoundingClientRect(), b = alvo.getBoundingClientRect(), ease = 'cubic-bezier(.16,1,.3,1)';
-    const fim = `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${b.width / a.width},${b.height / a.height})`;
-    c.getAnimations().forEach(x => x.cancel());
-    c.animate([{ transform: 'translateY(-110%)', opacity: 1, easing: ease }, { transform: 'none', opacity: 1, offset: .4 }, { transform: 'none', opacity: 1, offset: .72, easing: 'cubic-bezier(.7,0,.2,1)' }, { transform: fim, opacity: 1, offset: .98 }, { transform: fim, opacity: 0 }], { duration: 1000 });
+    tiraVoo(); if (calmo) return;
+    const alvo = $(`[data-saldo="${id}"]`, r)?.parentElement.querySelector('em');
+    const voo = document.createElement('div'); voo.className = 'voo-cartao'; voo.innerHTML = desenhoCartao(L.jog(s, id));
+    document.body.append(voo);
+    const esc = Math.min(innerWidth * .86, 380) / 342, larg = 342 * esc, alt = 216 * esc;
+    const x = (innerWidth - larg) / 2, y = innerHeight * .56 - alt / 2, pos = (px, py, e, rot = 0) => `translate(${px}px,${py}px) rotate(${rot}deg) scale(${e})`;
+    const meio = pos(x, y, esc);
+    let fim = pos(x, y + alt * .1, esc * .9);
+    if (alvo) { const b = alvo.getBoundingClientRect(); fim = `translate(${b.left}px,${b.top}px) scale(${b.width / 342},${b.height / 216})`; }
+    voo.animate([
+      { transform: pos(x, -alt - 24, esc, -4), opacity: 1, easing: 'cubic-bezier(.22,1,.36,1)' },
+      { transform: meio, opacity: 1, offset: .4 },
+      { transform: meio, opacity: 1, offset: .7, easing: 'cubic-bezier(.7,0,.2,1)' },
+      { transform: fim, opacity: 1, offset: .96 },
+      { transform: fim, opacity: 0 },
+    ], { duration: 1500, fill: 'forwards' }).finished.then(() => voo.remove(), () => voo.remove());
   },
 };
-const TELAS = { M, A, B, C };
+const TELAS = { M };
 
 /* ---------- desenhar ---------- */
 function monta() { tela.innerHTML = TELAS[v].monta(); document.body.dataset.v = v; desenha(); }
@@ -211,12 +151,11 @@ function desenha() {
   TELAS[v].atualiza(r);
   r.classList.toggle('aviso', !!aviso); r.classList.toggle('animando', s.animando);
   const pronto = !L.falta(s) && !s.animando;
-  $('[data-do=confirmar]', r).setAttribute('aria-disabled', !pronto);
-  $('[data-do=passar]', r).disabled = !L.podePassar(s);
+  $('[data-do=confirmar]', r)?.setAttribute('aria-disabled', !pronto);
+  const passar = $('[data-do=passar]', r); if (passar) passar.disabled = !L.podePassar(s);
   $('[data-do=inicio]', r).disabled = !L.podeInicio(s);
   $('[data-do=inverter]', r).disabled = s.animando || !L.cartoes(s).length;
-  proto.innerHTML = `<button data-do="ant" aria-label="Tela anterior">‹</button><b>${v} ${NOMES[v]}</b><button data-do="prox" aria-label="Próxima tela">›</button>
-    ${[...s.jogadores, FORA].map(j => `<button class="c" data-do="cartao" data-v="${j.id}" style="--c:${j.cor}" aria-label="Encostar o Cartão ${j.nome || 'fora da Partida'}">${j.nome?.[0] ?? '?'}</button>`).join('')}<button data-do="painel" aria-label="Mais controles">${I.mais}</button>`;
+  proto.innerHTML = `<b>Cartões simulados</b>${[...s.jogadores, FORA].map(j => `<button class="c" data-do="cartao" data-v="${j.id}" style="--c:${j.cor}" aria-label="Encostar o Cartão ${j.nome || 'fora da Partida'}">${j.nome?.[0] ?? '?'}</button>`).join('')}<button data-do="painel" aria-label="Mais controles">${I.mais}</button>`;
   $('#estado').textContent = JSON.stringify({ ...s, valor: L.valor(s), falta: L.falta(s), nfc }, null, 1);
 }
 function avisa(msg) { aviso = msg; clearTimeout(avisoT); avisoT = setTimeout(() => { aviso = ''; desenha(); }, 2600); }
@@ -241,7 +180,7 @@ async function conta(id, de, para) {
 }
 async function dinheiro(ev) {
   for (const p of ev.passos) mostra[p.id] = p.de;
-  $('.chega', tela)?.getAnimations().forEach(a => a.cancel());
+  tiraVoo();
   desenha();
   for (const p of ev.passos) {
     const sai = p.lado === 'paga', q = `[data-saldo="${p.id}"]`, meio = $('[data-valor]', tela), dele = $(q, tela);
@@ -261,23 +200,34 @@ function trata(ev) {
   desenha();
   if (ev.tipo === 'lido') TELAS[v].leu?.(ev.id, tela.firstElementChild);
 }
+function registra(paga, recebe, valor, nota) {
+  extrato.unshift({ n: extrato.length + 1, hora: hora(new Date()), paga, recebe, valor, nota });
+}
 function anota(valor) {
   const lado = id => id ? nome(id) : 'Banco';
   extrato.unshift({ n: extrato.length + 1, hora: hora(new Date()), paga: lado(s.paga), recebe: lado(s.recebe), valor });
 }
+function tiraVoo() { document.querySelectorAll('.voo-cartao').forEach(e => e.remove()); }
 function cartao(id) {
-  if (folha.open) { if (!['saldos', 'sons', 'props', 'extrato'].includes(folha.dataset.k)) return; folha.close(); }
+  if (prop) return cartaoNaProposta(id);
+  if (folha.open) { if (!['saldos', 'config', 'props', 'extrato'].includes(folha.dataset.k)) return; folha.close(); }
   trata(L.tocarCartao(s, id));
 }
 
 /* ---------- folhas ---------- */
 const FOLHAS = {
-  saldos: () => `<h2>Saldos</h2><ul>${s.jogadores.map(j => `<li><i style="background:${j.cor}"></i><b>${j.nome}</b>${j.id === s.vez ? '<span>na vez</span>' : ''}${s.cadeia.includes(j.id) ? '<span>na cadeia</span>' : ''}<strong class="${j.saldo < 0 ? 'neg' : ''}">${F(j.saldo)}</strong></li>`).join('')}</ul><button data-do="fecha">Fechar</button>`,
+  saldos: () => `<h2>Saldos</h2><div class="saldos">${s.jogadores.map(j => `<div class="linha"><div class="mini">${desenhoCartao(j)}</div><div><b>${j.nome}</b>${j.id === s.vez ? '<span>na vez</span>' : ''}${s.cadeia.includes(j.id) ? '<span>na cadeia</span>' : ''}<p class="lcd ${j.saldo < 0 ? 'neg' : ''}">${F(j.saldo)}</p></div></div>`).join('')}</div><button data-do="fecha">Fechar</button>`,
   extrato: () => `<header><h2>Extrato</h2><p>${new Date().toLocaleDateString('pt-BR')} ${hora(new Date())}</p><p>${extrato.length === 1 ? '1 Transação' : `${extrato.length} Transações`}</p>${extrato.some(e => e.ex) ? `<p>001 a ${tres(EXEMPLO_EXTRATO.length)} são exemplo</p>` : ''}</header>
-    ${extrato.length ? `<ul class="rola">${extrato.map(e => `<li><span class="n">${tres(e.n)}<br>${e.hora}</span><span class="q"><b>${e.paga}</b><small>para ${e.recebe}</small></span><strong>${F(e.valor)}</strong></li>`).join('')}</ul>` : '<p class="vazio">Nenhuma Transação ainda</p>'}
+    ${extrato.length ? `<ul class="rola">${extrato.map(e => `<li><span class="n">${tres(e.n)}<br>${e.hora}</span><span class="q"><b>${e.paga}</b><small>para ${e.recebe}</small>${e.nota ? `<small class="nota">${e.nota}</small>` : ''}</span><strong>${F(e.valor)}</strong></li>`).join('')}</ul>` : '<p class="vazio">Nenhuma Transação ainda</p>'}
     <p class="fim">*** Fim do Extrato ***</p><button data-do="fecha">Fechar</button>`,
-  props: () => `<h2>Propriedades</h2><ul class="rola">${s.jogadores.map(j => `<li><i style="background:${j.cor}"></i><b>${j.nome}</b><span class="lista">${(EXEMPLO_PROPS[j.id] || []).join(', ') || 'nenhuma'}</span></li>`).join('')}</ul><p>Nomes de exemplo.</p><button data-do="fecha">Fechar</button>`,
-  sons: () => `<h2>Sons</h2>${[['cartao', 'Leitura de Cartões'], ['tecla', 'Teclas'], ['dinheiro', 'Movimentação do Saldo']].map(([k, t]) => `<label>${t}<input type="checkbox" role="switch" data-som="${k}" ${sons[k] ? 'checked' : ''}></label>`).join('')}<p>A vibração da leitura continua ligada.</p><button data-do="fecha">Fechar</button>`,
+  props: () => `<h2>Propriedades</h2><p class="dica">Toque numa carta para ver. Segure e arraste para escolher várias para uma Proposta. Na vez de ${nome(s.vez)}, só as de ${nome(s.vez)} podem ser alteradas.</p>${s.jogadores.map(j => {
+    const lista = deQuem(j.id), daVez = j.id === s.vez;
+    const mais = daVez ? `<button class="mini-t mais" data-do="mais" data-v="${j.id}" aria-label="Adicionar Propriedade comprada por ${j.nome}"><span class="titulo vazio">${I.soma}<small>Comprou?</small></span></button>` : '';
+    return `<section class="dono${daVez ? ' da-vez' : ''}"><header><i style="background:${j.cor}"></i><b>${j.nome}</b>${daVez ? '<em>na vez</em>' : ''}<span>${lista.length === 1 ? '1 Propriedade' : `${lista.length} Propriedades`}</span></header>
+      ${lista.length || daVez ? `<div class="cartas">${lista.map(p => `<button class="mini-t${sel.has(p.n) ? ' sel' : ''}" data-do="carta" data-v="${p.n}" aria-label="${p.nome}">${comMarcas(p)}</button>`).join('')}${mais}</div>` : '<p class="nada">Nenhuma Propriedade</p>'}</section>`;
+  }).join('')}<div class="barra-sel" aria-live="polite"></div><div class="desfaz" aria-live="polite"></div><button data-do="fecha">Fechar</button>`,
+  config: () => `<h2>Configurações</h2><section class="grupo"><h3>Sons</h3>${[['cartao', 'Leitura de Cartões'], ['tecla', 'Teclas'], ['dinheiro', 'Movimentação do Saldo']].map(([k, t]) => `<label>${t}<input type="checkbox" role="switch" data-som="${k}" ${sons[k] ? 'checked' : ''}></label>`).join('')}<p>A vibração da leitura continua ligada.</p></section>
+    <section class="grupo"><h3>Partida</h3>${encerrando ? `<p class="alerta">Encerrar apaga os Saldos, as Propriedades e o Extrato desta Partida.</p><div class="dupla"><button data-do="naoEncerra">Voltar</button><button class="perigo" data-do="encerra">Encerrar</button></div>` : '<button class="perigo" data-do="encerrar">Encerrar a Partida</button>'}</section>`,
   cancelar: () => `<h2>Qual Cartão sai da Transação?</h2><button data-do="tira" data-v="paga">Só ${nome(s.paga)}</button><button data-do="tira" data-v="recebe">Só ${nome(s.recebe)}</button><button class="perigo" data-do="tira" data-v="todos">Os dois${s.teclas.length ? ', e o valor' : ''}</button><button data-do="fecha">Voltar</button>`,
   passar: () => {
     const j = L.jog(s, s.vez), p = L.proximo(s).nome, preso = s.cadeia.includes(j.id);
@@ -288,69 +238,487 @@ const FOLHAS = {
 };
 function abre(k) {
   folha.dataset.k = k; folha.innerHTML = FOLHAS[k](); if (!folha.open) folha.showModal();
-  // o recibo abre com o foco no próprio papel, sem contorno em volta da lista
-  if (k === 'extrato') { folha.tabIndex = -1; folha.focus(); } else folha.removeAttribute('tabindex');
+  // os painéis abrem com o foco no próprio papel, sem contorno na primeira carta ou na lista
+  if (k in PAINEIS) { folha.tabIndex = -1; folha.focus(); } else folha.removeAttribute('tabindex');
 }
 folha.addEventListener('click', e => { if (e.target === folha) fechaFolha(); });
-folha.addEventListener('close', () => { folha.classList.remove('arrasta'); limpaRecibo(); });
+folha.addEventListener('cancel', e => { if (prop && ['passa', 'aberta', 'fim'].includes(prop.fase)) e.preventDefault(); });
+folha.addEventListener('close', () => { encerrando = false; folha.classList.remove('arrasta'); limpaPainel(); sel.clear(); prop = null; desenha(); });
 
-// Gestos do Extrato: na Máquina, arrastar para cima puxa o recibo; no recibo, arrastar para baixo devolve à Máquina.
+// Gestos dos painéis: na Máquina, arrastar para cima puxa o Extrato, para baixo as Configurações, para a direita os Saldos e para a esquerda as Propriedades.
+// Em cada painel, o gesto contrário devolve à Máquina. "sai" é a direção em que o painel some (+1: para baixo ou para a direita).
+const PAINEIS = { extrato: { eixo: 'y', sai: 1 }, config: { eixo: 'y', sai: -1 }, saldos: { eixo: 'x', sai: -1 }, props: { eixo: 'x', sai: 1 } };
+let encerrando = false;
 let gesto = null, engoleAte = 0;
-function poeRecibo(y, ms = 0) {
-  const h = folha.offsetHeight, yy = Math.min(h, Math.max(0, y));
+// f = 0 com o painel aberto, 1 com ele fora da tela
+function poePainel(f, ms = 0) {
+  const { eixo, sai } = PAINEIS[folha.dataset.k], ff = Math.min(1, Math.max(0, f));
   folha.style.transition = ms && !calmo ? `transform ${ms}ms cubic-bezier(.22,1,.36,1)` : 'none';
-  folha.style.transform = `translateY(${yy}px)`;
-  folha.style.setProperty('--vela', String(1 - yy / h));
+  folha.style.transform = `translate${eixo.toUpperCase()}(${ff * sai * 100}%)`;
+  folha.style.setProperty('--vela', String(1 - ff));
 }
-function limpaRecibo() { folha.style.transition = folha.style.transform = ''; folha.style.removeProperty('--vela'); }
-function soltaRecibo(aberto) {
-  poeRecibo(aberto ? 0 : folha.offsetHeight, 240);
-  setTimeout(() => (aberto ? limpaRecibo() : folha.close()), calmo ? 0 : 250);
+function limpaPainel() { folha.style.transition = folha.style.transform = ''; folha.style.removeProperty('--vela'); }
+function soltaPainel(aberto) {
+  poePainel(aberto ? 0 : 1, 240);
+  setTimeout(() => (aberto ? limpaPainel() : folha.close()), calmo ? 0 : 250);
 }
 function fechaFolha() {
-  if (folha.dataset.k !== 'extrato' || calmo) return folha.close();
-  folha.classList.add('arrasta'); poeRecibo(0); requestAnimationFrame(() => soltaRecibo(false));
+  if (!(folha.dataset.k in PAINEIS) || calmo) return folha.close();
+  folha.classList.add('arrasta'); poePainel(0); requestAnimationFrame(() => soltaPainel(false));
+}
+// qual painel o arrasto mexe, ou null se ele não serve para nenhum
+function painelDoGesto(g, eixo, dx, dy) {
+  if (g.naMaquina) {
+    if (eixo === 'y') return dy < 0 ? 'extrato' : 'config';
+    return dx > 0 ? 'saldos' : 'props';
+  }
+  const k = folha.dataset.k, p = PAINEIS[k];
+  if (eixo !== p.eixo || Math.sign(eixo === 'y' ? dy : dx) !== p.sai) return null;
+  if (eixo === 'y' && g.rola && g.rola.scrollTop > 0) return null;
+  return k;
 }
 document.addEventListener('touchstart', e => {
   gesto = null; if (e.touches.length > 1) return;
-  const noRecibo = folha.open && folha.dataset.k === 'extrato' && folha.contains(e.target);
+  const noPainel = folha.open && folha.dataset.k in PAINEIS && folha.contains(e.target) && !e.target.closest('.sobre');
   const naMaquina = !folha.open && tela.contains(e.target) && !s.animando;
-  if (!noRecibo && !naMaquina) return;
+  if (!noPainel && !naMaquina) return;
   const t = e.touches[0];
-  gesto = { x0: t.clientX, y0: t.clientY, abrindo: naMaquina, ativo: false, rola: e.target.closest('.rola'), marcas: [] };
+  gesto = { x0: t.clientX, y0: t.clientY, naMaquina, ativo: false, rola: e.target.closest('.rola'), marcas: [] };
 }, { passive: true });
 document.addEventListener('touchmove', e => {
+  if (segura?.feito) { if (e.cancelable) e.preventDefault(); gesto = null; return arrastaSel(e.touches[0].clientX, e.touches[0].clientY); }
   if (!gesto) return;
-  const t = e.touches[0], dx = t.clientX - gesto.x0, dy = t.clientY - gesto.y0;
+  const t = e.touches[0], dx = t.clientX - gesto.x0, dy = t.clientY - gesto.y0, adx = Math.abs(dx), ady = Math.abs(dy);
   if (!gesto.ativo) {
-    if (Math.abs(dx) > 12 && Math.abs(dx) * 2 > Math.abs(dy)) { gesto = null; return; }
-    if (Math.abs(dy) < 12 || Math.abs(dy) < Math.abs(dx) * 2) return;
-    const certo = gesto.abrindo ? dy < 0 : dy > 0 && !(gesto.rola && gesto.rola.scrollTop > 0);
-    if (!certo) { gesto = null; return; }
-    gesto.ativo = true; gesto.y0 = t.clientY;
-    if (gesto.abrindo) abre('extrato');
-    folha.classList.add('arrasta'); gesto.h = folha.offsetHeight;
-    if (gesto.abrindo) poeRecibo(gesto.h);
+    if (adx < 12 && ady < 12) return;
+    let eixo = null;
+    if (ady >= adx * 2) eixo = 'y'; else if (adx >= ady * 2) eixo = 'x';
+    const k = eixo && painelDoGesto(gesto, eixo, dx, dy);
+    if (!k) { gesto = null; return; }
+    Object.assign(gesto, { ativo: true, k, eixo, p0: eixo === 'y' ? t.clientY : t.clientX });
+    if (gesto.naMaquina) abre(k);
+    folha.classList.add('arrasta');
+    gesto.tam = eixo === 'y' ? folha.offsetHeight : folha.offsetWidth;
+    if (gesto.naMaquina) poePainel(1);
   }
   if (e.cancelable) e.preventDefault();
-  const d = t.clientY - gesto.y0;
+  // d > 0 empurra o painel para fora; d < 0 puxa para dentro
+  const d = ((gesto.eixo === 'y' ? t.clientY : t.clientX) - gesto.p0) * PAINEIS[gesto.k].sai;
   gesto.marcas.push([e.timeStamp, d]); if (gesto.marcas.length > 4) gesto.marcas.shift();
-  poeRecibo(gesto.abrindo ? gesto.h + d : d);
+  poePainel(gesto.naMaquina ? 1 + d / gesto.tam : d / gesto.tam);
 }, { passive: false });
 document.addEventListener('touchend', e => {
   const g = gesto; gesto = null;
   if (!g?.ativo) return;
   engoleAte = e.timeStamp + 450;
-  // passa de 30% do papel ou sai num gesto rápido (px/ms); um puxão no sentido contrário desfaz
+  // passa de 30% do painel ou sai num gesto rápido (px/ms); um puxão no sentido contrário desfaz
   const [a, b] = [g.marcas[0], g.marcas.at(-1)], d = b?.[1] ?? 0, v = a && b && b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0;
   let aberto;
-  if (g.abrindo) aberto = (-d > g.h * 0.3 || v < -0.45) && v < 0.3;
-  else aberto = !(d > g.h * 0.3 || v > 0.45) || v < -0.3;
-  soltaRecibo(aberto);
+  if (g.naMaquina) aberto = (-d > g.tam * 0.3 || v < -0.45) && v < 0.3;
+  else aberto = !(d > g.tam * 0.3 || v > 0.45) || v < -0.3;
+  soltaPainel(aberto);
 });
-document.addEventListener('touchcancel', () => { if (gesto?.ativo) soltaRecibo(!gesto.abrindo); gesto = null; });
+document.addEventListener('touchcancel', () => { if (gesto?.ativo) soltaPainel(!gesto.naMaquina); gesto = null; });
 // um arrasto que começou numa tecla não pode virar um toque nela
 document.addEventListener('click', e => { if (e.timeStamp < engoleAte) { e.stopPropagation(); e.preventDefault(); } }, true);
+/* ---------- Propriedades: ampliar, escolher para uma Proposta e adicionar a comprada ---------- */
+const sel = new Set();
+let segura = null, comprador = null;
+// camadas por cima do painel; ficam dentro dele porque o resto da página fica inerte com o painel aberto
+// cada camada que se sobrepõe a outra desfoca 10% a mais (--nivel)
+function sobre(html, classe, empilha = false) {
+  if (!empilha) fechaSobre();
+  const c = document.createElement('div'); c.className = `sobre ${classe}`; c.popover = 'manual'; c.innerHTML = html;
+  c.style.setProperty('--nivel', todos('.sobre').length);
+  folha.append(c); c.showPopover(); return c;
+}
+function fechaSobre() { prop = null; todos('.sobre').forEach(c => c.remove()); todos('.mini-t', folha).forEach(m => (m.style.visibility = '')); }
+// a carta cresce do lugar dela até ocupar a tela e, ao tocar de novo, volta para o mesmo lugar
+function amplia(n) {
+  const mini = $(`.mini-t[data-v="${n}"]`, folha); if (!mini) return;
+  aberta = n; confirmaDevolve = 0; rascunho = obras.get(n) || 0;
+  const r = mini.getBoundingClientRect(), c = sobre(`<div class="fundo" data-do="reduz"></div>${comMarcas(PROPRIEDADES[n - 1])}<div class="acoes"></div>`, 'ampliada');
+  const t = $('.titulo', c), acoes = $('.acoes', c), livre = innerHeight - 214;
+  const esc = Math.min(innerWidth * .92 / 260, livre / 390), y = Math.max(10, (livre - 390 * esc) / 2);
+  t.dataset.do = 'reduz'; mini.style.visibility = 'hidden'; desenhaAcoes();
+  const de = `translate(${r.left}px,${r.top}px) scale(${r.width / 260})`;
+  const para = `translate(${(innerWidth - 260 * esc) / 2}px,${y}px) scale(${esc})`;
+  const ms = calmo ? 0 : 440;
+  t.animate([{ transform: de }, { transform: para }], { duration: ms, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+  $('.fundo', c).animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, fill: 'forwards' });
+  acoes.animate([{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+}
+function reduz() {
+  const c = $('.sobre.ampliada'); if (!c || c.dataset.saindo) return;
+  if (rascunho !== (obras.get(aberta) || 0)) return perguntaObra();
+  c.dataset.saindo = 1;
+  const anims = c.getAnimations({ subtree: true }); anims.forEach(a => a.reverse());
+  Promise.all(anims.map(a => a.finished)).then(fechaSobre, fechaSobre);
+}
+// uma Proposta é entre o Jogador da vez e só mais um Jogador
+function alterna(n) {
+  if (sel.has(n)) { sel.delete(n); return marcaSel(); }
+  if (obras.get(n)) return marcaSel('Com casa ou hotel, a Propriedade não pode ser negociada');
+  const dono = donos.get(n), outro = [...sel].map(x => donos.get(x)).find(d => d !== s.vez);
+  if (dono !== s.vez && outro && outro !== dono) return marcaSel(`A Proposta é entre ${nome(s.vez)} e só mais um Jogador`);
+  sel.add(n); marcaSel();
+}
+function marcaSel(aviso = '') {
+  todos('.mini-t:not(.mais)', folha).forEach(m => m.classList.toggle('sel', sel.has(+m.dataset.v)));
+  const b = $('.barra-sel', folha); if (!b) return;
+  const meus = [...sel].filter(n => donos.get(n) === s.vez).length, deles = sel.size - meus;
+  b.innerHTML = sel.size ? `<p class="${aviso ? 'aviso' : ''}">${aviso || `${nome(s.vez)} entrega ${meus} · recebe ${deles}`}</p><button data-do="limpaSel">Limpar</button><button class="forte" data-do="montar">Montar Proposta</button>` : aviso ? `<p class="aviso">${aviso}</p>` : '';
+  if (aviso) navigator.vibrate?.(60);
+}
+// segurar escolhe a carta; sem soltar, arrastar por cima de outras faz com elas o mesmo (escolhe ou desfaz)
+// com alguma escolhida, um toque simples também escolhe ou desfaz
+folha.addEventListener('pointerdown', e => {
+  const m = e.target.closest('.mini-t:not(.mais)'); if (!m || e.target.closest('.sobre')) return;
+  m.classList.add('apertando');
+  segura = { m, x: e.clientX, y: e.clientY, t: setTimeout(() => comecaArrasto(m), 450) };
+});
+function comecaArrasto(m) {
+  const n = +m.dataset.v;
+  m.classList.remove('apertando'); navigator.vibrate?.(25); alterna(n);
+  Object.assign(segura, { feito: true, poe: sel.has(n), vistas: new Set([n]), px: segura.x, py: segura.y });
+  rolaSel();
+}
+function arrastaSel(x, y) {
+  if (!segura?.feito) return;
+  segura.px = x; segura.py = y;
+  const m = document.elementFromPoint(x, y)?.closest('.mini-t:not(.mais)');
+  if (!m || !folha.contains(m) || m.closest('.sobre')) return;
+  const n = +m.dataset.v; if (segura.vistas.has(n)) return;
+  segura.vistas.add(n);
+  if (sel.has(n) === segura.poe) return;
+  alterna(n); if (sel.has(n) === segura.poe) navigator.vibrate?.(12);
+}
+// perto da borda de cima ou da barra de baixo, o painel rola sozinho enquanto o dedo arrasta
+function rolaSel() {
+  if (!segura?.feito) return;
+  const borda = 90, baixo = innerHeight - ($('.barra-sel', folha)?.offsetHeight || 0) - borda, y = segura.py;
+  const passo = y < borda ? -(borda - y) / 6 : y > baixo ? (y - baixo) / 6 : 0;
+  if (passo) { folha.scrollTop += passo; arrastaSel(segura.px, segura.py); }
+  segura.raf = requestAnimationFrame(rolaSel);
+}
+const largaSegura = () => { clearTimeout(segura.t); cancelAnimationFrame(segura.raf); segura.m.classList.remove('apertando'); segura = null; };
+folha.addEventListener('pointermove', e => {
+  if (segura?.feito) return arrastaSel(e.clientX, e.clientY);
+  if (segura && Math.hypot(e.clientX - segura.x, e.clientY - segura.y) > 10) largaSegura();
+});
+for (const tipo of ['pointerup', 'pointercancel']) folha.addEventListener(tipo, e => {
+  if (!segura) return;
+  if (segura.feito) engoleAte = e.timeStamp + 400; // o toque que terminou a pressão não amplia a carta
+  largaSegura();
+});
+folha.addEventListener('contextmenu', e => { if (e.target.closest('.mini-t')) e.preventDefault(); });
+// a Proposta: o Jogador da vez monta, passa o celular, e o outro desliza para ver e encosta o Cartão ou recusa (#10)
+let prop = null, tentativas = { vez: 0, usadas: 0 };
+const restam = () => (tentativas.vez === s.vez ? 3 - tentativas.usadas : 3);
+function montaProposta(com) {
+  const vez = s.vez, outro = com ?? [...sel].map(n => donos.get(n)).find(d => d !== vez);
+  sobre(`<div class="fundo"></div><div class="cartao-prop"></div>`, 'proposta');
+  prop = { com: outro, fase: outro ? 'monta' : 'quem', teclas: { vez: [], com: [] }, edita: null, msg: '', hip: {} };
+  desenhaProposta();
+}
+const daProposta = id => [...sel].filter(n => donos.get(n) === id).map(n => PROPRIEDADES[n - 1]);
+const dinheiroDe = lado => L.valor({ teclas: prop.teclas[lado] }).total;
+// hipotecadas que um Jogador recebe na Proposta; ele escolhe quitar (hipoteca + 10%) ou pagar só os 10% e manter a hipoteca
+const outroLado = id => (id === s.vez ? prop.com : s.vez);
+const hipRecebidas = id => daProposta(outroLado(id)).filter(p => hipotecadas.has(p.n));
+const custoHipDe = (p, modo = prop.hip[p.n]) => (modo === 'quita' ? quitacao(p) : juros(p));
+const custoHip = id => hipRecebidas(id).reduce((t, p) => t + custoHipDe(p), 0);
+// tudo o que sai do Saldo de um Jogador: a diferença, se for ele quem paga, e a hipoteca do que recebe
+function saida(id) {
+  const a = dinheiroDe('vez'), b = dinheiroDe('com'), paga = a > b ? s.vez : prop.com;
+  return (paga === id ? Math.abs(a - b) : 0) + custoHip(id);
+}
+const podeQuitar = (id, p) => saida(id) - custoHipDe(p) + quitacao(p) <= L.jog(s, id).saldo;
+// sem Saldo para quitar, só sobra a opção dos 10%
+function ajustaHip() {
+  for (const id of [s.vez, prop.com]) for (const p of hipRecebidas(id)) if (prop.hip[p.n] === 'quita' && !podeQuitar(id, p)) prop.hip[p.n] = 'juros';
+}
+function escolhaHip(p, quem) {
+  const decide = (prop.fase === 'monta' && quem === s.vez) || (prop.fase === 'aberta' && quem === prop.com), modo = prop.hip[p.n] ?? 'juros';
+  if (!decide) {
+    const quando = prop.fase === 'monta' || prop.fase === 'passa' ? `<b>${nome(quem)}</b> decide ao abrir · previsto 10%: ${F(juros(p))}` : `${nome(quem)} ${modo === 'quita' ? `quita: ${F(quitacao(p))}` : `paga 10%: ${F(juros(p))}`}`;
+    return `<small class="hip-esc">${quando}</small>`;
+  }
+  const pode = podeQuitar(quem, p);
+  return `<small class="hip-quem">${nome(quem)} decide</small><span class="hip-op" role="group" aria-label="${nome(quem)} decide a hipoteca de ${p.nome}"><button class="${modo === 'quita' ? 'ativo' : ''}" data-do="pHip" data-v="${p.n}:quita" ${pode ? '' : 'disabled'}>Quitar ${F(quitacao(p))}</button><button class="${modo !== 'quita' ? 'ativo' : ''}" data-do="pHip" data-v="${p.n}:juros">Só 10% ${F(juros(p))}</button></span>`;
+}
+// os termos de um lado: Propriedades e dinheiro
+function termos(id, lado, editavel) {
+  const l = daProposta(id), v = dinheiroDe(lado), pend = L.valor({ teclas: prop.teclas[lado] }).pendente;
+  const itens = l.map(p => `<li><i style="background:${GRUPOS[p.grupo] ?? '#3555b8'}"></i><span>${p.nome}${hipotecadas.has(p.n) ? ` <em>hipotecada</em>${escolhaHip(p, outroLado(id))}` : ''}</span></li>`).join('');
+  const dinheiro = v || pend ? `<li class="din"><i>$</i><span>${F(v)}${pend ? ` <em>${pend}…</em>` : ''}</span></li>` : '';
+  const botao = editavel ? `<button class="mais-din${prop.edita === lado ? ' ativo' : ''}" data-do="pDinheiro" data-v="${lado}">${v || pend ? 'Mudar o dinheiro' : '+ Dinheiro'}</button>` : '';
+  return `<section class="${prop.edita === lado ? 'editando' : ''}"><h3>${nome(id)} entrega</h3>${itens || dinheiro ? `<ul>${itens}${dinheiro}</ul>` : '<p class="so">Nada ainda</p>'}${botao}</section>`;
+}
+// as regras da #10: troca vale, dinheiro por dinheiro não; cada lado entrega uma Propriedade ou 10K; ninguém fica negativo
+function problema() {
+  const vez = s.vez, a = dinheiroDe('vez'), b = dinheiroDe('com'), pa = daProposta(vez).length, pb = daProposta(prop.com).length;
+  if (L.valor({ teclas: prop.teclas.vez }).pendente || L.valor({ teclas: prop.teclas.com }).pendente) return 'Termine o valor com K ou M';
+  if (!pa && !pb) return 'Inclua pelo menos uma Propriedade: dinheiro por dinheiro não vale';
+  if (!pa && a < L.MIN) return `${nome(vez)} precisa entregar uma Propriedade ou pelo menos ${F(L.MIN)}`;
+  if (!pb && b < L.MIN) return `${nome(prop.com)} precisa entregar uma Propriedade ou pelo menos ${F(L.MIN)}`;
+  const paga = a > b ? vez : prop.com, dif = Math.abs(a - b);
+  if (dif && L.jog(s, paga).saldo < dif) return `Falta Saldo: ${nome(paga)} tem ${F(L.jog(s, paga).saldo)} e pagaria ${F(dif)}`;
+  if (saida(vez) > L.jog(s, vez).saldo) return `Falta Saldo: ${nome(vez)} tem ${F(L.jog(s, vez).saldo)} e pagaria ${F(saida(vez))}, com a hipoteca`;
+  if (restam() <= 0) return `As 3 Propostas desta Vez já foram usadas`;
+  return '';
+}
+function diferenca() {
+  const a = dinheiroDe('vez'), b = dinheiroDe('com'), dif = Math.abs(a - b);
+  if (!a && !b) return 'Sem dinheiro entre os dois: só as Propriedades trocam de dono.';
+  if (!dif) return 'Os valores se anulam: nenhum dinheiro se move.';
+  return `Só a diferença se move: <b>${nome(a > b ? s.vez : prop.com)}</b> paga <b>${F(dif)}</b> a <b>${nome(a > b ? prop.com : s.vez)}</b>.`;
+}
+// a diferença e, embaixo, o que cada um paga ao Banco pela hipoteca
+const resumo = () => `${diferenca()}${[s.vez, prop.com].filter(id => custoHip(id)).map(id => `<br><b>${nome(id)}</b> paga <b>${F(custoHip(id))}</b> ao Banco pela hipoteca.`).join('')}`;
+// quem recebe precisa ter o Saldo de tudo o que sai, incluindo a hipoteca
+const faltaAceite = () => (saida(prop.com) > L.jog(s, prop.com).saldo ? `Falta Saldo: ${nome(prop.com)} tem ${F(L.jog(s, prop.com).saldo)} e pagaria ${F(saida(prop.com))}` : '');
+const TECLAS_P = ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫', 'K', 'M', 'OK'];
+function desenhaProposta() {
+  const c = $('.sobre.proposta .cartao-prop'); if (!c || !prop) return;
+  if (prop.com) ajustaHip();
+  const vez = s.vez, com = prop.com;
+  c.classList.toggle('fixa', ['monta', 'passa', 'aberta'].includes(prop.fase));
+  if (prop.fase === 'quem') {
+    c.innerHTML = `<h2>Proposta</h2><p class="de">Para quem é a Proposta?</p><div class="quem">${s.jogadores.filter(j => j.id !== vez).map(j => `<button data-do="com" data-v="${j.id}"><i style="background:${j.cor}"></i>${j.nome}</button>`).join('')}</div><button data-do="fechaSobre">Voltar</button>`;
+    return;
+  }
+  if (prop.fase === 'monta') {
+    const erro = problema();
+    const corpo = $('.corpo', c)?.scrollTop ?? 0;
+    c.innerHTML = `<header class="topo-p"><h2>Proposta</h2>${saldoDe(vez)}</header><p class="de">de <b>${nome(vez)}</b> para <b>${nome(com)}</b> · ${restam()} de 3 nesta Vez</p>
+      <div class="corpo"><div class="lados">${termos(vez, 'vez', true)}${termos(com, 'com', true)}</div>
+      <p class="dif">${resumo()}</p></div>
+      ${prop.edita ? `<div class="teclado-p" role="group" aria-label="Dinheiro que ${nome(prop.edita === 'vez' ? vez : com)} entrega">${TECLAS_P.map(t => `<button data-do="pTecla" data-v="${t}" class="${t === 'OK' ? 'forte' : ''}">${t}</button>`).join('')}</div>` : ''}
+      ${erro ? `<p class="msg">${erro}</p>` : ''}
+      <div class="dupla"><button data-do="fechaSobre">Voltar</button><button class="forte" data-do="pApresenta" ${erro ? 'disabled' : ''}>Apresentar</button></div>`;
+    $('.corpo', c).scrollTop = corpo;
+    return;
+  }
+  // passar o celular: o Cartão de quem recebe, e a Proposta trancada até esse Cartão encostar
+  if (prop.fase === 'passa' || prop.fase === 'aberta') {
+    const aberta = prop.fase === 'aberta';
+    c.innerHTML = `<div class="passa"><p class="aviso-g">${aberta ? `Proposta de ${nome(vez)} para` : 'Passe o celular para'}</p><h2>${nome(com)}</h2>
+        <div class="cartao-g${aberta ? ' lido' : ''}">${desenhoCartao(L.jog(s, com))}</div>${aberta ? saldoDe(com, 'centro') : ''}</div>
+      <div class="cofre${aberta ? ' aberto' : ''}">
+        <div class="termos"><div class="lados">${termos(com, 'com', false)}${termos(vez, 'vez', false)}</div><p class="dif">${resumo()}</p></div>
+        <div class="cadeado" aria-hidden="${aberta}">${CADEADO}<p>Para abrir, ${nome(com)} encosta o Cartão atrás do celular</p></div>
+      </div>
+      ${prop.msg || (aberta && faltaAceite()) ? `<p class="msg">${prop.msg || faltaAceite()}</p>` : ''}
+      ${aberta ? `<div class="dupla"><button class="perigo" data-do="pRecusa">Recusar</button><button class="forte" data-do="pAceita" ${faltaAceite() ? 'disabled' : ''}>Aceitar</button></div>`
+        : `<button class="simula" data-do="pSimula">Simular o Cartão de ${nome(com)} (protótipo)</button>`}`;
+    return;
+  }
+  if (prop.fase === 'fim') {
+    c.innerHTML = `${prop.fimHtml}<div class="passa devolve"><p class="aviso-g">Devolva o celular para</p><h2>${nome(vez)}</h2>
+        <div class="cartao-g">${desenhoCartao(L.jog(s, vez))}</div><p class="pede">Para continuar o jogo, ${nome(vez)} encosta o Cartão atrás do celular</p></div>
+      ${prop.msg ? `<p class="msg">${prop.msg}</p>` : ''}<button class="simula" data-do="pSimulaVez">Simular o Cartão de ${nome(vez)} (protótipo)</button>`;
+  }
+}
+// o Saldo de quem decide, para saber quanto ainda pode oferecer
+const saldoDe = (id, classe = '') => `<p class="saldo-p ${classe}"><small>Saldo de ${nome(id)}</small><b class="lcd${L.jog(s, id).saldo < 0 ? ' neg' : ''}">${F(L.jog(s, id).saldo)}</b></p>`;
+function teclaProposta(t) {
+  const lista = prop.teclas[prop.edita];
+  if (t === 'OK') { if (!L.valor({ teclas: lista }).pendente) prop.edita = null; }
+  else if (t === '⌫') lista.pop();
+  else if (t === 'K' || t === 'M') { if (L.valor({ teclas: lista }).pendente) lista.push(t); }
+  else if (t !== ',' || !L.valor({ teclas: lista }).pendente.includes(',')) lista.push(t);
+  if (dinheiroDe(prop.edita ?? 'vez') > L.MAX) lista.pop();
+  toca.tecla(); desenhaProposta();
+}
+function apresenta() {
+  if (problema()) return;
+  if (tentativas.vez !== s.vez) tentativas = { vez: s.vez, usadas: 0 };
+  tentativas.usadas++; prop.fase = 'passa'; prop.edita = null; desenhaProposta();
+}
+const CADEADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.6v2.6"/></svg>';
+// só o Cartão de quem recebe abre a Proposta; depois de aberta, ele aceita ou recusa nos botões
+function cartaoNaProposta(id) {
+  if (prop.fase === 'fim') {
+    if (id !== s.vez) { prop.msg = `Este Cartão não é de ${nome(s.vez)}`; toca.recusa(); return desenhaProposta(); }
+    toca.lido(); return fimProposta();
+  }
+  if (prop.fase !== 'passa') return;
+  if (id !== prop.com) { prop.msg = `Este Cartão não é de ${nome(prop.com)}`; toca.recusa(); return desenhaProposta(); }
+  prop.fase = 'aberta'; prop.msg = ''; toca.lido(); desenhaProposta();
+}
+const textoLado = (id, lado) => [...daProposta(id).map(p => p.nome), dinheiroDe(lado) && F(dinheiroDe(lado))].filter(Boolean).join(' + ') || 'nada';
+function aceita() {
+  if (faltaAceite()) return;
+  const vez = s.vez, com = prop.com, a = dinheiroDe('vez'), b = dinheiroDe('com'), dif = Math.abs(a - b);
+  const hips = [vez, com].flatMap(id => hipRecebidas(id).map(p => ({ id, p, modo: prop.hip[p.n] ?? 'juros', valor: custoHipDe(p) })));
+  const paga = a > b ? vez : com, recebe = a > b ? com : vez, antes = { [vez]: L.jog(s, vez).saldo, [com]: L.jog(s, com).saldo };
+  const nota = `${textoLado(vez, 'vez')} por ${textoLado(com, 'com')}`;
+  const vai = daProposta(vez), vem = daProposta(com);
+  for (const p of vai) donos.set(p.n, com);
+  for (const p of vem) donos.set(p.n, vez);
+  if (dif) { L.jog(s, paga).saldo -= dif; L.jog(s, recebe).saldo += dif; }
+  registra(nome(dif ? paga : vez), nome(dif ? recebe : com), dif, nota);
+  for (const h of hips) {
+    L.jog(s, h.id).saldo -= h.valor;
+    if (h.modo === 'quita') hipotecadas.delete(h.p.n);
+    registra(nome(h.id), 'Banco', h.valor, `${h.p.nome}: ${h.modo === 'quita' ? 'quitou a hipoteca ao receber' : '10% da hipoteca, que continua'}`);
+  }
+  sel.clear(); prop.fase = 'fim'; prop.msg = '';
+  const linha = id => `<li><i style="background:${L.jog(s, id).cor}"></i><span>${nome(id)}</span><strong>${F(antes[id])} → ${F(L.jog(s, id).saldo)}</strong></li>`;
+  const hipTxt = hips.map(h => `<br><b>${nome(h.id)}</b> ${h.modo === 'quita' ? 'quitou' : 'pagou 10% de'} ${h.p.nome}: <b>${F(h.valor)}</b> ao Banco.`).join('');
+  prop.fimHtml = `<h2>Proposta aceita</h2><p class="de">${nota}</p>${dif || hips.length ? `<p class="dif">${dif ? `<b>${nome(paga)}</b> pagou <b>${F(dif)}</b> a <b>${nome(recebe)}</b>.` : ''}${hipTxt}</p><ul class="saldos-p">${linha(vez)}${linha(com)}</ul>` : '<p class="dif">Nenhum dinheiro se moveu.</p>'}<p class="ex">As Propriedades já trocaram de dono, e a Proposta está no Extrato.</p>`;
+  desenhaProposta(); if (dif) toca.entra();
+}
+function recusaProposta() {
+  prop.fase = 'fim'; prop.msg = ''; toca.recusa();
+  const r = restam();
+  prop.fimHtml = `<h2>Proposta recusada</h2><p class="de">${r ? `Restam ${r} ${r === 1 ? 'Proposta' : 'Propostas'} nesta Vez.` : 'As 3 Propostas desta Vez foram usadas.'}</p>`;
+  desenhaProposta();
+}
+function fimProposta() { prop = null; fechaSobre(); redesenhaProps(); }
+// "+": escolher, entre as que ainda são do Banco, a Propriedade que o Jogador comprou
+function escolheCompra(id) {
+  comprador = id;
+  const livres = PROPRIEDADES.filter(p => !donos.has(p.n));
+  sobre(`<div class="fundo" data-do="fechaSobre"></div><div class="cartao-prop compra"><h2>Propriedade comprada</h2><p class="de">Toque na que <b>${nome(id)}</b> comprou do Banco.</p>
+    <div class="cartas">${livres.map(p => `<button class="mini-t" data-do="compra" data-v="${p.n}" aria-label="${p.nome}">${titulo(p)}</button>`).join('')}</div>
+    <p class="ex">Exemplo: o preço de compra ainda não sai do Saldo, porque ele fica no tabuleiro e falta na #3.</p><button data-do="fechaSobre">Voltar</button></div>`, 'proposta');
+}
+function compra(n) {
+  donos.set(n, comprador); fechaSobre(); redesenhaProps();
+  avisaDesfaz(`${PROPRIEDADES[n - 1].nome} foi para ${nome(comprador)}`, n);
+  const nova = $(`.mini-t[data-v="${n}"]`, folha);
+  nova?.scrollIntoView({ block: 'nearest', behavior: calmo ? 'auto' : 'smooth' });
+  nova?.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: calmo ? 0 : 380, easing: 'cubic-bezier(.22,1,.36,1)' });
+}
+/* ---------- ações da Propriedade ampliada: casas e hotel, hipoteca e devolver ao Banco ---------- */
+let aberta = 0, confirmaDevolve = 0, ultimaCompra = 0, tempoDesfaz = 0, rascunho = 0;
+const nomeGrupo = n => (PROPRIEDADES[n - 1].grupo || '').replace('-', ' ');
+function redesenhaProps() { const topo = folha.scrollTop; folha.innerHTML = FOLHAS.props(); folha.scrollTop = topo; marcaSel(); }
+function desenhaAcoes(msg = '', ok = false) {
+  const c = $('.sobre.ampliada .acoes'); if (!c) return;
+  const p = PROPRIEDADES[aberta - 1], k = rascunho, hip = hipotecadas.has(aberta), mudou = k !== (obras.get(aberta) || 0);
+  if (!daVez(aberta)) {
+    c.innerHTML = `<p class="dono-de"><i style="background:${L.jog(s, donos.get(aberta)).cor}"></i>${nome(donos.get(aberta))}${hip ? ' · hipotecada' : ''}</p><p class="so-ver">Só para ver. ${nome(donos.get(aberta))} mexe nesta Propriedade na vez dele ou dela.</p>`;
+    return;
+  }
+  const rotulo = k === 5 ? 'Hotel' : k ? `${k} ${k === 1 ? 'casa' : 'casas'}` : 'Nenhuma';
+  const pecas = k === 5 ? `<span class="obras hotel">${HOTEL}</span>` : `<span class="obras">${CASA.repeat(k)}${'<i></i>'.repeat(4 - k)}</span>`;
+  c.innerHTML = `<p class="dono-de"><i style="background:${L.jog(s, donos.get(aberta)).cor}"></i>${nome(donos.get(aberta))}</p>
+    ${p.tipo === 'terreno' ? `<div class="casas"><button data-do="casaMenos" aria-label="Tirar uma casa" ${k ? '' : 'disabled'}>−</button><div><b>${rotulo}</b>${pecas}</div><button data-do="casaMais" aria-label="${k === 4 ? 'Trocar as 4 casas por um hotel' : 'Pôr uma casa'}" ${k === 5 ? 'disabled' : ''}>+</button></div>` : ''}
+    <p class="msg${ok ? ' ok' : ''}" aria-live="polite">${msg || (mudou ? `${textoObra().frase}: ${F(textoObra().valor)}. Confirme ao voltar.` : '')}</p>
+    <div class="dupla"><button data-do="hipoteca" ${mudou ? 'disabled' : ''}>${hip ? 'Quitar hipoteca' : 'Hipotecar'}</button><button class="perigo${confirmaDevolve ? ' confirma' : ''}" data-do="devolve" ${mudou ? 'disabled' : ''}>${confirmaDevolve ? 'Toque de novo para devolver' : 'Devolver ao Banco'}</button></div>`;
+}
+// a marca nova aparece na carta ampliada e na miniatura atrás dela
+function trocaMarcas() {
+  const p = PROPRIEDADES[aberta - 1], t = $('.sobre.ampliada .titulo');
+  if (t) { t.querySelectorAll('.obras,.carimbo').forEach(e => e.remove()); t.insertAdjacentHTML('beforeend', marcas(aberta, rascunho)); t.classList.toggle('hipotecada', hipotecadas.has(aberta)); }
+  const mini = $(`.mini-t[data-v="${aberta}"]`, folha); if (mini) mini.innerHTML = comMarcas(p);
+}
+// só o Jogador da vez mexe nas próprias Propriedades; as dos outros ficam só para ver
+const daVez = n => donos.get(n) === s.vez;
+function obra(passo) {
+  if (!daVez(aberta)) return;
+  confirmaDevolve = 0;
+  const n = aberta, k = rascunho, dono = donos.get(n);
+  if (passo > 0) {
+    if (doGrupo(n).some(x => donos.get(x) !== dono)) return desenhaAcoes(`Para construir, ${nome(dono)} precisa ter todas as do grupo ${nomeGrupo(n)}`);
+    if (doGrupo(n).some(x => hipotecadas.has(x))) return desenhaAcoes('Quite as hipotecas do grupo antes de construir');
+  }
+  rascunho = Math.min(5, Math.max(0, k + passo));
+  trocaMarcas(); desenhaAcoes(rascunho === 5 && passo > 0 ? `As 4 casas viram um hotel. ${textoObra().frase}: ${F(textoObra().valor)}` : '', true);
+  navigator.vibrate?.(15);
+}
+function hipoteca() {
+  if (!daVez(aberta)) return;
+  confirmaDevolve = 0;
+  const n = aberta;
+  if (!hipotecadas.has(n) && construido(n)) return desenhaAcoes('Venda as casas e o hotel do grupo antes de hipotecar');
+  if (rascunho !== (obras.get(n) || 0)) return;
+  const p = PROPRIEDADES[n - 1], dono = L.jog(s, donos.get(n)), quitar = hipotecadas.has(n), valor = quitar ? quitacao(p) : p.hipoteca;
+  const falta = quitar && dono.saldo < valor;
+  sobre(`<div class="fundo"></div><div class="cartao-prop confirma"><h3 class="pergunta">${quitar ? `Deseja quitar a hipoteca de ${p.nome}?` : `Deseja hipotecar ${p.nome}?`}</h3>
+    <p class="conta">${quitar ? `${dono.nome} paga ${F(valor)} ao Banco: a hipoteca de ${F(p.hipoteca)} mais 10%` : `O Banco paga ${F(valor)} a ${dono.nome}`} · Saldo ${F(dono.saldo)} → ${F(dono.saldo + (quitar ? -valor : valor))}</p>
+    ${falta ? `<p class="msg">Falta Saldo: ${dono.nome} tem ${F(dono.saldo)}</p>` : ''}
+    <div class="dupla"><button data-do="hipNao">Não</button><button class="forte" data-do="hipSim" ${falta ? 'disabled' : ''}>Sim, ${quitar ? 'quitar' : 'hipotecar'}</button></div></div>`, 'proposta empilhada', true);
+}
+// hipotecar: o Banco paga o Valor da Hipoteca; quitar: o dono paga a hipoteca mais 10%
+const juros = p => Math.round(p.hipoteca / 10);
+const quitacao = p => p.hipoteca + juros(p);
+function fechaHip(sim) {
+  todos('.sobre.empilhada').forEach(e => e.remove());
+  const n = aberta, p = PROPRIEDADES[n - 1], dono = L.jog(s, donos.get(n)), quitar = hipotecadas.has(n), valor = quitar ? quitacao(p) : p.hipoteca;
+  if (sim) {
+    if (quitar && dono.saldo < valor) return;
+    dono.saldo += quitar ? -valor : valor;
+    if (quitar) { hipotecadas.delete(n); registra(dono.nome, 'Banco', valor, `${p.nome}: quitou a hipoteca (${F(p.hipoteca)} + 10%)`); }
+    else { hipotecadas.add(n); registra('Banco', dono.nome, valor, `${p.nome}: hipotecada`); }
+    toca[quitar ? 'sai' : 'entra']();
+    avisaDesfaz(`${quitar ? 'Pago' : 'Recebido'}: ${F(valor)}. Saldo de ${dono.nome}: ${F(dono.saldo)}`);
+    trocaMarcas();
+  }
+  desenhaAcoes();
+}
+// o que o rascunho de casas compra ou vende: cada casa custa o "Custo de cada casa"; o hotel conta como a quinta; vender devolve metade
+function textoObra() {
+  const p = PROPRIEDADES[aberta - 1], de = obras.get(aberta) || 0, para = rascunho, qtd = Math.abs(para - de);
+  const pecas = (a, b) => { const hotel = b === 5 || a === 5, casas = Math.abs(b - a) - (hotel ? 1 : 0); return [casas && `${casas} ${casas === 1 ? 'casa' : 'casas'}`, hotel && 'o hotel'].filter(Boolean).join(' e '); };
+  return para > de
+    ? { compra: true, valor: qtd * p.casa, frase: `Comprar ${pecas(de, para)}`, pergunta: `Deseja comprar ${pecas(de, para)}?` }
+    : { compra: false, valor: qtd * p.casa / 2, frase: `Vender ${pecas(para, de)}`, pergunta: `Deseja vender ${pecas(para, de)}?` };
+}
+const contaObras = k => (k === 5 ? 'hotel' : k ? `${k} ${k === 1 ? 'casa' : 'casas'}` : 'nenhuma construção');
+function perguntaObra() {
+  const o = textoObra(), dono = L.jog(s, donos.get(aberta)), p = PROPRIEDADES[aberta - 1];
+  const falta = o.compra && dono.saldo < o.valor;
+  sobre(`<div class="fundo"></div><div class="cartao-prop confirma"><h3 class="pergunta">${o.pergunta}</h3>
+    <p class="conta">${p.nome}<br>${o.compra ? `${dono.nome} paga ${F(o.valor)} ao Banco` : `O Banco paga ${F(o.valor)} a ${dono.nome}`} · Saldo ${F(dono.saldo)} → ${F(dono.saldo + (o.compra ? -o.valor : o.valor))}</p>
+    ${falta ? `<p class="msg">Falta Saldo: ${dono.nome} tem ${F(dono.saldo)}</p>` : ''}
+    <div class="dupla"><button data-do="obraNao">Não, desfazer</button><button class="forte" data-do="obraSim" ${falta ? 'disabled' : ''}>Sim, ${o.compra ? 'comprar' : 'vender'}</button></div></div>`, 'proposta empilhada', true);
+}
+function fechaObra(sim) {
+  todos('.sobre.empilhada').forEach(e => e.remove());
+  const n = aberta, dono = L.jog(s, donos.get(n)), p = PROPRIEDADES[n - 1];
+  if (sim) {
+    const o = textoObra();
+    if (o.compra && dono.saldo < o.valor) return;
+    dono.saldo += o.compra ? -o.valor : o.valor;
+    if (rascunho) obras.set(n, rascunho); else obras.delete(n);
+    const nota = `${p.nome}: ${o.frase.toLowerCase()} · agora ${contaObras(rascunho)}`;
+    o.compra ? registra(dono.nome, 'Banco', o.valor, nota) : registra('Banco', dono.nome, o.valor, nota);
+    toca[o.compra ? 'sai' : 'entra']();
+    avisaDesfaz(`${o.compra ? 'Pago' : 'Recebido'}: ${F(o.valor)}. Saldo de ${dono.nome}: ${F(dono.saldo)}`);
+  } else rascunho = obras.get(n) || 0;
+  trocaMarcas(); reduz();
+}
+// devolver pede um segundo toque; a carta some e a lista do Jogador se refaz
+function devolve() {
+  if (!daVez(aberta)) return;
+  const n = aberta;
+  if (obras.get(n)) return desenhaAcoes('Venda as casas ou o hotel desta Propriedade antes de devolver');
+  if (!confirmaDevolve) { confirmaDevolve = setTimeout(() => { confirmaDevolve = 0; desenhaAcoes(); }, 4000); return desenhaAcoes(); }
+  clearTimeout(confirmaDevolve); confirmaDevolve = 0;
+  const dono = donos.get(n), t = $('.sobre.ampliada .titulo');
+  donos.delete(n); hipotecadas.delete(n); sel.delete(n);
+  const fim = () => { fechaSobre(); redesenhaProps(); avisaDesfaz(`${PROPRIEDADES[n - 1].nome} voltou ao Banco`, n, dono); };
+  if (calmo || !t) return fim();
+  $('.sobre.ampliada .acoes').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
+  t.animate([{ opacity: 1 }, { opacity: 0, transform: `${getComputedStyle(t).transform} translateY(-60px)` }], { duration: 320, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).finished.then(fim);
+}
+// por 6 segundos, a última compra ou devolução pode ser desfeita
+function avisaDesfaz(texto, n = 0, donoAntes = 0) {
+  ultimaCompra = n ? { n, donoAntes } : 0; clearTimeout(tempoDesfaz);
+  const d = $('.desfaz', folha); if (!d) return;
+  d.innerHTML = `<p>${texto}</p>${n ? '<button data-do="desfazCompra">Desfazer</button>' : ''}`;
+  tempoDesfaz = setTimeout(() => { if (d.isConnected) d.innerHTML = ''; }, 6000);
+}
+function desfazCompra() {
+  if (!ultimaCompra) return;
+  const { n, donoAntes } = ultimaCompra; ultimaCompra = 0; clearTimeout(tempoDesfaz);
+  if (donoAntes) donos.set(n, donoAntes); else donos.delete(n);
+  redesenhaProps();
+}
 folha.addEventListener('change', e => { sons[e.target.dataset.som] = e.target.checked; });
 
 async function ligaNfc() {
@@ -370,23 +738,27 @@ const ACOES = {
   cancelar: () => { if (s.animando) return; L.cartoes(s).length === 2 ? abre('cancelar') : trata(L.remover(s, 'todos')); },
   limpaValor: () => trata(L.limparValor(s)),
   tira: q => { folha.close(); trata(L.remover(s, q)); },
-  saldos: () => abre('saldos'), props: () => abre('props'), extrato: () => abre('extrato'), sons: () => abre('sons'), passar: () => abre('passar'), painel: () => abre('painel'), fecha: () => fechaFolha(),
+  saldos: () => abre('saldos'), props: () => abre('props'),
+  carta: n => (sel.size ? alterna(+n) : amplia(+n)), reduz: () => reduz(), mais: id => +id === s.vez && escolheCompra(+id), compra: n => compra(+n),
+  casaMais: () => obra(1), casaMenos: () => obra(-1), hipoteca: () => hipoteca(), devolve: () => devolve(), desfazCompra: () => desfazCompra(),
+  obraSim: () => fechaObra(true), obraNao: () => fechaObra(false), hipSim: () => fechaHip(true), hipNao: () => fechaHip(false),
+  pHip: v => { const [n, modo] = v.split(':'); prop.hip[n] = modo; desenhaProposta(); },
+  pDinheiro: lado => { prop.edita = lado; desenhaProposta(); }, pTecla: t => teclaProposta(t), pApresenta: () => apresenta(),
+  pAceita: () => aceita(), pRecusa: () => recusaProposta(), pSimula: () => cartaoNaProposta(prop.com),
+  pSimulaVez: () => cartaoNaProposta(s.vez),
+  config: () => abre('config'), encerrar: () => { encerrando = true; abre('config'); }, naoEncerra: () => { encerrando = false; abre('config'); }, encerra: () => ACOES.zera(),
+  montar: () => montaProposta(), limpaSel: () => { sel.clear(); marcaSel(); }, com: id => { prop.com = +id; prop.fase = 'monta'; desenhaProposta(); }, fechaSobre: () => fechaSobre(), extrato: () => abre('extrato'), sons: () => abre('sons'), passar: () => abre('passar'), painel: () => abre('painel'), fecha: () => fechaFolha(),
   passou: q => { folha.close(); trata(L.passarVez(s, q === 'cadeia')); },
   solta: () => { s.cadeia = s.cadeia.filter(i => i !== s.vez); folha.close(); desenha(); },
-  ant: () => troca(-1), prox: () => troca(1), nfc: () => { folha.close(); ligaNfc(); },
+  nfc: () => { folha.close(); ligaNfc(); },
   cheia: () => { folha.close(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); },
-  leilao: () => { s.leilao = !s.leilao; abre('painel'); }, zera: () => { folha.close(); if (s.animando) return; s = L.novoEstado(); extrato.splice(0, Infinity, ...EXEMPLO_EXTRATO); mostra = {}; aviso = ''; monta(); },
+  leilao: () => { s.leilao = !s.leilao; abre('painel'); }, zera: () => { folha.close(); if (s.animando) return; s = L.novoEstado(); donos = donosDeExemplo(); sel.clear(); obras.clear(); hipotecadas.clear(); extrato.splice(0, Infinity, ...EXEMPLO_EXTRATO); mostra = {}; aviso = ''; monta(); },
 };
-function troca(d) {
-  if (s.animando) return; const k = Object.keys(NOMES); v = k[(k.indexOf(v) + d + k.length) % k.length];
-  const u = new URL(location); u.searchParams.set('variant', v); history.replaceState(null, '', u); monta();
-}
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) { ultima = Date.now(); ACOES[b.dataset.do](b.dataset.v); } });
-document.addEventListener('keydown', e => { if (e.target.matches('input,textarea') || folha.open) return; if (e.key === 'ArrowLeft') troca(-1); if (e.key === 'ArrowRight') troca(1); });
 setInterval(() => { if (!s.animando && !folha.open && L.cartoes(s).length && !s.teclas.length && Date.now() - ultima > L.OCIOSO_MS) { L.remover(s, 'todos'); desenha(); } }, 1000);
 const acorda = () => navigator.wakeLock?.request('screen').catch(() => {});
 document.addEventListener('visibilitychange', () => { if (!document.hidden) acorda(); }); acorda();
 monta();
 // permissão já dada antes: religa sozinho depois de recarregar
 navigator.permissions?.query({ name: 'nfc' }).then(p => { if (p.state === 'granted') ligaNfc(); }).catch(() => {});
-window.proto = { get s() { return s; }, cartao, ACOES };
+window.proto = { get s() { return s; }, hipotecadas, cartao, ACOES };
