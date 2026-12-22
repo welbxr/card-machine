@@ -5,6 +5,14 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tela = $('#tela'), folha = $('#folha'), proto = $('#proto');
 const NOMES = { M: 'Máquina', A: 'Maquininha', B: 'Dois lados', C: 'Frase' };
+// Linhas de exemplo para o recibo não abrir vazio; não mexem nos Saldos.
+const EXEMPLO_EXTRATO = [['Banco', 'Ana', 2e6, '20:41'], ['Ana', 'Beto', 580e3, '20:44'], ['Caio', 'Banco', 150e3, '20:47'], ['Beto', 'Maria Eduarda', 1.5e6, '20:52'], ['Edu', 'Caio', 60e3, '20:55'], ['Maria Eduarda', 'Banco', 2.08e6, '20:58'], ['Banco', 'Edu', 2e6, '21:03']]
+  .map(([paga, recebe, valor, h], i) => ({ n: i + 1, hora: h, paga, recebe, valor, ex: true })).reverse();
+const extrato = [...EXEMPLO_EXTRATO];
+const hora = d => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const tres = n => String(n).padStart(3, '0');
+// Só para a lista não abrir vazia; os dados reais saem da issue #3.
+const EXEMPLO_PROPS = { 1: ['Paris', 'Londres'], 2: ['Roma'], 3: ['Nova York', 'Tóquio', 'Sydney'], 4: [], 5: ['Cairo'] };
 const FORA = { id: 6, cor: '#e87000' };
 // Cartão real: só o segundo byte do UID, como está registrado na issue #2.
 const CHIPS = { '32': 1, a5: 2, '2f': 3, f7: 4, e6: 5, fa: 6 };
@@ -24,6 +32,8 @@ const I = {
   apaga: svg('<path d="M9 5h11v14H9l-6-7zM12 9.5l5 5M17 9.5l-5 5"/>'),
   x: svg('<path d="M6 6l12 12M18 6L6 18"/>'), ok: svg('<path d="M4.5 12.5l5 5L19.5 7"/>'),
   bloqueio: svg('<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>'),
+  props: svg('<path d="M10 20v-4.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V20h2.5a2 2 0 0 0 2-2v-6.5h1.3a.7.7 0 0 0 .4-1.25L12.9 4.7a1.5 1.5 0 0 0-1.8 0l-7 5.55a.7.7 0 0 0 .4 1.25H6V18a2 2 0 0 0 2 2z"/>'),
+  extrato: svg('<path d="M5.5 21V4.5A1.5 1.5 0 0 1 7 3h7.5l4 4v14l-2.17-1.6-2.16 1.6-2.17-1.6-2.17 1.6-2.16-1.6zM14.5 3v3a1 1 0 0 0 1 1h3M8.5 8h3.5M8.5 11.5h6.5M8.5 15h6.5"/>'),
   mais: svg('<path d="M12 5.5v.01M12 12v.01M12 18.5v.01"/>'),
 };
 
@@ -155,9 +165,10 @@ const C = {
 
 /* ---------- M: a máquina original ---------- */
 const tri = sinal => `<svg class="tri ${sinal === '+' ? 'mais' : 'menos'}" viewBox="0 0 30 26"><path d="M15 2L28 24H2z"/><path class="s" d="${sinal === '+' ? 'M15 11v9M10.5 15.5h9' : 'M10.5 16.5h9'}"/></svg>`;
+const ico = (acao, nome, i) => `<button class="ico" data-do="${acao}" aria-label="${nome}">${i}</button>`;
 const M = {
   monta: () => `<section class="M">
-    <header><button data-do="saldos">Saldos</button><button data-do="sons">Sons</button><button class="passar" data-do="passar">Passar a vez</button></header>
+    <header>${ico('saldos', 'Saldos', I.saldos)}${ico('sons', 'Sons', I.som)}${ico('props', 'Propriedades', I.props)}${ico('extrato', 'Extrato', I.extrato)}<button class="passar" data-do="passar">Passar a vez</button></header>
     <div class="visor"><p class="topo"><span class="vez"></span><i></i></p><div class="linhas"></div><p class="recado" role="status"></p>
       <div class="num"><span aria-hidden="true">~~~~~~~</span><output data-valor></output></div><div class="chega" aria-hidden="true"></div></div>
     <div class="teclas">
@@ -246,18 +257,26 @@ function trata(ev) {
   if (ev.tipo === 'recusa') { avisa(ev.msg); toca.recusa(); }
   if (ev.tipo === 'lido') { aviso = ''; toca.lido(); }
   if (ev.tipo === 'tecla') { aviso = ''; toca.tecla(); }
-  if (ev.tipo === 'dinheiro') return dinheiro(ev);
+  if (ev.tipo === 'dinheiro') { anota(ev.valor); return dinheiro(ev); }
   desenha();
   if (ev.tipo === 'lido') TELAS[v].leu?.(ev.id, tela.firstElementChild);
 }
+function anota(valor) {
+  const lado = id => id ? nome(id) : 'Banco';
+  extrato.unshift({ n: extrato.length + 1, hora: hora(new Date()), paga: lado(s.paga), recebe: lado(s.recebe), valor });
+}
 function cartao(id) {
-  if (folha.open) { if (folha.dataset.k !== 'saldos' && folha.dataset.k !== 'sons') return; folha.close(); }
+  if (folha.open) { if (!['saldos', 'sons', 'props', 'extrato'].includes(folha.dataset.k)) return; folha.close(); }
   trata(L.tocarCartao(s, id));
 }
 
 /* ---------- folhas ---------- */
 const FOLHAS = {
   saldos: () => `<h2>Saldos</h2><ul>${s.jogadores.map(j => `<li><i style="background:${j.cor}"></i><b>${j.nome}</b>${j.id === s.vez ? '<span>na vez</span>' : ''}${s.cadeia.includes(j.id) ? '<span>na cadeia</span>' : ''}<strong class="${j.saldo < 0 ? 'neg' : ''}">${F(j.saldo)}</strong></li>`).join('')}</ul><button data-do="fecha">Fechar</button>`,
+  extrato: () => `<header><h2>Extrato</h2><p>${new Date().toLocaleDateString('pt-BR')} ${hora(new Date())}</p><p>${extrato.length === 1 ? '1 Transação' : `${extrato.length} Transações`}</p>${extrato.some(e => e.ex) ? `<p>001 a ${tres(EXEMPLO_EXTRATO.length)} são exemplo</p>` : ''}</header>
+    ${extrato.length ? `<ul class="rola">${extrato.map(e => `<li><span class="n">${tres(e.n)}<br>${e.hora}</span><span class="q"><b>${e.paga}</b><small>para ${e.recebe}</small></span><strong>${F(e.valor)}</strong></li>`).join('')}</ul>` : '<p class="vazio">Nenhuma Transação ainda</p>'}
+    <p class="fim">*** Fim do Extrato ***</p><button data-do="fecha">Fechar</button>`,
+  props: () => `<h2>Propriedades</h2><ul class="rola">${s.jogadores.map(j => `<li><i style="background:${j.cor}"></i><b>${j.nome}</b><span class="lista">${(EXEMPLO_PROPS[j.id] || []).join(', ') || 'nenhuma'}</span></li>`).join('')}</ul><p>Nomes de exemplo.</p><button data-do="fecha">Fechar</button>`,
   sons: () => `<h2>Sons</h2>${[['cartao', 'Leitura de Cartões'], ['tecla', 'Teclas'], ['dinheiro', 'Movimentação do Saldo']].map(([k, t]) => `<label>${t}<input type="checkbox" role="switch" data-som="${k}" ${sons[k] ? 'checked' : ''}></label>`).join('')}<p>A vibração da leitura continua ligada.</p><button data-do="fecha">Fechar</button>`,
   cancelar: () => `<h2>Qual Cartão sai da Transação?</h2><button data-do="tira" data-v="paga">Só ${nome(s.paga)}</button><button data-do="tira" data-v="recebe">Só ${nome(s.recebe)}</button><button class="perigo" data-do="tira" data-v="todos">Os dois${s.teclas.length ? ', e o valor' : ''}</button><button data-do="fecha">Voltar</button>`,
   passar: () => {
@@ -267,8 +286,71 @@ const FOLHAS = {
   },
   painel: () => `<h2>Controles do protótipo</h2><p>As bolinhas do topo simulam os Cartões. A última não está na Partida.</p><button class="forte" data-do="nfc">${nfc === 'ligado' ? 'Cartões reais ligados' : 'Usar os Cartões reais (NFC)'}</button><button data-do="cheia">Tela cheia</button><button data-do="leilao">Partida com Leilão: ${s.leilao ? 'sim' : 'não'}</button><button data-do="zera">Recomeçar</button><button data-do="fecha">Fechar</button>`,
 };
-function abre(k) { folha.dataset.k = k; folha.innerHTML = FOLHAS[k](); if (!folha.open) folha.showModal(); }
-folha.addEventListener('click', e => { if (e.target === folha) folha.close(); });
+function abre(k) {
+  folha.dataset.k = k; folha.innerHTML = FOLHAS[k](); if (!folha.open) folha.showModal();
+  // o recibo abre com o foco no próprio papel, sem contorno em volta da lista
+  if (k === 'extrato') { folha.tabIndex = -1; folha.focus(); } else folha.removeAttribute('tabindex');
+}
+folha.addEventListener('click', e => { if (e.target === folha) fechaFolha(); });
+folha.addEventListener('close', () => { folha.classList.remove('arrasta'); limpaRecibo(); });
+
+// Gestos do Extrato: na Máquina, arrastar para cima puxa o recibo; no recibo, arrastar para baixo devolve à Máquina.
+let gesto = null, engoleAte = 0;
+function poeRecibo(y, ms = 0) {
+  const h = folha.offsetHeight, yy = Math.min(h, Math.max(0, y));
+  folha.style.transition = ms && !calmo ? `transform ${ms}ms cubic-bezier(.22,1,.36,1)` : 'none';
+  folha.style.transform = `translateY(${yy}px)`;
+  folha.style.setProperty('--vela', String(1 - yy / h));
+}
+function limpaRecibo() { folha.style.transition = folha.style.transform = ''; folha.style.removeProperty('--vela'); }
+function soltaRecibo(aberto) {
+  poeRecibo(aberto ? 0 : folha.offsetHeight, 240);
+  setTimeout(() => (aberto ? limpaRecibo() : folha.close()), calmo ? 0 : 250);
+}
+function fechaFolha() {
+  if (folha.dataset.k !== 'extrato' || calmo) return folha.close();
+  folha.classList.add('arrasta'); poeRecibo(0); requestAnimationFrame(() => soltaRecibo(false));
+}
+document.addEventListener('touchstart', e => {
+  gesto = null; if (e.touches.length > 1) return;
+  const noRecibo = folha.open && folha.dataset.k === 'extrato' && folha.contains(e.target);
+  const naMaquina = !folha.open && tela.contains(e.target) && !s.animando;
+  if (!noRecibo && !naMaquina) return;
+  const t = e.touches[0];
+  gesto = { x0: t.clientX, y0: t.clientY, abrindo: naMaquina, ativo: false, rola: e.target.closest('.rola'), marcas: [] };
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!gesto) return;
+  const t = e.touches[0], dx = t.clientX - gesto.x0, dy = t.clientY - gesto.y0;
+  if (!gesto.ativo) {
+    if (Math.abs(dx) > 12 && Math.abs(dx) * 2 > Math.abs(dy)) { gesto = null; return; }
+    if (Math.abs(dy) < 12 || Math.abs(dy) < Math.abs(dx) * 2) return;
+    const certo = gesto.abrindo ? dy < 0 : dy > 0 && !(gesto.rola && gesto.rola.scrollTop > 0);
+    if (!certo) { gesto = null; return; }
+    gesto.ativo = true; gesto.y0 = t.clientY;
+    if (gesto.abrindo) abre('extrato');
+    folha.classList.add('arrasta'); gesto.h = folha.offsetHeight;
+    if (gesto.abrindo) poeRecibo(gesto.h);
+  }
+  if (e.cancelable) e.preventDefault();
+  const d = t.clientY - gesto.y0;
+  gesto.marcas.push([e.timeStamp, d]); if (gesto.marcas.length > 4) gesto.marcas.shift();
+  poeRecibo(gesto.abrindo ? gesto.h + d : d);
+}, { passive: false });
+document.addEventListener('touchend', e => {
+  const g = gesto; gesto = null;
+  if (!g?.ativo) return;
+  engoleAte = e.timeStamp + 450;
+  // passa de 30% do papel ou sai num gesto rápido (px/ms); um puxão no sentido contrário desfaz
+  const [a, b] = [g.marcas[0], g.marcas.at(-1)], d = b?.[1] ?? 0, v = a && b && b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0;
+  let aberto;
+  if (g.abrindo) aberto = (-d > g.h * 0.3 || v < -0.45) && v < 0.3;
+  else aberto = !(d > g.h * 0.3 || v > 0.45) || v < -0.3;
+  soltaRecibo(aberto);
+});
+document.addEventListener('touchcancel', () => { if (gesto?.ativo) soltaRecibo(!gesto.abrindo); gesto = null; });
+// um arrasto que começou numa tecla não pode virar um toque nela
+document.addEventListener('click', e => { if (e.timeStamp < engoleAte) { e.stopPropagation(); e.preventDefault(); } }, true);
 folha.addEventListener('change', e => { sons[e.target.dataset.som] = e.target.checked; });
 
 async function ligaNfc() {
@@ -288,12 +370,12 @@ const ACOES = {
   cancelar: () => { if (s.animando) return; L.cartoes(s).length === 2 ? abre('cancelar') : trata(L.remover(s, 'todos')); },
   limpaValor: () => trata(L.limparValor(s)),
   tira: q => { folha.close(); trata(L.remover(s, q)); },
-  saldos: () => abre('saldos'), sons: () => abre('sons'), passar: () => abre('passar'), painel: () => abre('painel'), fecha: () => folha.close(),
+  saldos: () => abre('saldos'), props: () => abre('props'), extrato: () => abre('extrato'), sons: () => abre('sons'), passar: () => abre('passar'), painel: () => abre('painel'), fecha: () => fechaFolha(),
   passou: q => { folha.close(); trata(L.passarVez(s, q === 'cadeia')); },
   solta: () => { s.cadeia = s.cadeia.filter(i => i !== s.vez); folha.close(); desenha(); },
   ant: () => troca(-1), prox: () => troca(1), nfc: () => { folha.close(); ligaNfc(); },
   cheia: () => { folha.close(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); },
-  leilao: () => { s.leilao = !s.leilao; abre('painel'); }, zera: () => { folha.close(); if (s.animando) return; s = L.novoEstado(); mostra = {}; aviso = ''; monta(); },
+  leilao: () => { s.leilao = !s.leilao; abre('painel'); }, zera: () => { folha.close(); if (s.animando) return; s = L.novoEstado(); extrato.splice(0, Infinity, ...EXEMPLO_EXTRATO); mostra = {}; aviso = ''; monta(); },
 };
 function troca(d) {
   if (s.animando) return; const k = Object.keys(NOMES); v = k[(k.indexOf(v) + d + k.length) % k.length];
