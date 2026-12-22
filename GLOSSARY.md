@@ -69,7 +69,7 @@ Uma oferta do Jogador da vez a outro Jogador para comprar, vender ou trocar uma 
 _Avoid_: Negociação, oferta, trade
 
 **Leilão**:
-A disputa, com tempo limitado, por uma Propriedade sem dono. É opcional por Partida.
+A disputa, com tempo limitado, por uma Propriedade sem dono que o Jogador da vez decidiu não comprar. É opcional por Partida.
 _Avoid_: Deal, lance
 
 **Falência**:
