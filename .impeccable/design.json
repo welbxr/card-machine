@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T00:51:19Z",
+  "generatedAt": "2026-12-22T03:29:51Z",
   "title": "Design System: Máquina",
   "extensions": {
     "colorMeta": {
@@ -484,36 +484,6 @@
           "#ffe9e5"
         ]
       },
-      "chave-ligada": {
-        "role": "neutral",
-        "displayName": "Chave ligada",
-        "canonical": "#157a43",
-        "tonalRamp": [
-          "#001103",
-          "#002e14",
-          "#035028",
-          "#09743e",
-          "#3b975e",
-          "#61bb80",
-          "#96dcab",
-          "#cdfcda"
-        ]
-      },
-      "chave-desligada": {
-        "role": "neutral",
-        "displayName": "Chave desligada",
-        "canonical": "#8b968f",
-        "tonalRamp": [
-          "#080c0a",
-          "#202723",
-          "#3b453f",
-          "#5a645e",
-          "#7b857f",
-          "#9da8a1",
-          "#c3ccc6",
-          "#eaf0ec"
-        ]
-      },
       "papel": {
         "role": "neutral",
         "displayName": "Papel do recibo",
@@ -603,6 +573,156 @@
           "#cec9bb",
           "#f2eee5"
         ]
+      },
+      "folha-tinta-fraca": {
+        "role": "neutral",
+        "displayName": "Tinta fraca da folha",
+        "canonical": "#4a564f",
+        "tonalRamp": [
+          "#050e09",
+          "#1d2822",
+          "#3a453e",
+          "#58655d",
+          "#79867e",
+          "#9ba9a1",
+          "#bfcdc5",
+          "#e4f3ea"
+        ]
+      },
+      "escolha": {
+        "role": "secondary",
+        "displayName": "Verde de escolha",
+        "canonical": "#12a14a",
+        "tonalRamp": [
+          "#001600",
+          "#003500",
+          "#005600",
+          "#007922",
+          "#029c46",
+          "#44c168",
+          "#75e590",
+          "#a8ffbc"
+        ]
+      },
+      "vidro": {
+        "role": "neutral",
+        "displayName": "Vidro",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "titulo-papel": {
+        "role": "neutral",
+        "displayName": "Papel do título de posse",
+        "canonical": "#f6f5f0",
+        "tonalRamp": [
+          "#0c0b08",
+          "#262521",
+          "#43423e",
+          "#62615d",
+          "#83827e",
+          "#a6a5a0",
+          "#cac9c4",
+          "#efeee9"
+        ]
+      },
+      "titulo-tinta": {
+        "role": "neutral",
+        "displayName": "Tinta do título de posse",
+        "canonical": "#141414",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "carimbo": {
+        "role": "secondary",
+        "displayName": "Carimbo da hipoteca",
+        "canonical": "#b01d12",
+        "tonalRamp": [
+          "#300000",
+          "#5a0000",
+          "#860000",
+          "#b11f14",
+          "#da4a3a",
+          "#ff705d",
+          "#ff9a86",
+          "#ffc7b3"
+        ]
+      },
+      "hotel": {
+        "role": "secondary",
+        "displayName": "Hotel",
+        "canonical": "#d62a1d",
+        "tonalRamp": [
+          "#330000",
+          "#5f0000",
+          "#8d0000",
+          "#bb0000",
+          "#e43a2b",
+          "#ff6450",
+          "#ff937d",
+          "#ffc1ac"
+        ]
+      },
+      "interruptor-moldura": {
+        "role": "neutral",
+        "displayName": "Moldura do interruptor",
+        "canonical": "#2b2f33",
+        "tonalRamp": [
+          "#080c0f",
+          "#222629",
+          "#3e4247",
+          "#5d6266",
+          "#7e8387",
+          "#a0a5aa",
+          "#c4cacf",
+          "#eaeff4"
+        ]
+      },
+      "interruptor-tecla": {
+        "role": "neutral",
+        "displayName": "Tecla do interruptor",
+        "canonical": "#f7f3ea",
+        "tonalRamp": [
+          "#0e0b06",
+          "#28251e",
+          "#45423a",
+          "#646159",
+          "#85827a",
+          "#a8a49c",
+          "#ccc9c0",
+          "#f2eee5"
+        ]
+      },
+      "interruptor-abaixado": {
+        "role": "neutral",
+        "displayName": "Metade abaixada do interruptor",
+        "canonical": "#bdb6a8",
+        "tonalRamp": [
+          "#100b03",
+          "#2a2419",
+          "#474135",
+          "#676054",
+          "#888174",
+          "#aba496",
+          "#cfc8ba",
+          "#f5eedf"
+        ]
       }
     },
     "typographyMeta": {
@@ -634,10 +754,6 @@
         "displayName": "Confirmar",
         "purpose": "Texto da tecla principal."
       },
-      "tecla-topo": {
-        "displayName": "Tecla do topo",
-        "purpose": "Saldos, Sons e Passar a vez."
-      },
       "folha-titulo": {
         "displayName": "Título da folha",
         "purpose": "Perguntas e listas."
@@ -657,6 +773,18 @@
       "recibo-valor": {
         "displayName": "Valor do recibo",
         "purpose": "Valor de cada Transação no Extrato."
+      },
+      "saldo-lcd": {
+        "displayName": "Saldo em LCD",
+        "purpose": "Saldo de cada Jogador no painel de Saldos; 22px ao lado do título da Proposta."
+      },
+      "titulo-nome": {
+        "displayName": "Nome no título de posse",
+        "purpose": "Nome da Propriedade em maiúsculas, dentro da faixa do grupo."
+      },
+      "titulo-corpo": {
+        "displayName": "Corpo do título de posse",
+        "purpose": "Tabela de aluguel, hipoteca e custo da casa; a regra do pé cai para 8.6px."
       }
     },
     "shadows": [
@@ -679,18 +807,38 @@
         "name": "corpo-borda",
         "value": "inset 3px 0 3px #ffffff59, inset -3px 0 4px #5d646966",
         "purpose": "Luz e sombra nas laterais do corpo."
+      },
+      {
+        "name": "vidro-painel",
+        "value": "backdrop-filter: blur(4px) saturate(1.1); border: 1px solid #ffffff38",
+        "purpose": "Painéis de Saldos, Propriedades e Configurações sobre a Máquina."
+      },
+      {
+        "name": "vidro-camada",
+        "value": "backdrop-filter: blur(calc(4px + nivel * 2.7px)) saturate(1.1); border: 1px solid #ffffff52",
+        "purpose": "Carta ampliada, Proposta e confirmações; cada camada empilhada desfoca mais."
+      },
+      {
+        "name": "cartao-cinza",
+        "value": "inset 2px 2px 2px #ffffff59, inset -2px -2px 3px #5d646966, 0 4px 12px #0003",
+        "purpose": "Blocos de plástico cinza no painel de Saldos e nas Configurações."
+      },
+      {
+        "name": "titulo",
+        "value": "0 1px 2px #0003, 0 3px 8px #0002",
+        "purpose": "Título de posse sobre a mesa."
       }
     ],
     "motion": [
       {
         "name": "chegada",
         "value": "cubic-bezier(.16,1,.3,1)",
-        "purpose": "Cartão descendo sobre o visor (1000 ms no total, 400 ms de descida)."
+        "purpose": "Cartão descendo do topo até 56% da altura (1500 ms no total, 40% de descida)."
       },
       {
         "name": "encolhe",
         "value": "cubic-bezier(.7,0,.2,1)",
-        "purpose": "Cartão virando etiqueta, no fim da leitura."
+        "purpose": "Cartão encolhendo até a etiqueta de cor da linha, no fim da leitura."
       },
       {
         "name": "dinheiro",
@@ -706,6 +854,21 @@
         "name": "solta-papel",
         "value": "cubic-bezier(.22,1,.36,1)",
         "purpose": "Recibo completando ou desfazendo o arrasto em 240 ms."
+      },
+      {
+        "name": "painel",
+        "value": "cubic-bezier(.22,1,.36,1)",
+        "purpose": "Painel entrando pela borda em 280 ms; completa ou desfaz o arrasto em 240 ms."
+      },
+      {
+        "name": "amplia",
+        "value": "cubic-bezier(.22,1,.36,1)",
+        "purpose": "Título de posse crescendo do lugar dele até a tela em 440 ms, e voltando ao contrário."
+      },
+      {
+        "name": "encosta",
+        "value": "ease-in-out",
+        "purpose": "Cartão de quem recebe a Proposta balançando a cada 1,6 s até ser encostado."
       }
     ],
     "breakpoints": []
@@ -776,22 +939,39 @@
       "css": ".ds-recibo{width:395px;max-width:100%;padding:30px 22px 18px;color:#2a2724;font:400 19px/1.35 'Courier Prime',monospace;text-transform:uppercase;background:linear-gradient(#eeebe3,#f8f6f0 40px,#f8f6f0 70%,#f1eee6);mask:conic-gradient(from 135deg at 50% 0,#000 90deg,#0000 0) 50% 0/16px 8px repeat-x,linear-gradient(#000 0 0) 0 7.5px/100% 100% no-repeat}.ds-recibo header{text-align:center;padding-bottom:14px;border-bottom:2px dashed #2a27248c}.ds-recibo h2{margin:0 0 6px;font-size:26px;letter-spacing:.24em}.ds-recibo header p{margin:0;font-size:16px;color:#5e5850}.ds-recibo ul{list-style:none;margin:0;padding:0}.ds-recibo li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1.5px dashed #2a272447}.ds-recibo li>span:first-child{font-size:14px;line-height:1.4;color:#5e5850}.ds-recibo li>span:nth-child(2){display:flex;flex-direction:column}.ds-recibo small{font-size:16px;color:#5e5850}.ds-recibo strong{margin-left:auto;font-size:24px}.ds-recibo .fim{text-align:center;font-size:15px;color:#5e5850;margin:14px 0 10px}.ds-recibo button{display:block;width:100%;min-height:58px;border:0;border-radius:6px;background:#ebe7dc;color:#2a2724;font:700 19px 'Courier Prime',monospace;text-transform:uppercase;letter-spacing:.12em;box-shadow:inset 0 -3px 0 #d3ccbb}.ds-recibo button:hover{background:#e6e1d4}.ds-recibo button:active{transform:translateY(2px);box-shadow:inset 0 -1px 0 #d3ccbb}.ds-recibo button:focus-visible{outline:3px solid #2a2724;outline-offset:2px}"
     },
     {
-      "name": "Chave liga e desliga",
+      "name": "Interruptor",
       "kind": "input",
-      "refersTo": "chave-ligada",
-      "description": "Controles de Sons.",
-      "html": "<input class=\"ds-chave\" type=\"checkbox\" role=\"switch\" aria-label=\"Teclas\" checked>",
-      "css": ".ds-chave{appearance:none;width:56px;height:32px;border-radius:16px;background:#8b968f;position:relative;transition:background .15s;margin:0}.ds-chave::after{content:'';position:absolute;width:26px;height:26px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .2s cubic-bezier(.16,1,.3,1)}.ds-chave:checked{background:#157a43}.ds-chave:checked::after{transform:translateX(24px)}.ds-chave:focus-visible{outline:3px solid #17201c;outline-offset:2px}"
+      "refersTo": "interruptor",
+      "description": "Tecla basculante das Configurações: O desligado, I ligado; a metade não escolhida fica abaixada e apagada.",
+      "html": "<input class=\"ds-interruptor\" type=\"checkbox\" role=\"switch\" aria-label=\"Teclas\" checked>",
+      "css": ".ds-interruptor{appearance:none;position:relative;width:78px;height:42px;margin:0;border-radius:8px;background:#2b2f33;box-shadow:inset 0 2px 3px #000b,0 1px 0 #ffffff80;cursor:pointer}.ds-interruptor::before,.ds-interruptor::after{position:absolute;top:4px;bottom:4px;width:35px;display:grid;place-items:center;font:700 18px Archivo,sans-serif;color:#23211d;transition:background .15s,box-shadow .15s,opacity .15s}.ds-interruptor::before{content:'O';left:4px;border-radius:5px 2px 2px 5px}.ds-interruptor::after{content:'I';right:4px;border-radius:2px 5px 5px 2px}.ds-interruptor:not(:checked)::before,.ds-interruptor:checked::after{background:linear-gradient(#f7f3ea,#ddd6c7);box-shadow:inset 0 2px 1px #fff,inset 0 -4px 4px #b9b1a0,0 3px 3px #000a}.ds-interruptor:checked::before,.ds-interruptor:not(:checked)::after{background:linear-gradient(#bdb6a8,#cfc8b9);box-shadow:inset 3px 3px 5px #0006;opacity:.62}.ds-interruptor:focus-visible{outline:3px solid #23262a;outline-offset:2px}"
+    },
+    {
+      "name": "Saldo em cartão cinza",
+      "kind": "custom",
+      "refersTo": "cartao-cinza",
+      "description": "Linha do painel de Saldos: Cartão, nome e Saldo em LCD sobre o plástico cinza.",
+      "html": "<div class=\"ds-cinza\"><i class=\"ds-etq\"></i><b>Ana</b><span class=\"ds-lcd\">15M</span></div>",
+      "css": ".ds-cinza{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:linear-gradient(160deg,#b4babd,#a1a8ac 45%,#959ca1);color:#23262a;box-shadow:inset 2px 2px 2px #ffffff59,inset -2px -2px 3px #5d646966,0 4px 12px #0003;font:700 19px Archivo,sans-serif;width:340px}.ds-etq{width:52px;height:33px;border-radius:5px;background:#ffff00;box-shadow:inset 0 0 0 1.5px #0003}.ds-lcd{margin-left:auto;font:26px/1.2 Visor14,monospace;background:#cbd8b4;color:#17231a;padding:3px 9px 1px;border-radius:4px;box-shadow:inset 0 2px 4px #17231a59}"
+    },
+    {
+      "name": "Título de posse",
+      "kind": "custom",
+      "refersTo": "titulo-de-posse",
+      "description": "Carta de Propriedade: faixa da cor do grupo, tabela de aluguel e moldura interna que nenhum texto cruza.",
+      "html": "<article class=\"ds-titulo\"><div class=\"ds-faixa\"><small>Título de posse</small><h3>Dallas</h3></div><p class=\"ds-alug\">Aluguel $40K</p><dl><dt>Com 1 Casa</dt><dd>$200K</dd><dt>Com HOTEL</dt><dd>$4.5M</dd></dl><p class=\"ds-alug\">Valor da Hipoteca $300K</p></article>",
+      "css": ".ds-titulo{position:relative;width:260px;height:390px;padding:12px;box-sizing:border-box;background:#f6f5f0;color:#141414;font:500 16.5px/1.25 'Kumbh Sans',sans-serif;border-radius:6px;box-shadow:0 1px 2px #0003,0 3px 8px #0002}.ds-titulo::before{content:'';position:absolute;inset:9px;border:1.6px solid #141414}.ds-faixa{position:relative;background:#955436;border:1.6px solid #141414;margin:6px 6px 0;padding:6px 6px 7px;text-align:center}.ds-faixa small{display:block;font-size:9.5px;font-weight:600;text-transform:uppercase}.ds-faixa h3{margin:2px 0 0;font-size:18.5px;font-weight:800;text-transform:uppercase}.ds-alug{position:relative;margin:11px 0 4px;text-align:center;font-weight:700;text-transform:uppercase}.ds-titulo dl{position:relative;display:grid;grid-template-columns:1fr auto;margin:0 18px}.ds-titulo dd{margin:0;text-align:right}"
     }
   ],
   "narrative": {
     "northStar": "A máquina original na mesa",
-    "overview": "O celular faz o papel da máquina de cartões que faltava na caixa. A tela inteira é o corpo do aparelho: plástico cinza, teclas off-white em relevo e um visor de LCD esverdeado. Quem já usou a original encontra M, flecha, K, números, C, 0 e ponto no mesmo lugar.\n\nO que é do jogo aparece no visor, em letras de segmentos. O que a máquina original não tinha, como confirmar, trocar e cancelar os Cartões, entra como mais uma tecla do mesmo plástico. A cor forte fica reservada para os Cartões, o que permite reconhecer de quem é cada lado.\n\nEste documento registra a tela aprovada na issue #13 e o Extrato em forma de recibo. O protótipo está na branch `prototype/tela-maquina` e as medidas em `px` equivalem a `dp`. O conteúdo de cada linha do Extrato ainda depende da #14. Propriedades, Propostas, Leilão e configuração da Partida ainda não têm tela definida.",
+    "overview": "O celular faz o papel da máquina de cartões que faltava na caixa. A tela inteira é o corpo do aparelho: plástico cinza, teclas off-white em relevo e um visor de LCD esverdeado. Quem já usou a original encontra M, flecha, K, números, C, 0 e ponto no mesmo lugar.\n\nO que é do jogo aparece no visor, em letras de segmentos. O que a máquina original não tinha, como confirmar, trocar e cancelar os Cartões, entra como mais uma tecla do mesmo plástico. A cor forte fica reservada para os Cartões, o que permite reconhecer de quem é cada lado.\n\nEm volta da Máquina ficam quatro painéis, puxados pelas bordas: Extrato, Configurações, Saldos e Propriedades. Os painéis e as camadas por cima deles são de vidro, para a Máquina continuar visível atrás. As Propriedades aparecem como os títulos de posse do jogo, e é delas que nasce a Proposta.\n\nEste documento registra a tela aprovada na issue #13, o Extrato em forma de recibo e os painéis testados depois no protótipo, na branch `prototype/tela-maquina`. As medidas em `px` equivalem a `dp`. O conteúdo de cada linha do Extrato ainda depende da #14. Leilão e configuração da Partida ainda não têm tela definida.",
     "keyCharacteristics": [
       "Um aparelho só, em retrato, ocupando a tela toda.",
       "Teclas físicas: relevo, sulco em volta e afundamento ao toque.",
-      "Visor como única fonte de informação do jogo.",
-      "Cor saturada só nos Cartões."
+      "Visor como única fonte de informação do jogo; o que não cabe nele fica num painel a um arrasto.",
+      "Cor saturada só nos Cartões e nas faixas dos títulos de posse.",
+      "Vidro discreto nos painéis, para não perder a Máquina de vista."
     ],
     "rules": [
       {
@@ -815,8 +995,13 @@
         "section": "colors"
       },
       {
+        "name": "A Regra do Vidro Discreto",
+        "body": "O vidro desfoca pouco: 4px nos painéis e 4px mais 2,7px por camada empilhada. Brilho forte e borda luminosa foram testados e saíram; a borda só deixa passar o fundo.",
+        "section": "colors"
+      },
+      {
         "name": "A Regra do Visor",
-        "body": "Texto do jogo no visor usa Visor14 em maiúsculas. Tecla e folha usam Archivo. O recibo usa só Courier Prime. Nenhuma superfície mistura duas delas.",
+        "body": "Texto do jogo no visor usa Visor14 em maiúsculas. Tecla e folha usam Archivo. O recibo usa só Courier Prime, e o título de posse só Kumbh Sans. Nenhuma superfície mistura duas delas; o Saldo em LCD é um pedaço de visor dentro da folha.",
         "section": "typography"
       },
       {
@@ -826,7 +1011,7 @@
       },
       {
         "name": "A Regra da Posição Original",
-        "body": "M, flecha, K, números, C, 0 e ponto não mudam de lugar. Função nova vai para o topo ou para o rodapé.",
+        "body": "M, flecha, K, números, C, 0 e ponto não mudam de lugar. Função nova vai para o rodapé ou para um painel; o topo fica livre.",
         "section": "layout"
       },
       {
@@ -836,7 +1021,7 @@
       },
       {
         "name": "A Regra do Arrasto",
-        "body": "Na Máquina, arrastar de baixo para cima puxa o Extrato; no recibo, arrastar para baixo devolve à Máquina. O papel segue o dedo e decide ao soltar: passou de 30% da altura ou saiu num gesto rápido, completa; senão, volta. Um arrasto que começa numa tecla não a aperta.",
+        "body": "Cada painel abre arrastando a Máquina na direção dele e fecha com o gesto contrário. O painel segue o dedo e decide ao soltar: passou de 30% do tamanho ou saiu num gesto rápido, completa; senão, volta. Um arrasto que começa numa tecla não a aperta. Com a lista rolada, arrastar rola a lista em vez de fechar. Gestos dentro de uma camada não mexem no painel.",
         "section": "layout"
       },
       {
@@ -850,7 +1035,9 @@
       "Do escrever no visor o que falta fazer: \"Encoste o Cartão\", \"Digite o valor\", \"Escolha K ou M\".",
       "Do usar \"Vez de Ana\", porque o app não sabe se o nome pede \"da\" ou \"do\".",
       "Do mostrar o Cartão com cor e nome juntos.",
-      "Do respeitar a opção do Android de reduzir animações: os Saldos mudam sem placas voando, e o recibo aparece e some sem deslizar."
+      "Do respeitar a opção do Android de reduzir animações: os Saldos mudam sem placas voando, e o recibo e os painéis aparecem e somem sem deslizar.",
+      "Do pedir o Cartão de quem decide: o de quem recebe para abrir a Proposta, e o de quem está na vez para continuar o jogo.",
+      "Do manter fixos o título e os botões de uma camada comprida; só a lista rola."
     ],
     "donts": [
       "Don't colorir teclas ou usar a cor de um Cartão em outra coisa.",
@@ -858,7 +1045,9 @@
       "Don't criar tecla para apagar um dígito. Quem erra aperta C e digita de novo.",
       "Don't usar vírgula decimal no visor.",
       "Don't usar Courier Prime ou o papel fora do Extrato.",
-      "Don't pôr o nome Monopoly ou o logotipo no corpo da máquina enquanto a issue #15 não decidir o uso da marca."
+      "Don't deixar texto do título de posse passar da moldura interna da carta.",
+      "Don't aumentar o desfoque do vidro a ponto de esconder a Máquina atrás dos painéis.",
+      "Don't pôr o nome Monopoly ou o logotipo no corpo da máquina, no Cartão ou no título de posse enquanto a issue #15 não decidir o uso da marca. O Cartão leva \"BANCO\"."
     ]
   }
 }
