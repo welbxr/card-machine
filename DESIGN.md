@@ -571,4 +571,4 @@ Tecla basculante antiga, de 78 × 42px, numa moldura escura afundada. A metade d
 - **Don't** usar Courier Prime ou o papel fora do Extrato.
 - **Don't** deixar texto do título de posse passar da moldura interna da carta.
 - **Don't** aumentar o desfoque do vidro a ponto de esconder a Máquina atrás dos painéis.
-- **Don't** pôr o nome Monopoly ou o logotipo no corpo da máquina, no Cartão ou no título de posse enquanto a issue #15 não decidir o uso da marca. O Cartão leva "BANCO".
+- **Don't** pôr o nome Monopoly, o logotipo, o "©" da Hasbro ou o texto das cartas de Sorte e Cofre em qualquer tela, no ícone ou no Cartão (#15). O Cartão leva "BANCO", e o app se chama Maquininha.
