@@ -220,7 +220,6 @@ body[data-v=M] .voa{font:34px/1.3 Visor14;background:#17231a;color:#cbd8b4;borde
 /* escolha da comprada: título, subtítulo e Voltar fixos; só as cartas rolam */
 .cartao-prop.compra{display:flex;flex-direction:column;overflow:hidden;height:88dvh}
 .cartao-prop.compra .cartas{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;margin:0 -18px;padding:4px 18px 10px;border-block:1px solid #17201c1f}
-.cartao-prop.compra .ex{flex:none;margin:10px 0}
 
 /* casas, hotel e hipoteca sobre o título de posse */
 .titulo .obras{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:5px;padding:6px 9px;border-radius:10px;background:#fff;box-shadow:0 1px 0 #0002,0 2px 8px #0004;z-index:1}
@@ -351,19 +350,19 @@ body[data-v=M] .voa{font:34px/1.3 Visor14;background:#17231a;color:#cbd8b4;borde
 .M.aviso .num{display:none}
 
 /* interruptor de tecla basculante: metade O (desligado) e metade I (ligado); a metade apertada fica abaixada e apagada */
-#folha[data-k=config] input[role=switch]{flex:none;width:78px;height:42px;padding:0;border-radius:8px;background:#2b2f33;box-shadow:inset 0 2px 3px #000b,0 1px 0 #ffffff80;cursor:pointer}
-#folha[data-k=config] input[role=switch]::before,#folha[data-k=config] input[role=switch]::after{content:"";position:absolute;top:4px;bottom:4px;width:35px;transform:none;left:auto;height:auto;border-radius:0;
+:is(#folha[data-k=config],#folha[data-k=nova]) input[role=switch]{flex:none;width:78px;height:42px;padding:0;border-radius:8px;background:#2b2f33;box-shadow:inset 0 2px 3px #000b,0 1px 0 #ffffff80;cursor:pointer}
+:is(#folha[data-k=config],#folha[data-k=nova]) input[role=switch]::before,:is(#folha[data-k=config],#folha[data-k=nova]) input[role=switch]::after{content:"";position:absolute;top:4px;bottom:4px;width:35px;transform:none;left:auto;height:auto;border-radius:0;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='5.6' fill='none' stroke='%2323211d' stroke-width='2.4'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(#f7f3ea,#ddd6c7);transition:background .15s,box-shadow .15s,opacity .15s,filter .15s}
-#folha[data-k=config] input[role=switch]::before{left:4px;border-radius:5px 2px 2px 5px}
-#folha[data-k=config] input[role=switch]::after{right:4px;border-radius:2px 5px 5px 2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 3.8v12.4' stroke='%2323211d' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(#f7f3ea,#ddd6c7)}
+:is(#folha[data-k=config],#folha[data-k=nova]) input[role=switch]::before{left:4px;border-radius:5px 2px 2px 5px}
+:is(#folha[data-k=config],#folha[data-k=nova]) input[role=switch]::after{right:4px;border-radius:2px 5px 5px 2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 3.8v12.4' stroke='%2323211d' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(#f7f3ea,#ddd6c7)}
 /* desligado: o lado O fica de pé e o lado I abaixado */
-#folha[data-k=config] input[role=switch]:not(:checked)::before{box-shadow:inset 0 2px 1px #fff,inset 0 -4px 4px #b9b1a0,-1px 3px 3px #000a}
-#folha[data-k=config] input[role=switch]:not(:checked)::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 3.8v12.4' stroke='%2323211d' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center/18px no-repeat,linear-gradient(#bdb6a8,#cfc8b9);box-shadow:inset 3px 3px 5px #0006;opacity:.62}
+:is(#folha[data-k=config],#folha[data-k=nova]) input[role=switch]:not(:checked)::before{box-shadow:inset 0 2px 1px #fff,inset 0 -4px 4px #b9b1a0,-1px 3px 3px #000a}
+:is(#folha[data-k=config],#folha[data-k=nova]) input[role=switch]:not(:checked)::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 3.8v12.4' stroke='%2323211d' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center/18px no-repeat,linear-gradient(#bdb6a8,#cfc8b9);box-shadow:inset 3px 3px 5px #0006;opacity:.62}
 /* ligado: o lado I fica de pé e o lado O abaixado */
-#folha[data-k=config] input[role=switch]:checked{background:#2b2f33}
-#folha[data-k=config] input[role=switch]:checked::after{transform:none;box-shadow:inset 0 2px 1px #fff,inset 0 -4px 4px #b9b1a0,1px 3px 3px #000a}
-#folha[data-k=config] input[role=switch]:checked::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='5.6' fill='none' stroke='%2323211d' stroke-width='2.4'/%3E%3C/svg%3E") center/18px no-repeat,linear-gradient(#bdb6a8,#cfc8b9);box-shadow:inset -3px 3px 5px #0006;opacity:.62}
-#folha[data-k=config] input[role=switch]:focus-visible{outline:3px solid #23262a;outline-offset:2px}
+:is(#folha[data-k=config],#folha[data-k=nova]) input[role=switch]:checked{background:#2b2f33}
+:is(#folha[data-k=config],#folha[data-k=nova]) input[role=switch]:checked::after{transform:none;box-shadow:inset 0 2px 1px #fff,inset 0 -4px 4px #b9b1a0,1px 3px 3px #000a}
+:is(#folha[data-k=config],#folha[data-k=nova]) input[role=switch]:checked::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='5.6' fill='none' stroke='%2323211d' stroke-width='2.4'/%3E%3C/svg%3E") center/18px no-repeat,linear-gradient(#bdb6a8,#cfc8b9);box-shadow:inset -3px 3px 5px #0006;opacity:.62}
+:is(#folha[data-k=config],#folha[data-k=nova]) input[role=switch]:focus-visible{outline:3px solid #23262a;outline-offset:2px}
 
 /* hipoteca dentro da Proposta: quem recebe escolhe quitar ou pagar 10% */
 #folha .cartao-prop .hip-op{display:flex;gap:4px;margin-top:6px}
@@ -400,3 +399,64 @@ body[data-v=M] .voa{font:34px/1.3 Visor14;background:#17231a;color:#cbd8b4;borde
 #folha .cartao-prop .hip-quem{display:block;margin-top:6px;font:700 12.5px Archivo;color:#17201c}
 #folha .cartao-prop .hip-quem+.hip-op{margin-top:3px}
 #folha .cartao-prop .hip-esc b{color:#17201c}
+/* visor: quem paga vai ficar negativo; o aviso aparece em negativo no LCD, como a recusa, mas fica até confirmar */
+.M .recado.neg{background:#17231a;color:#cbd8b4;padding:4px 8px 2px;margin-inline:-4px}
+/* quem faliu: riscado nos Saldos e apagado nos Cartões simulados */
+#folha .saldos .falido .mini{filter:grayscale(1);opacity:.4}
+#folha .saldos .falido b{text-decoration:line-through;color:#4a564f}
+#proto .c.falido{opacity:.35;text-decoration:line-through}
+#folha .dica{font-size:16px;color:#4a564f}
+/* Cobrar aluguel na carta de outro Jogador */
+.sobre.ampliada .acoes .forte:disabled{opacity:.4}
+.sobre.ampliada .acoes .dados{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.sobre.ampliada .acoes .dados button{min-height:48px;margin:0;border-radius:10px;background:#12a14a;color:#fff;font:700 19px Archivo}
+/* Leilão: cronômetro grande em LCD, Novo lance em destaque */
+#folha .cartao-prop .relogio{position:relative;display:flex;align-items:baseline;justify-content:center;gap:8px;margin:4px 0 12px;padding:14px 0 18px;border-radius:12px;background:#cbd8b4;color:#17231a;box-shadow:inset 0 3px 6px #17231a59;overflow:hidden}
+#folha .cartao-prop .relogio b{font:88px/1 Visor14;font-variant-numeric:tabular-nums}
+#folha .cartao-prop .relogio small{font:600 15px Archivo}
+#folha .cartao-prop .relogio i{position:absolute;left:0;bottom:0;height:6px;width:100%;background:#17231a;transform-origin:0 50%;transform:scaleX(var(--f,1))}
+#folha .cartao-prop .lance{min-height:76px;font:700 24px Archivo}
+#folha .cartao-prop .dupla>button:only-child{grid-column:1/-1}
+#folha .cartao-prop .simula-c{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+#folha .cartao-prop .simula-c button{min-height:46px;margin:0;border-radius:10px;background:#ffffffa6;box-shadow:inset 6px 0 0 var(--c),inset 0 0 0 1.5px #17201c26;font:600 15px Archivo;text-align:left;padding-left:16px}
+#folha .cartao-prop .lance-v{margin:0 0 4px;padding:6px 12px 2px;border-radius:6px;background:#cbd8b4;color:#17231a;box-shadow:inset 0 2px 4px #17231a59;font:40px/1.1 Visor14;text-align:right}
+/* campos de nome: Nova Partida e correção nas Configurações */
+#folha input[type=text]{appearance:none;width:100%;height:46px;padding:0 12px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1.5px #17201c33;font:600 18px Archivo;color:#17201c;user-select:text;-webkit-user-select:text;transition:box-shadow .15s}
+#folha input[type=text]::after{display:none}
+#folha input[type=text]:focus{outline:0;box-shadow:inset 0 0 0 2.5px #12a14a}
+#folha input[type=text]::placeholder{color:#8b968f}
+/* Nova Partida: uma linha por Cartão encostado, com nome, setas e ✕ */
+#folha[data-k=nova]{max-height:96dvh;overflow:auto}
+#folha .ordem{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
+#folha .ordem li{height:auto;min-height:62px;padding:6px 4px 6px 10px;border:0;border-radius:12px;gap:8px}
+#folha .ordem .pos{width:22px;font:22px/1 Visor14;color:#17201c;text-align:center}
+#folha .ordem li i{width:30px;height:20px;border-radius:4px;box-shadow:inset 0 0 0 1.5px #0003}
+#folha .ordem .campo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#folha .ordem .motivo{font:600 13px Archivo;color:#8f1d12}
+#folha .ordem .motivo:empty{display:none}
+#folha .ordem li.erro input{box-shadow:inset 0 0 0 2px #b01d12}
+#folha .ordem button{flex:none;width:40px;height:44px;border-radius:10px;background:#fff;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px #17201c26}
+#folha .ordem button:disabled{opacity:.3}
+#folha .ordem button.tira{background:#f3dcd8;color:#8f1d12;box-shadow:none}
+#folha .vazio-np{margin:6px 0 14px;padding:18px;border-radius:12px;border:1.5px dashed #17201c40;text-align:center;font-size:17px;color:#4a564f}
+#folha .simula-np{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:14px}
+#folha .simula-np button{height:40px;border-radius:8px;background:var(--c);font:700 15px Archivo;color:#fff;text-shadow:0 1px 2px #0008;box-shadow:inset 0 0 0 1px #0003}
+#folha .simula-np button:disabled{opacity:.25}
+#folha .ex{font-size:14px;color:#4a564f;margin-bottom:6px}
+#folha .leilao-np{border-top:1px solid #17201c26;font-weight:600}
+#folha .falta-np{margin:10px 0 0;min-height:20px;font-size:15px;color:#4a564f}
+#folha>.forte:disabled{opacity:.35}
+/* Configurações: os nomes dos Jogadores */
+#folha[data-k=config] label.nome{justify-content:flex-start;gap:10px;height:56px}
+#folha[data-k=config] label.nome i{flex:none;width:30px;height:20px;border-radius:4px;box-shadow:inset 0 0 0 1.5px #0003}
+#folha[data-k=config] label.nome input{height:42px;background:#f1ede4}
+/* Nova Partida: o vidro do painel de Propriedades, em destaque. O fundo escurece de 13% para 40% de preto, e o vidro
+   clareia o que está atrás na mesma proporção (0,87 / 0,6 ≈ 1,45), para o painel manter o brilho. Desfoque de 35% na escala
+   das camadas (10% = 2,7px): 9,5px */
+#folha[data-k=nova]{background:linear-gradient(155deg,#ffffff4d,#ffffff2e 55%,#ffffff3d);-webkit-backdrop-filter:blur(9.5px) saturate(1.1) brightness(1.45);backdrop-filter:blur(9.5px) saturate(1.1) brightness(1.45);border:1px solid #ffffff38;border-bottom:0;box-shadow:0 -8px 30px #0003}
+#folha[data-k=nova]::backdrop{background:#0006}
+#folha[data-k=nova] h2{text-shadow:0 1px 0 #fff8}
+#folha[data-k=nova] .dica,#folha[data-k=nova] .ex,#folha[data-k=nova] .falta-np{color:#2f3a34}
+#folha[data-k=nova] .ordem li{background:#ffffff8c;box-shadow:inset 0 0 0 1px #ffffffb3}
+#folha[data-k=nova] .vazio-np{background:#ffffff59;border-color:#17201c4d;color:#2f3a34}
+#folha[data-k=nova] .leilao-np{border-top-color:#ffffff8c}
