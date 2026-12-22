@@ -107,21 +107,22 @@ const M = {
     <footer><button data-do="cancelar" aria-label="Cancelar os Cartões">${I.bloqueio}</button><button data-do="inverter" aria-label="Inverter Pagador e Recebedor">${I.inverter}</button><button class="sim" data-do="confirmar"></button></footer></section>`,
   atualiza(r) {
     const n = L.cartoes(s).length;
-    $('.vez', r).textContent = `Vez de ${nome(s.vez)}`;
+    $('.vez', r).textContent = s.fim ? 'Fim da Partida' : `Vez de ${nome(s.vez)}`;
     $('.topo i', r).textContent = n ? '' : saldo(s.vez);
     const linha = (lado, sinal, rot) => {
       const id = s[lado];
       return `<div class="linha" data-lado="${lado}">${tri(sinal)}<span class="rot">${rot}</span>${id ? `<em style="${pinta(id)}"></em><b class="${nome(id).length > 11 ? 'longo' : ''}">${nome(id)}</b><i data-saldo="${id}">${saldo(id)}</i>` : `<em class="sem"></em><b>${L.temVez(s) ? 'Banco' : `Falta ${nome(s.vez)}`}</b>`}</div>`;
     };
-    poe($('.linhas', r), JSON.stringify([s.paga, s.recebe, s.vez, s.soRecebe]), n ? linha('paga', '-', 'Paga') + linha('recebe', '+', 'Recebe')
-      : `<p class="espera${s.soRecebe ? ' menor' : ''}">${s.soRecebe ? `Encoste o Cartão de ${nome(s.vez)}` : 'Encoste<br>o Cartão'}</p>`);
+    poe($('.linhas', r), JSON.stringify([s.paga, s.recebe, s.vez, s.soRecebe, !!s.fim]), n ? linha('paga', '-', 'Paga') + linha('recebe', '+', 'Recebe')
+      : s.fim ? '<p class="espera">Partida<br>encerrada</p>'
+        : `<p class="espera${s.soRecebe ? ' menor' : ''}">${s.soRecebe ? `Encoste o Cartão de ${nome(s.vez)}` : 'Encoste<br>o Cartão'}</p>`);
     // as dicas saíram do visor; só o aviso de uma recusa aparece, por alguns segundos
     const fica = !aviso && !s.animando && L.ficaNegativo(s);
     $('.recado', r).textContent = aviso || (fica ? `${fica.nome} fica com ${F(fica.fica)}` : '');
     $('.recado', r).classList.toggle('neg', !!fica);
     const passa = !n && !s.teclas.length && !s.animando, b = $('.sim', r);
-    b.dataset.do = passa ? 'passar' : 'confirmar';
-    poe(b, passa, passa ? `${I.vez}Passar a vez` : `${I.ok}Confirmar`);
+    if (s.fim) { b.dataset.do = 'resultado'; poe(b, 'fim', `${I.ok}Ver resultado`); }
+    else { b.dataset.do = passa ? 'passar' : 'confirmar'; poe(b, passa, passa ? `${I.vez}Passar a vez` : `${I.ok}Confirmar`); }
     $('[data-do=cancelar]', r).disabled = !n || s.animando;
     $('.num', r).hidden = !n && !valorTxt();
     $('[data-valor]', r).textContent = valorTxt() || '0';
@@ -238,14 +239,14 @@ const FOLHAS = {
     ${extrato.some(e => e.n) ? `<ul class="rola">${extrato.map(linhaDoExtrato).join('')}</ul>` : '<p class="vazio">Nenhuma Transação ainda</p>'}
     <p class="fim">*** Fim do Extrato ***</p><button data-do="fecha">Fechar</button>`,
   props: () => `<h2>Propriedades</h2><p class="dica">Toque numa carta para ver. Segure e arraste para escolher várias para uma Proposta. Na vez de ${nome(s.vez)}, só as de ${nome(s.vez)} podem ser alteradas.</p>${s.jogadores.map(j => {
-    const lista = deQuem(j.id), daVez = j.id === s.vez;
+    const lista = deQuem(j.id), daVez = j.id === s.vez && !s.fim;
     const mais = daVez ? `<button class="mini-t mais" data-do="mais" data-v="${j.id}" aria-label="Comprar uma Propriedade do Banco para ${j.nome}"><span class="titulo vazio">${I.soma}<small>Comprar</small></span></button>` : '';
     return `<section class="dono${daVez ? ' da-vez' : ''}"><header><i style="background:${j.cor}"></i><b>${j.nome}</b>${daVez ? '<em>na vez</em>' : ''}<span>${lista.length === 1 ? '1 Propriedade' : `${lista.length} Propriedades`}</span></header>
       ${lista.length || daVez ? `<div class="cartas">${lista.map(p => `<button class="mini-t${sel.has(p.n) ? ' sel' : ''}" data-do="carta" data-v="${p.n}" aria-label="${p.nome}">${comMarcas(p)}</button>`).join('')}${mais}</div>` : '<p class="nada">Nenhuma Propriedade</p>'}</section>`;
   }).join('')}<div class="barra-sel" aria-live="polite"></div><button data-do="fecha">Fechar</button>`,
   config: () => `<h2>Configurações</h2><section class="grupo"><h3>Sons</h3>${[['cartao', 'Leitura de Cartões'], ['tecla', 'Teclas'], ['dinheiro', 'Movimentação do Saldo']].map(([k, t]) => `<label>${t}<input type="checkbox" role="switch" data-som="${k}" ${sons[k] ? 'checked' : ''}></label>`).join('')}<p>A vibração da leitura continua ligada.</p></section>
     <section class="grupo jogadores"><h3>Jogadores</h3>${s.jogadores.map(j => `<label class="nome"><i style="background:${j.cor}"></i><input type="text" data-renome="${j.id}" value="${j.nome}" maxlength="${L.NOME_MAX}" enterkeyhint="done" autocomplete="off" aria-label="Nome do Jogador do Cartão ${j.id}"></label>`).join('')}${renomeMsg ? `<p class="alerta">${renomeMsg}</p>` : '<p>Toque num nome para corrigir.</p>'}</section>
-    <section class="grupo"><h3>Partida</h3>${encerrando ? `<p class="alerta">Encerrar apaga os Saldos, as Propriedades e o Extrato desta Partida.</p><div class="dupla"><button data-do="naoEncerra">Voltar</button><button class="perigo" data-do="encerra">Encerrar</button></div>` : '<button class="perigo" data-do="encerrar">Encerrar a Partida</button>'}</section>`,
+    <section class="grupo"><h3>Partida</h3>${secaoPartida()}</section>`,
   cancelar: () => `<h2>Qual Cartão sai da Transação?</h2><button data-do="tira" data-v="paga">Só ${nome(s.paga)}</button><button data-do="tira" data-v="recebe">Só ${nome(s.recebe)}</button><button class="perigo" data-do="tira" data-v="todos">Os dois${s.teclas.length ? ', e o valor' : ''}</button><button data-do="fecha">Voltar</button>`,
   passar: () => {
     const j = L.jog(s, s.vez), p = L.proximo(s).nome, preso = s.cadeia.includes(j.id);
@@ -258,8 +259,22 @@ const FOLHAS = {
     ${nova.lista.length ? `<ol class="ordem">${nova.lista.map((j, i, l) => { const c = L.CARTOES.find(x => x.id === j.id); return `<li data-id="${j.id}"><span class="pos">${i + 1}</span><i style="background:${c.cor}"></i><span class="campo"><input type="text" data-nome="${j.id}" value="${j.nome}" maxlength="${L.NOME_MAX}" placeholder="Nome" enterkeyhint="done" autocomplete="off" aria-label="Nome do Jogador do Cartão ${i + 1}"><small class="motivo"></small></span><button data-do="npSobe" data-v="${i}" aria-label="Subir" ${i ? '' : 'disabled'}>${I.sobe}</button><button data-do="npSobe" data-v="${i + 1}" aria-label="Descer" ${i < l.length - 1 ? '' : 'disabled'}>${I.desce}</button><button class="tira" data-do="npTira" data-v="${j.id}" aria-label="Tirar da Partida">${I.tira}</button></li>`; }).join('')}</ol>` : '<p class="vazio-np">Nenhum Cartão ainda</p>'}
     <p class="ex">Protótipo: simular o Cartão</p><div class="simula-np">${L.CARTOES.map(c => `<button data-do="npCartao" data-v="${c.id}" style="--c:${c.cor}" aria-label="Simular o Cartão ${c.id}" ${nova.lista.some(j => j.id === c.id) ? 'disabled' : ''}>${c.id}</button>`).join('')}</div>
     <label class="leilao-np">Partida com Leilão<input type="checkbox" role="switch" data-np-leilao ${nova.leilao ? 'checked' : ''}></label>
+    <label class="leilao-np rapida-np"><span>Partida rápida<small>2 Propriedades sorteadas para cada um, hotel com 3 casas e fim na segunda Falência</small></span><input type="checkbox" role="switch" data-np-rapida ${nova.rapida ? 'checked' : ''}></label>
     <p class="falta-np" aria-live="polite">${falta}</p>
     <button class="forte" data-do="npComeca" ${falta ? 'disabled' : ''}>${falta ? 'Começar' : `Começar com ${nova.lista[0].nome.trim()}`}</button>`;
+  },
+  sorteio: () => `<h2>Sorteio</h2><p class="dica">Cada Jogador recebeu 2 Propriedades e já pagou o preço ao Banco.</p>
+    <div class="sorteio">${s.jogadores.map(j => `<section><header><i style="background:${j.cor}"></i><b>${j.nome}</b><span class="lcd">${F(j.saldo)}</span></header><div class="cartas">${deQuem(j.id).map(p => `<span class="mini-t">${comMarcas(p)}<b class="preco">${F(L.preco(p))}</b></span>`).join('')}</div></section>`).join('')}</div>
+    <button class="forte" data-do="sorteioOk">Começar com ${nome(s.vez)}</button>`,
+  fim: () => {
+    const c = L.classifica(s, bensDe), vale = extrato.filter(e => e.n && !e.desfeita).length;
+    const titulo = c.vencedores.length > 1 ? `Empate entre ${c.vencedores.map(j => j.nome).join(' e ')}` : `${c.vencedores[0].nome} venceu!`;
+    const como = s.fim.modo === 'apuracao' ? 'Encerrada com apuração' : s.rapida ? 'Partida rápida' : 'Fim da Partida';
+    const item = (rotulo, v) => (v ? `<li><span>${rotulo}</span><b class="${v < 0 ? 'neg' : ''}">${F(v)}</b></li>` : '');
+    const cabeca = (j, i, fim) => `<header><span class="pos">${i}</span><i style="background:${j.cor}"></i><b>${j.nome}</b>${fim}</header>`;
+    return `<h2>${titulo}</h2><p class="dica">${como} · ${duracao()} · ${quantas(vale)}</p>
+    <ol class="classifica">${c.ativos.map(({ j, conta }, i) => `<li class="${c.vencedores.includes(j) ? 'venceu' : ''}">${cabeca(j, i + 1, `<span class="lcd">${F(conta.total)}</span>`)}<ul class="conta">${item('Dinheiro', conta.dinheiro)}${item('Propriedades', conta.propriedades)}${item('Hipotecadas, pela metade', conta.hipotecadas)}${item('Casas', conta.casas)}${item('Hotéis', conta.hoteis)}</ul></li>`).join('')}${c.falidos.map((j, i) => `<li class="falido">${cabeca(j, c.ativos.length + i + 1, '<span class="saiu">saiu da Partida</span>')}</li>`).join('')}</ol>
+    <button class="forte" data-do="zera">Nova Partida</button><button data-do="extrato">Ver Extrato</button>`;
   },
   painel: () => `<h2>Controles do protótipo</h2><p>As bolinhas do topo simulam os 6 Cartões. As com "?" não estão na Partida.</p><button class="forte" data-do="nfc">${nfc === 'ligado' ? 'Cartões reais ligados' : 'Usar os Cartões reais (NFC)'}</button><button data-do="cheia">Tela cheia</button><button data-do="zera">Nova Partida</button><button data-do="exemplo">Voltar aos dados de exemplo</button><button data-do="fecha">Fechar</button>`,
 };
@@ -269,7 +284,7 @@ function abre(k) {
   if (k in PAINEIS) { folha.tabIndex = -1; folha.focus(); } else folha.removeAttribute('tabindex');
 }
 // no meio de um Leilão, de uma Proposta passada a outro Jogador ou da Nova Partida, o painel não fecha
-const preso = () => lei || folha.dataset.k === 'nova' || (prop && ['passa', 'aberta', 'fim'].includes(prop.fase));
+const preso = () => lei || ['nova', 'sorteio'].includes(folha.dataset.k) || (prop && ['passa', 'aberta', 'fim'].includes(prop.fase));
 folha.addEventListener('click', e => { if (e.target === folha && !preso()) fechaFolha(); });
 folha.addEventListener('cancel', e => { if (preso()) e.preventDefault(); });
 folha.addEventListener('close', () => { paraLeilao(); encerrando = false; renomeMsg = ''; pedeDesfazer = false; if (barra.parentElement === folha) escondeBarra(); folha.classList.remove('arrasta'); limpaPainel(); sel.clear(); prop = null; desenha(); });
@@ -277,7 +292,14 @@ folha.addEventListener('close', () => { paraLeilao(); encerrando = false; renome
 // Gestos dos painéis: na Máquina, arrastar para cima puxa o Extrato, para baixo as Configurações, para a direita os Saldos e para a esquerda as Propriedades.
 // Em cada painel, o gesto contrário devolve à Máquina. "sai" é a direção em que o painel some (+1: para baixo ou para a direita).
 const PAINEIS = { extrato: { eixo: 'y', sai: 1 }, config: { eixo: 'y', sai: -1 }, saldos: { eixo: 'x', sai: -1 }, props: { eixo: 'x', sai: 1 } };
+// encerrando: false, 'apuracao' ou 'sem' — qual das duas teclas pediu a confirmação (#19)
 let encerrando = false;
+function secaoPartida() {
+  if (s.fim) return '<p>A Partida já terminou.</p><button data-do="resultado">Ver resultado</button>';
+  if (encerrando === 'apuracao') return `<p class="alerta">A Partida termina agora, e vence quem tiver o maior patrimônio. Depois, só dá para consultar.</p><div class="dupla"><button data-do="naoEncerra">Voltar</button><button class="forte" data-do="encerraCom">Encerrar</button></div>`;
+  if (encerrando === 'sem') return `<p class="alerta">Encerrar apaga os Saldos, as Propriedades e o Extrato desta Partida.</p><div class="dupla"><button data-do="naoEncerra">Voltar</button><button class="perigo" data-do="encerra">Encerrar</button></div>`;
+  return '<button data-do="encerrarCom">Encerrar com apuração</button><button class="perigo" data-do="encerrar">Encerrar sem vencedor</button>';
+}
 let gesto = null, engoleAte = 0;
 // f = 0 com o painel aberto, 1 com ele fora da tela
 function poePainel(f, ms = 0) {
@@ -304,6 +326,8 @@ function painelDoGesto(g, eixo, dx, dy) {
   const k = folha.dataset.k, p = PAINEIS[k];
   if (eixo !== p.eixo || Math.sign(eixo === 'y' ? dy : dx) !== p.sai) return null;
   if (eixo === 'y' && g.rola && g.rola.scrollTop > 0) return null;
+  // as Configurações sobem para fechar: com mais conteúdo que a tela, o arrasto rola até o fim antes de fechar
+  if (k === 'config' && folha.scrollTop + folha.clientHeight < folha.scrollHeight - 1) return null;
   return k;
 }
 document.addEventListener('touchstart', e => {
@@ -445,6 +469,7 @@ folha.addEventListener('contextmenu', e => { if (e.target.closest('.mini-t')) e.
 let prop = null, tentativas = { vez: 0, usadas: 0 };
 const restam = () => (tentativas.vez === s.vez ? 3 - tentativas.usadas : 3);
 function montaProposta(com) {
+  if (s.fim) return;
   const vez = s.vez, outro = com ?? [...sel].map(n => donos.get(n)).find(d => d !== vez);
   sobre(`<div class="fundo"></div><div class="cartao-prop"></div>`, 'proposta');
   prop = { com: outro, fase: outro ? 'monta' : 'quem', teclas: { vez: [], com: [] }, edita: null, msg: '', hip: {} };
@@ -757,14 +782,15 @@ function redesenhaProps() { const topo = folha.scrollTop; folha.innerHTML = FOLH
 function desenhaAcoes(msg = '', ok = false) {
   const c = $('.sobre.ampliada .acoes'); if (!c) return;
   const p = PROPRIEDADES[aberta - 1], k = rascunho, hip = hipotecadas.has(aberta), mudou = k !== (obras.get(aberta) || 0);
+  if (s.fim) { c.innerHTML = `<p class="dono-de"><i style="background:${L.jog(s, donos.get(aberta)).cor}"></i>${nome(donos.get(aberta))}</p>`; return; }
   if (!daVez(aberta)) {
     c.innerHTML = `<p class="dono-de"><i style="background:${L.jog(s, donos.get(aberta)).cor}"></i>${nome(donos.get(aberta))}${hip ? ' · hipotecada' : ''}</p>${cobranca(p, hip)}`;
     return;
   }
   const rotulo = k === 5 ? 'Hotel' : k ? `${k} ${k === 1 ? 'casa' : 'casas'}` : 'Nenhuma';
-  const pecas = k === 5 ? `<span class="obras hotel">${HOTEL}</span>` : `<span class="obras">${CASA.repeat(k)}${'<i></i>'.repeat(4 - k)}</span>`;
+  const pecas = k === 5 ? `<span class="obras hotel">${HOTEL}</span>` : `<span class="obras">${CASA.repeat(k)}${'<i></i>'.repeat(L.casasDoHotel(s) - k)}</span>`;
   c.innerHTML = `<p class="dono-de"><i style="background:${L.jog(s, donos.get(aberta)).cor}"></i>${nome(donos.get(aberta))}</p>
-    ${p.tipo === 'terreno' ? `<div class="casas"><button data-do="casaMenos" aria-label="Tirar uma casa" ${k ? '' : 'disabled'}>−</button><div><b>${rotulo}</b>${pecas}</div><button data-do="casaMais" aria-label="${k === 4 ? 'Trocar as 4 casas por um hotel' : 'Pôr uma casa'}" ${k === 5 ? 'disabled' : ''}>+</button></div>` : ''}
+    ${p.tipo === 'terreno' ? `<div class="casas"><button data-do="casaMenos" aria-label="Tirar uma casa" ${k ? '' : 'disabled'}>−</button><div><b>${rotulo}</b>${pecas}</div><button data-do="casaMais" aria-label="${k === L.casasDoHotel(s) ? `Trocar as ${k} casas por um hotel` : 'Pôr uma casa'}" ${k === 5 ? 'disabled' : ''}>+</button></div>` : ''}
     <p class="msg${ok ? ' ok' : ''}" aria-live="polite">${msg || (mudou ? `${textoObra().frase}: ${F(textoObra().valor)}. Confirme ao voltar.` : '')}</p>
     <button data-do="hipoteca" ${mudou ? 'disabled' : ''}>${hip ? 'Quitar hipoteca' : 'Hipotecar'}</button>`;
 }
@@ -802,7 +828,7 @@ function trocaMarcas() {
   const mini = $(`.mini-t[data-v="${aberta}"]`, folha); if (mini) mini.innerHTML = comMarcas(p);
 }
 // só o Jogador da vez mexe nas próprias Propriedades; as dos outros ficam só para ver
-const daVez = n => donos.get(n) === s.vez;
+const daVez = n => !s.fim && donos.get(n) === s.vez;
 function obra(passo) {
   if (!daVez(aberta)) return;
   const n = aberta, k = rascunho, dono = donos.get(n);
@@ -810,8 +836,13 @@ function obra(passo) {
     if (doGrupo(n).some(x => donos.get(x) !== dono)) return desenhaAcoes(`Para construir, ${nome(dono)} precisa ter todas as do grupo ${nomeGrupo(n)}`);
     if (doGrupo(n).some(x => hipotecadas.has(x))) return desenhaAcoes('Quite as hipotecas do grupo antes de construir');
   }
-  rascunho = Math.min(5, Math.max(0, k + passo));
-  trocaMarcas(); desenhaAcoes(rascunho === 5 && passo > 0 ? `As 4 casas viram um hotel. ${textoObra().frase}: ${F(textoObra().valor)}` : '', true);
+  // o hotel vem depois de 4 casas, ou de 3 na Partida rápida
+  const ultima = L.casasDoHotel(s);
+  if (passo > 0 && k === 5) return;
+  if (passo > 0 && k === ultima) rascunho = 5;
+  else if (passo < 0 && k === 5) rascunho = ultima;
+  else rascunho = Math.min(ultima, Math.max(0, k + passo));
+  trocaMarcas(); desenhaAcoes(rascunho === 5 && passo > 0 ? `As ${ultima} casas viram um hotel. ${textoObra().frase}: ${F(textoObra().valor)}` : '', true);
   navigator.vibrate?.(15);
 }
 function hipoteca() {
@@ -846,8 +877,10 @@ function fechaHip(sim) {
 }
 // o que o rascunho de casas compra ou vende: cada casa custa o "Custo de cada casa"; o hotel conta como a quinta; vender devolve metade
 function textoObra() {
-  const p = PROPRIEDADES[aberta - 1], de = obras.get(aberta) || 0, para = rascunho, qtd = Math.abs(para - de);
-  const pecas = (a, b) => { const hotel = b === 5 || a === 5, casas = Math.abs(b - a) - (hotel ? 1 : 0); return [casas && `${casas} ${casas === 1 ? 'casa' : 'casas'}`, hotel && 'o hotel'].filter(Boolean).join(' e '); };
+  // cada casa e o hotel contam como um degrau; na Partida rápida, o hotel é o quarto
+  const passos = (a, b) => Math.abs(L.degraus(s, b) - L.degraus(s, a));
+  const p = PROPRIEDADES[aberta - 1], de = obras.get(aberta) || 0, para = rascunho, qtd = passos(de, para);
+  const pecas = (a, b) => { const hotel = b === 5 || a === 5, casas = passos(a, b) - (hotel ? 1 : 0); return [casas && `${casas} ${casas === 1 ? 'casa' : 'casas'}`, hotel && 'o hotel'].filter(Boolean).join(' e '); };
   return para > de
     ? { compra: true, valor: qtd * p.casa, quais: pecas(de, para), frase: `Comprar ${pecas(de, para)}`, pergunta: `Deseja comprar ${pecas(de, para)}?` }
     : { compra: false, valor: qtd * p.casa / 2, quais: pecas(para, de), frase: `Vender ${pecas(para, de)}`, pergunta: `Deseja vender ${pecas(para, de)}?` };
@@ -937,7 +970,7 @@ function guardaAcao(antes, texto, reabre = false) {
 }
 function desfaz() {
   const d = desfazivel;
-  if (!d || d.vez !== s.vez || s.animando) return;
+  if (!d || d.vez !== s.vez || s.animando || s.fim) return;
   if (L.cartoes(s).length || s.teclas.length) return mostraBarra('Cancele antes a Transação que está na Máquina');
   for (const j of s.jogadores) if (d.antes.saldos.has(j.id)) j.saldo = d.antes.saldos.get(j.id);
   donos = new Map(d.antes.donos);
@@ -976,10 +1009,11 @@ folha.addEventListener('change', e => {
   const d = e.target.dataset;
   if (d.som) sons[d.som] = e.target.checked;
   if ('npLeilao' in d) nova.leilao = e.target.checked;
+  if ('npRapida' in d) nova.rapida = e.target.checked;
   if (d.renome) renomeia(+d.renome, e.target.value);
 });
 // Nova Partida (#18): cada Cartão encostado vira uma linha, na ordem de encostar; o nome se digita na hora
-let nova = { lista: [], leilao: true }, renomeMsg = '';
+let nova = { lista: [], leilao: true, rapida: false }, renomeMsg = '';
 function entraNaPartida(id) {
   if (!L.CARTOES.some(c => c.id === id)) { toca.recusa(); return; }
   if (nova.lista.some(j => j.id === id)) return;
@@ -1007,7 +1041,31 @@ folha.addEventListener('input', e => {
 folha.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input[type=text]')) e.target.blur(); });
 function comecaPartida() {
   if (L.faltaParaComecar(nova.lista)) return;
-  folha.close(); recomeca(L.novaPartida(nova.lista, nova.leilao), new Map(), []);
+  const estado = L.novaPartida(nova.lista, nova.leilao, nova.rapida), novosDonos = new Map(), linhas = [];
+  // Partida rápida (#19): 2 Propriedades sorteadas para cada Jogador, pagas ao Banco antes da primeira Vez
+  if (estado.rapida) {
+    const sorteio = L.sorteia(estado.jogadores.map(j => j.id), PROPRIEDADES.map(p => p.n));
+    for (const j of estado.jogadores) for (const n of sorteio.get(j.id)) {
+      const p = PROPRIEDADES[n - 1], v = L.preco(p);
+      j.saldo -= v; novosDonos.set(n, j.id);
+      linhas.unshift({ n: linhas.length + 1, hora: hora(new Date()), paga: j.nome, recebe: 'Banco', valor: v, nota: `Sorteio · ${p.nome}` });
+    }
+  }
+  folha.close(); recomeca(estado, novosDonos, linhas);
+  if (estado.rapida) abre('sorteio');
+}
+/* ---------- fim da Partida (#19) ---------- */
+const bensDe = id => deQuem(id).map(p => ({ p, casas: obras.get(p.n) || 0, hipotecada: hipotecadas.has(p.n) }));
+function duracao() {
+  const min = Math.round(((s.fim?.hora ?? Date.now()) - s.inicio) / 60_000);
+  return min >= 60 ? `${Math.floor(min / 60)}h ${min % 60}min` : `${min} min`;
+}
+// a Partida fica só para consulta: sem Cartões, sem Desfazer, com o resultado a um toque
+function termina(modo) {
+  s.fim = { modo, hora: Date.now() };
+  fechaDesfazer(); fechaSobre(); sel.clear();
+  extrato.unshift({ sep: `Fim da Partida · ${hora(new Date())}` });
+  desenha(); abre('fim');
 }
 function recomeca(estado, novosDonos, linhas) {
   fechaDesfazer(); s = estado; donos = novosDonos; sel.clear(); obras.clear(); hipotecadas.clear();
@@ -1039,7 +1097,7 @@ async function ligaNfc() {
 }
 
 const ACOES = {
-  tecla: t => trata(L.teclar(s, t)), cartao: id => cartao(+id), inicio: () => trata(L.inicio(s)), inverter: () => trata(L.inverter(s)),
+  tecla: t => { if (!s.fim) trata(L.teclar(s, t)); }, cartao: id => cartao(+id), inicio: () => { if (!s.fim) trata(L.inicio(s)); }, inverter: () => trata(L.inverter(s)),
   confirmar: () => {
     const f = L.falta(s); if (f && !s.animando) { avisa(f); return desenha(); }
     // só uma Transação feita devolve a animação; é ela que ganha o Desfazer
@@ -1066,18 +1124,20 @@ const ACOES = {
   pDinheiro: lado => { prop.edita = lado; desenhaProposta(); }, pTecla: t => teclaProposta(t), pApresenta: () => apresenta(),
   pAceita: () => aceita(), pRecusa: () => recusaProposta(), pSimula: () => cartaoNaProposta(prop.com),
   pSimulaVez: () => cartaoNaProposta(s.vez),
-  config: () => abre('config'), encerrar: () => { encerrando = true; abre('config'); }, naoEncerra: () => { encerrando = false; abre('config'); }, encerra: () => ACOES.zera(),
+  config: () => abre('config'), encerrar: () => { encerrando = 'sem'; abre('config'); }, encerrarCom: () => { encerrando = 'apuracao'; abre('config'); }, encerraCom: () => termina('apuracao'), resultado: () => abre('fim'), sorteioOk: () => folha.close(), naoEncerra: () => { encerrando = false; abre('config'); }, encerra: () => ACOES.zera(),
   montar: () => montaProposta(), limpaSel: () => { sel.clear(); marcaSel(); }, com: id => { prop.com = +id; prop.fase = 'monta'; desenhaProposta(); }, fechaSobre: () => fechaSobre(), extrato: () => abre('extrato'), sons: () => abre('sons'), passar: () => abre('passar'), painel: () => abre('painel'), fecha: () => fechaFolha(),
   passou: q => {
     folha.close();
     const antes = s.falidos.length, ev = L.passarVez(s, q === 'cadeia');
     for (const j of s.falidos.slice(antes)) extrato.unshift({ saiu: j.nome });
-    marcaVez(); fechaDesfazer(); devolveDosFalidos(); trata(ev);
+    fechaDesfazer(); devolveDosFalidos();
+    if (L.acabou(s)) return termina('venceu');
+    marcaVez(); trata(ev);
   },
   solta: () => { s.cadeia = s.cadeia.filter(i => i !== s.vez); folha.close(); desenha(); },
   nfc: () => { folha.close(); ligaNfc(); },
   cheia: () => { folha.close(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); },
-  zera: () => { folha.close(); if (s.animando) return; nova = { lista: [], leilao: true }; abre('nova'); },
+  zera: () => { folha.close(); if (s.animando) return; nova = { lista: [], leilao: true, rapida: false }; abre('nova'); },
   exemplo: () => { folha.close(); if (s.animando) return; recomeca(L.novoEstado(), donosDeExemplo(), EXEMPLO_EXTRATO); },
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) { ultima = Date.now(); ACOES[b.dataset.do](b.dataset.v); } });
@@ -1087,4 +1147,4 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) acor
 monta();
 // permissão já dada antes: religa sozinho depois de recarregar
 navigator.permissions?.query({ name: 'nfc' }).then(p => { if (p.state === 'granted') ligaNfc(); }).catch(() => {});
-window.proto = { get s() { return s; }, hipotecadas, sel, cartao, ACOES };
+window.proto = { get s() { return s; }, get donos() { return donos; }, hipotecadas, sel, cartao, ACOES };
