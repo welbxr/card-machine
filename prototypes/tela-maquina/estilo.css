@@ -462,3 +462,10 @@ body[data-v=M] .voa{font:34px/1.3 Visor14;background:#17231a;color:#cbd8b4;borde
 #folha[data-k=extrato] .q .desfazer,#folha[data-k=extrato] .pede-cartao button{align-self:flex-start;margin-top:8px;height:40px;padding:0 14px;border-radius:6px;background:#ebe7dc;color:var(--tinta);font:700 15px Recibo,monospace;text-transform:uppercase;letter-spacing:.1em;box-shadow:inset 0 -3px 0 #d3ccbb}
 #folha[data-k=extrato] .pede-cartao{display:flex;flex-direction:column;gap:0;margin-top:8px;font-size:15px;font-weight:700}
 #folha[data-k=extrato] .pede-cartao button{margin-top:6px}
+/* Extrato (#14): separador de Vez, saída da Partida e Proposta numa entrada só */
+#folha[data-k=extrato] li.sep,#folha[data-k=extrato] li.saiu{display:block;height:auto;padding:12px 0 10px;text-align:center;font-size:14px;letter-spacing:.06em;color:var(--tinta2)}
+#folha[data-k=extrato] li.saiu{font-weight:700;color:var(--tinta)}
+#folha[data-k=extrato] li small.parte{font-size:14px;line-height:1.3;margin-top:2px;padding-left:10px;text-indent:-10px}
+#folha[data-k=extrato] li small.parte::before{content:'· '}
+#folha[data-k=extrato] li strong .sem{display:block;font-size:13px;font-weight:700;text-align:right;line-height:1.2;width:5.5em;white-space:normal}
+#folha[data-k=extrato] li.desfeita small.parte{text-decoration:line-through;opacity:.5}
