@@ -258,6 +258,11 @@ components:
     rounded: "{rounded.interruptor}"
     width: "78px"
     height: "42px"
+  barra-desfaz:
+    backgroundColor: "#17201ce6"
+    textColor: "#ffffff"
+    rounded: "14px"
+    padding: "8px 8px 8px 14px"
   relogio-leilao:
     backgroundColor: "{colors.lcd}"
     textColor: "{colors.lcd-tinta}"
@@ -476,7 +481,7 @@ Vidro vindo da direita, com uma seção por Jogador: etiqueta de cor, nome e qua
 - **Tocar** amplia a carta. **Segurar** escolhe a carta para uma Proposta; sem soltar, **arrastar** por cima de outras faz o mesmo com elas, e perto da borda o painel rola sozinho. Com alguma escolhida, um toque simples também escolhe ou desfaz.
 - **Carta escolhida:** contorno verde de 7px e um visto num círculo verde no canto.
 - **Barra de seleção:** presa ao pé do painel, escura, com "Ana entrega 3 · recebe 2", Limpar e Montar Proposta. Também mostra por que uma carta não pode entrar.
-- **Aviso:** depois de comprar, hipotecar, construir ou devolver, uma barra escura igual mostra o que mudou e o Saldo. Só a devolução ao Banco oferece Desfazer, por 6 segundos; o que o desfazer desfaz é a issue #12.
+- **Aviso:** depois de comprar, hipotecar ou construir, a barra de Desfazer (veja Desfazer) mostra o que mudou e o Saldo.
 
 ### Título de posse
 A carta de 260 × 390px reproduz o título do jogo, com "TÍTULO DE POSSE", o nome na faixa da cor do grupo, a tabela de aluguel, o valor da hipoteca, o custo da casa e a regra do grupo no pé. Aeroportos e companhias usam a versão com desenho no lugar da faixa. A miniatura é a mesma carta reduzida a 42%.
@@ -487,7 +492,6 @@ A carta de 260 × 390px reproduz o título do jogo, com "TÍTULO DE POSSE", o no
 Tocar na miniatura faz a carta crescer do lugar dela até ocupar a tela, sobre um fundo escurecido; tocar de novo a devolve ao mesmo lugar. Embaixo, um painel de vidro com o dono e as ações:
 - **Casas:** − e +, de 0 a 4 e depois o hotel. O número é um rascunho; ao voltar, uma camada pergunta "Deseja comprar 2 casas?" com o Saldo antes e depois.
 - **Hipotecar** ou **Quitar hipoteca**, sempre com uma camada de confirmação que mostra quanto entra ou sai e o Saldo antes e depois.
-- **Devolver ao Banco:** pede um segundo toque, com o texto "Toque de novo para devolver".
 - **Carta de outro Jogador:** o dono e a única ação, **Cobrar aluguel**, na tecla verde com o valor calculado ("Cobrar aluguel · 120K") e o motivo embaixo ("Beto tem o grupo completo: aluguel em dobro. Ana paga a Beto."). No serviço, no lugar da tecla, a grade verde de 2 a 12 pergunta quanto deram os dados. Hipotecada, a tecla aparece apagada, com "Hipotecada: sem aluguel". Ao cobrar, o painel fecha e o visor fica pronto para Confirmar, sem Cartão.
 
 ### Compra
@@ -525,12 +529,20 @@ Vidro que desce do topo, com o título e cada grupo em cartões cinza. **Sons** 
 ### Recibo do Extrato
 O Extrato sai como um recibo de papel térmico, em vez de folha.
 - **Cabeçalho:** EXTRATO centralizado e espaçado, data e hora de abertura e o número de Transações, fechado por uma linha tracejada.
-- **Linha:** número de três dígitos e hora à esquerda, Pagador e "para" Recebedor no meio, valor à direita. A mais recente vem primeiro, e os tracejados separam as linhas.
+- **Linha:** número de três dígitos e hora à esquerda, Pagador e "para" Recebedor no meio, valor à direita. A mais recente vem primeiro, e os tracejados separam as linhas. A linha desfeita fica riscada (veja Desfazer).
 - **Pé:** "*** FIM DO EXTRATO ***" e a tecla Fechar no mesmo papel, com relevo de 3px que afunda ao toque.
 - **Vazio:** "NENHUMA TRANSAÇÃO AINDA", centralizado.
 - **Abrir:** pelo ícone, o papel sobe em sete solavancos em 0,7 segundo, como saindo da impressora. Pelo arrasto, segue o dedo.
 - **Fechar:** arrastando para baixo, pela tecla Fechar ou tocando fora. O papel desce em 0,24 segundo.
 - **Rolagem:** só a lista rola. Com ela fora do topo, arrastar para baixo rola a lista em vez de fechar.
+
+### Desfazer
+Só a última ação da Vez se desfaz, inteira (issue #12).
+- **Barra** (`barra-desfaz`): depois de cada ação, uma barra escura e translúcida, de cantos 14px, com o que aconteceu ("Ana pagou 1M a Beto") e a tecla amarela **Desfazer**. Fica 6 segundos e desfaz sem pedir Cartão. Na Máquina, fica sobre o pé do visor, para não cobrir as teclas; num painel, no rodapé, por cima das camadas.
+- **Dispensar:** arrastar a barra para os lados a leva junto, apagando; passando de um terço da largura, ou num arrasto rápido, ela sai da tela. Um arrasto curto a devolve ao lugar e não vale como toque no Desfazer. Dispensada, o Desfazer continua no Extrato.
+- **No Extrato:** a última ação da Vez leva a tecla de papel **Desfazer** embaixo da linha. Tocar troca a tecla pelo pedido "Encoste o Cartão de Ana para desfazer" e Voltar; um Cartão de outro Jogador é recusado ali mesmo.
+- **Linha desfeita:** Pagador, Recebedor e valor riscados e apagados a 50%, com "DESFEITA ÀS 21:05" embaixo. O número continua.
+- **Depois:** uma Transação desfeita volta ao visor com os Cartões e o valor; uma Proposta desfeita troca o quadro final por "Proposta desfeita". Passar a vez esconde a barra e tira o Desfazer do Extrato.
 
 ### Interruptor
 Tecla basculante antiga, de 78 × 42px, numa moldura escura afundada. A metade da esquerda tem um **O** (desligado) e a da direita um **I** (ligado). A metade escolhida fica de pé, clara e com sombra para fora; a outra fica abaixada, com sombra para dentro e apagada a 62%. Usado nas três chaves de Sons e em Partida com Leilão.
@@ -544,6 +556,7 @@ Tecla basculante antiga, de 78 × 42px, numa moldura escura afundada. A metade d
 - **Do** mostrar o Cartão com cor e nome juntos.
 - **Do** respeitar a opção do Android de reduzir animações: os Saldos mudam sem placas voando, e o recibo e os painéis aparecem e somem sem deslizar.
 - **Do** pedir o Cartão de quem decide: o de quem recebe para abrir a Proposta, o de quem está na vez para continuar o jogo e o de quem ganhou o Leilão.
+- **Do** deixar dispensar com um arrasto para os lados o que some sozinho, como a barra de Desfazer.
 - **Do** mostrar o valor calculado na própria tecla, com o motivo embaixo, quando a Máquina faz a conta: "Cobrar aluguel · 120K".
 - **Do** manter fixos o título e os botões de uma camada comprida; só a lista rola.
 
