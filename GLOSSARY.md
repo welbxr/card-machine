@@ -19,7 +19,7 @@ Uma pessoa que participa de uma Partida, com um nome e um Cartão. São no máxi
 _Avoid_: Usuário, conta, cliente
 
 **Cartão**:
-O cartão de plástico original do jogo com um chip NFC colado, cadastrado uma vez no celular com uma das 6 cores. Identifica o Jogador e não guarda dinheiro.
+Um chip NFC cadastrado no celular com uma das 6 cores, normalmente colado no cartão de plástico original do jogo; um cartão de transporte ou um crachá também servem. Identifica o Jogador e não guarda dinheiro.
 _Avoid_: Chip, tag, conta
 
 **Partida**:
