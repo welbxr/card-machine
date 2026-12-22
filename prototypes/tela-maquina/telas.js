@@ -214,6 +214,7 @@ function anota(valor) {
 function tiraVoo() { document.querySelectorAll('.voo-cartao').forEach(e => e.remove()); }
 function cartao(id) {
   if (folha.open && folha.dataset.k === 'nova') return entraNaPartida(id);
+  if (folha.open && folha.dataset.k === 'extrato' && pedeDesfazer) return cartaoDoDesfazer(id);
   if (lei) return cartaoNoLeilao(id);
   if (prop) return cartaoNaProposta(id);
   if (folha.open) { if (!['saldos', 'config', 'props', 'extrato'].includes(folha.dataset.k)) return; folha.close(); }
@@ -224,14 +225,14 @@ function cartao(id) {
 const FOLHAS = {
   saldos: () => `<h2>Saldos</h2><div class="saldos">${s.jogadores.map(j => `<div class="linha"><div class="mini">${desenhoCartao(j)}</div><div><b>${j.nome}</b>${j.id === s.vez ? '<span>na vez</span>' : ''}${s.cadeia.includes(j.id) ? '<span>na cadeia</span>' : ''}<p class="lcd ${j.saldo < 0 ? 'neg' : ''}">${F(j.saldo)}</p></div></div>`).join('')}${s.falidos.map(j => `<div class="linha falido"><div class="mini">${desenhoCartao(j)}</div><div><b>${j.nome}</b><span>saiu da Partida</span></div></div>`).join('')}</div><button data-do="fecha">Fechar</button>`,
   extrato: () => `<header><h2>Extrato</h2><p>${new Date().toLocaleDateString('pt-BR')} ${hora(new Date())}</p><p>${extrato.length === 1 ? '1 Transação' : `${extrato.length} Transações`}</p>${extrato.some(e => e.ex) ? `<p>001 a ${tres(EXEMPLO_EXTRATO.length)} são exemplo</p>` : ''}</header>
-    ${extrato.length ? `<ul class="rola">${extrato.map(e => `<li><span class="n">${tres(e.n)}<br>${e.hora}</span><span class="q"><b>${e.paga}</b><small>para ${e.recebe}</small>${e.nota ? `<small class="nota">${e.nota}</small>` : ''}</span><strong>${F(e.valor)}</strong></li>`).join('')}</ul>` : '<p class="vazio">Nenhuma Transação ainda</p>'}
+    ${extrato.length ? `<ul class="rola">${extrato.map(e => `<li class="${e.desfeita ? 'desfeita' : ''}"><span class="n">${tres(e.n)}<br>${e.hora}</span><span class="q"><b>${e.paga}</b><small>para ${e.recebe}</small>${e.nota ? `<small class="nota">${e.nota}</small>` : ''}${e.desfeita ? `<small class="nota">desfeita às ${e.desfeita}</small>` : ''}${e === desfazivel?.linhas[0] ? desfazNoExtrato() : ''}</span><strong>${F(e.valor)}</strong></li>`).join('')}</ul>` : '<p class="vazio">Nenhuma Transação ainda</p>'}
     <p class="fim">*** Fim do Extrato ***</p><button data-do="fecha">Fechar</button>`,
   props: () => `<h2>Propriedades</h2><p class="dica">Toque numa carta para ver. Segure e arraste para escolher várias para uma Proposta. Na vez de ${nome(s.vez)}, só as de ${nome(s.vez)} podem ser alteradas.</p>${s.jogadores.map(j => {
     const lista = deQuem(j.id), daVez = j.id === s.vez;
     const mais = daVez ? `<button class="mini-t mais" data-do="mais" data-v="${j.id}" aria-label="Comprar uma Propriedade do Banco para ${j.nome}"><span class="titulo vazio">${I.soma}<small>Comprar</small></span></button>` : '';
     return `<section class="dono${daVez ? ' da-vez' : ''}"><header><i style="background:${j.cor}"></i><b>${j.nome}</b>${daVez ? '<em>na vez</em>' : ''}<span>${lista.length === 1 ? '1 Propriedade' : `${lista.length} Propriedades`}</span></header>
       ${lista.length || daVez ? `<div class="cartas">${lista.map(p => `<button class="mini-t${sel.has(p.n) ? ' sel' : ''}" data-do="carta" data-v="${p.n}" aria-label="${p.nome}">${comMarcas(p)}</button>`).join('')}${mais}</div>` : '<p class="nada">Nenhuma Propriedade</p>'}</section>`;
-  }).join('')}<div class="barra-sel" aria-live="polite"></div><div class="desfaz" aria-live="polite"></div><button data-do="fecha">Fechar</button>`,
+  }).join('')}<div class="barra-sel" aria-live="polite"></div><button data-do="fecha">Fechar</button>`,
   config: () => `<h2>Configurações</h2><section class="grupo"><h3>Sons</h3>${[['cartao', 'Leitura de Cartões'], ['tecla', 'Teclas'], ['dinheiro', 'Movimentação do Saldo']].map(([k, t]) => `<label>${t}<input type="checkbox" role="switch" data-som="${k}" ${sons[k] ? 'checked' : ''}></label>`).join('')}<p>A vibração da leitura continua ligada.</p></section>
     <section class="grupo jogadores"><h3>Jogadores</h3>${s.jogadores.map(j => `<label class="nome"><i style="background:${j.cor}"></i><input type="text" data-renome="${j.id}" value="${j.nome}" maxlength="${L.NOME_MAX}" enterkeyhint="done" autocomplete="off" aria-label="Nome do Jogador do Cartão ${j.id}"></label>`).join('')}${renomeMsg ? `<p class="alerta">${renomeMsg}</p>` : '<p>Toque num nome para corrigir.</p>'}</section>
     <section class="grupo"><h3>Partida</h3>${encerrando ? `<p class="alerta">Encerrar apaga os Saldos, as Propriedades e o Extrato desta Partida.</p><div class="dupla"><button data-do="naoEncerra">Voltar</button><button class="perigo" data-do="encerra">Encerrar</button></div>` : '<button class="perigo" data-do="encerrar">Encerrar a Partida</button>'}</section>`,
@@ -261,7 +262,7 @@ function abre(k) {
 const preso = () => lei || folha.dataset.k === 'nova' || (prop && ['passa', 'aberta', 'fim'].includes(prop.fase));
 folha.addEventListener('click', e => { if (e.target === folha && !preso()) fechaFolha(); });
 folha.addEventListener('cancel', e => { if (preso()) e.preventDefault(); });
-folha.addEventListener('close', () => { paraLeilao(); encerrando = false; renomeMsg = ''; folha.classList.remove('arrasta'); limpaPainel(); sel.clear(); prop = null; desenha(); });
+folha.addEventListener('close', () => { paraLeilao(); encerrando = false; renomeMsg = ''; pedeDesfazer = false; if (barra.parentElement === folha) escondeBarra(); folha.classList.remove('arrasta'); limpaPainel(); sel.clear(); prop = null; desenha(); });
 
 // Gestos dos painéis: na Máquina, arrastar para cima puxa o Extrato, para baixo as Configurações, para a direita os Saldos e para a esquerda as Propriedades.
 // Em cada painel, o gesto contrário devolve à Máquina. "sai" é a direção em que o painel some (+1: para baixo ou para a direita).
@@ -296,7 +297,7 @@ function painelDoGesto(g, eixo, dx, dy) {
   return k;
 }
 document.addEventListener('touchstart', e => {
-  gesto = null; if (e.touches.length > 1) return;
+  gesto = null; if (e.touches.length > 1 || e.target.closest('.barra-desfaz')) return;
   const noPainel = folha.open && folha.dataset.k in PAINEIS && folha.contains(e.target) && !e.target.closest('.sobre');
   const naMaquina = !folha.open && tela.contains(e.target) && !s.animando;
   if (!noPainel && !naMaquina) return;
@@ -354,7 +355,7 @@ function fechaSobre() { prop = null; paraLeilao(); todos('.sobre').forEach(c => 
 // a carta cresce do lugar dela até ocupar a tela e, ao tocar de novo, volta para o mesmo lugar
 function amplia(n) {
   const mini = $(`.mini-t[data-v="${n}"]`, folha); if (!mini) return;
-  aberta = n; confirmaDevolve = 0; rascunho = obras.get(n) || 0;
+  aberta = n; rascunho = obras.get(n) || 0;
   const r = mini.getBoundingClientRect(), c = sobre(`<div class="fundo" data-do="reduz"></div>${comMarcas(PROPRIEDADES[n - 1])}<div class="acoes"></div>`, 'ampliada');
   const t = $('.titulo', c), acoes = $('.acoes', c), livre = innerHeight - 214;
   const esc = Math.min(innerWidth * .92 / 260, livre / 390), y = Math.max(10, (livre - 390 * esc) / 2);
@@ -578,6 +579,8 @@ function cartaoNaProposta(id) {
 const textoLado = (id, lado) => [...daProposta(id).map(p => p.nome), dinheiroDe(lado) && F(dinheiroDe(lado))].filter(Boolean).join(' + ') || 'nada';
 function aceita() {
   if (faltaAceite()) return;
+  // a tentativa já foi contada ao apresentar; desfazer a Proposta a devolve (#10)
+  const retratoAntes = retrato(); retratoAntes.tentativas.usadas--;
   const vez = s.vez, com = prop.com, a = dinheiroDe('vez'), b = dinheiroDe('com'), dif = Math.abs(a - b);
   const hips = [vez, com].flatMap(id => hipRecebidas(id).map(p => ({ id, p, modo: prop.hip[p.n] ?? 'juros', valor: custoHipDe(p) })));
   const paga = a > b ? vez : com, recebe = a > b ? com : vez, antes = { [vez]: L.jog(s, vez).saldo, [com]: L.jog(s, com).saldo };
@@ -597,6 +600,7 @@ function aceita() {
   const hipTxt = hips.map(h => `<br><b>${nome(h.id)}</b> ${h.modo === 'quita' ? 'quitou' : 'pagou 10% de'} ${h.p.nome}: <b>${F(h.valor)}</b> ao Banco.`).join('');
   prop.fimHtml = `<h2>Proposta aceita</h2><p class="de">${nota}</p>${dif || hips.length ? `<p class="dif">${dif ? `<b>${nome(paga)}</b> pagou <b>${F(dif)}</b> a <b>${nome(recebe)}</b>.` : ''}${hipTxt}</p><ul class="saldos-p">${linha(vez)}${linha(com)}</ul>` : '<p class="dif">Nenhum dinheiro se moveu.</p>'}<p class="ex">As Propriedades já trocaram de dono, e a Proposta está no Extrato.</p>`;
   desenhaProposta(); if (dif) toca.entra();
+  guardaAcao(retratoAntes, `Proposta aceita: ${nota}`);
 }
 function recusaProposta() {
   prop.fase = 'fim'; prop.msg = ''; toca.recusa();
@@ -626,15 +630,16 @@ function perguntaCompra(n) {
 function compra(n) {
   const p = PROPRIEDADES[n - 1], j = L.jog(s, comprador), v = L.preco(p);
   if (j.saldo < v) return;
+  const antes = retrato();
   j.saldo -= v; donos.set(n, comprador);
   registra(j.nome, 'Banco', v, `${p.nome}: compra`);
   toca.sai(); fechaSobre(); redesenhaProps();
-  avisaDesfaz(`${p.nome} é de ${j.nome}. Pago: ${F(v)}. Saldo: ${F(j.saldo)}`);
+  guardaAcao(antes, `${p.nome} é de ${j.nome}. Pago: ${F(v)}`);
   mostraNova(n);
 }
 function naoCompra(n) {
   if (s.leilao) return abreLeilao(n);
-  fechaSobre(); avisaDesfaz(`${PROPRIEDADES[n - 1].nome} continua do Banco`);
+  fechaSobre(); mostraBarra(`${PROPRIEDADES[n - 1].nome} continua do Banco`);
 }
 function mostraNova(n) {
   const nova = $(`.mini-t[data-v="${n}"]`, folha);
@@ -718,10 +723,10 @@ function confirmaLance() {
   if (pendente) { lei.msg = 'Termine o valor com K ou M'; return desenhaLeilao(); }
   if (total < L.LANCE_MIN) { toca.recusa(); return correLeilao(`O lance mínimo é ${F(L.LANCE_MIN)}. O Leilão continua.`); }
   if (j.saldo < total) { toca.recusa(); return correLeilao(`Saldo insuficiente: ${j.nome} tem ${F(j.saldo)}. O Leilão continua.`); }
-  const antes = j.saldo;
+  const antes = j.saldo, retratoAntes = retrato();
   j.saldo -= total; donos.set(lei.n, j.id);
   registra(j.nome, 'Banco', total, `${p.nome}: leilão`);
-  toca.sai();
+  toca.sai(); guardaAcao(retratoAntes, `${p.nome} é de ${j.nome}. Pago: ${F(total)}`);
   lei.fase = 'fim';
   lei.fimHtml = `<h2>Leilão encerrado</h2><p class="de">${p.nome} é de <b>${j.nome}</b> por <b>${F(total)}</b>.</p>
     <ul class="saldos-p"><li><i style="background:${j.cor}"></i><span>${j.nome}</span><strong>${F(antes)} → ${F(j.saldo)}</strong></li></ul>
@@ -733,8 +738,8 @@ function fechaLeilao() {
   paraLeilao(); fechaSobre(); redesenhaProps();
   if (vendida) mostraNova(n);
 }
-/* ---------- ações da Propriedade ampliada: casas e hotel, hipoteca e devolver ao Banco ---------- */
-let aberta = 0, confirmaDevolve = 0, ultimaCompra = 0, tempoDesfaz = 0, rascunho = 0;
+/* ---------- ações da Propriedade ampliada: casas e hotel e hipoteca ---------- */
+let aberta = 0, rascunho = 0;
 const nomeGrupo = n => (PROPRIEDADES[n - 1].grupo || '').replace('-', ' ');
 function redesenhaProps() { const topo = folha.scrollTop; folha.innerHTML = FOLHAS.props(); folha.scrollTop = topo; marcaSel(); }
 function desenhaAcoes(msg = '', ok = false) {
@@ -749,7 +754,7 @@ function desenhaAcoes(msg = '', ok = false) {
   c.innerHTML = `<p class="dono-de"><i style="background:${L.jog(s, donos.get(aberta)).cor}"></i>${nome(donos.get(aberta))}</p>
     ${p.tipo === 'terreno' ? `<div class="casas"><button data-do="casaMenos" aria-label="Tirar uma casa" ${k ? '' : 'disabled'}>−</button><div><b>${rotulo}</b>${pecas}</div><button data-do="casaMais" aria-label="${k === 4 ? 'Trocar as 4 casas por um hotel' : 'Pôr uma casa'}" ${k === 5 ? 'disabled' : ''}>+</button></div>` : ''}
     <p class="msg${ok ? ' ok' : ''}" aria-live="polite">${msg || (mudou ? `${textoObra().frase}: ${F(textoObra().valor)}. Confirme ao voltar.` : '')}</p>
-    <div class="dupla"><button data-do="hipoteca" ${mudou ? 'disabled' : ''}>${hip ? 'Quitar hipoteca' : 'Hipotecar'}</button><button class="perigo${confirmaDevolve ? ' confirma' : ''}" data-do="devolve" ${mudou ? 'disabled' : ''}>${confirmaDevolve ? 'Toque de novo para devolver' : 'Devolver ao Banco'}</button></div>`;
+    <button data-do="hipoteca" ${mudou ? 'disabled' : ''}>${hip ? 'Quitar hipoteca' : 'Hipotecar'}</button>`;
 }
 // Cobrar aluguel (#7): o Jogador da vez caiu na Propriedade de outro; a Máquina calcula e o visor fica pronto para Confirmar
 const aluguelDe = (n, dados = 0) => {
@@ -788,7 +793,6 @@ function trocaMarcas() {
 const daVez = n => donos.get(n) === s.vez;
 function obra(passo) {
   if (!daVez(aberta)) return;
-  confirmaDevolve = 0;
   const n = aberta, k = rascunho, dono = donos.get(n);
   if (passo > 0) {
     if (doGrupo(n).some(x => donos.get(x) !== dono)) return desenhaAcoes(`Para construir, ${nome(dono)} precisa ter todas as do grupo ${nomeGrupo(n)}`);
@@ -800,7 +804,6 @@ function obra(passo) {
 }
 function hipoteca() {
   if (!daVez(aberta)) return;
-  confirmaDevolve = 0;
   const n = aberta;
   if (!hipotecadas.has(n) && construido(n)) return desenhaAcoes('Venda as casas e o hotel do grupo antes de hipotecar');
   if (rascunho !== (obras.get(n) || 0)) return;
@@ -819,11 +822,12 @@ function fechaHip(sim) {
   const n = aberta, p = PROPRIEDADES[n - 1], dono = L.jog(s, donos.get(n)), quitar = hipotecadas.has(n), valor = quitar ? quitacao(p) : p.hipoteca;
   if (sim) {
     if (quitar && dono.saldo < valor) return;
+    const antes = retrato();
     dono.saldo += quitar ? -valor : valor;
     if (quitar) { hipotecadas.delete(n); registra(dono.nome, 'Banco', valor, `${p.nome}: quitou a hipoteca (${F(p.hipoteca)} + 10%)`); }
     else { hipotecadas.add(n); registra('Banco', dono.nome, valor, `${p.nome}: hipotecada`); }
     toca[quitar ? 'sai' : 'entra']();
-    avisaDesfaz(`${quitar ? 'Pago' : 'Recebido'}: ${F(valor)}. Saldo de ${dono.nome}: ${F(dono.saldo)}`);
+    guardaAcao(antes, `${quitar ? 'Pago' : 'Recebido'}: ${F(valor)}. Saldo de ${dono.nome}: ${F(dono.saldo)}`);
     trocaMarcas();
   }
   desenhaAcoes();
@@ -851,41 +855,110 @@ function fechaObra(sim) {
   if (sim) {
     const o = textoObra();
     if (o.compra && dono.saldo < o.valor) return;
+    const antes = retrato();
     dono.saldo += o.compra ? -o.valor : o.valor;
     if (rascunho) obras.set(n, rascunho); else obras.delete(n);
     const nota = `${p.nome}: ${o.frase.toLowerCase()} · agora ${contaObras(rascunho)}`;
     o.compra ? registra(dono.nome, 'Banco', o.valor, nota) : registra('Banco', dono.nome, o.valor, nota);
     toca[o.compra ? 'sai' : 'entra']();
-    avisaDesfaz(`${o.compra ? 'Pago' : 'Recebido'}: ${F(o.valor)}. Saldo de ${dono.nome}: ${F(dono.saldo)}`);
+    guardaAcao(antes, `${o.compra ? 'Pago' : 'Recebido'}: ${F(o.valor)}. Saldo de ${dono.nome}: ${F(dono.saldo)}`);
   } else rascunho = obras.get(n) || 0;
   trocaMarcas(); reduz();
 }
-// devolver pede um segundo toque; a carta some e a lista do Jogador se refaz
-function devolve() {
-  if (!daVez(aberta)) return;
-  const n = aberta;
-  if (obras.get(n)) return desenhaAcoes('Venda as casas ou o hotel desta Propriedade antes de devolver');
-  if (!confirmaDevolve) { confirmaDevolve = setTimeout(() => { confirmaDevolve = 0; desenhaAcoes(); }, 4000); return desenhaAcoes(); }
-  clearTimeout(confirmaDevolve); confirmaDevolve = 0;
-  const dono = donos.get(n), t = $('.sobre.ampliada .titulo');
-  donos.delete(n); hipotecadas.delete(n); sel.delete(n);
-  const fim = () => { fechaSobre(); redesenhaProps(); avisaDesfaz(`${PROPRIEDADES[n - 1].nome} voltou ao Banco`, n, dono); };
-  if (calmo || !t) return fim();
-  $('.sobre.ampliada .acoes').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
-  t.animate([{ opacity: 1 }, { opacity: 0, transform: `${getComputedStyle(t).transform} translateY(-60px)` }], { duration: 320, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).finished.then(fim);
+/* ---------- desfazer (#12): só a última ação, inteira, enquanto a Vez não passou ---------- */
+let desfazivel = null, pedeDesfazer = false, barraT = 0, cartaoErrado = '';
+// a barra de 6 segundos fica por cima de tudo: na Máquina depois de uma Transação, ou no painel depois de uma compra
+const barra = Object.assign(document.createElement('div'), { className: 'barra-desfaz', popover: 'manual', role: 'status' });
+function mostraBarra(texto, desfazer = false) {
+  clearTimeout(barraT);
+  const casa = folha.open ? folha : document.body;
+  if (barra.parentElement !== casa) casa.append(barra);
+  // na Máquina, a barra fica no pé do visor, para não cobrir as teclas
+  const visor = casa === document.body && $('.visor', tela);
+  barra.style.bottom = visor ? `${innerHeight - visor.getBoundingClientRect().bottom + 12}px` : '';
+  barra.innerHTML = `<p>${texto}</p>${desfazer ? '<button data-do="desfazer">Desfazer</button>' : ''}`;
+  if (!barra.matches(':popover-open')) barra.showPopover();
+  barraT = setTimeout(escondeBarra, 6000);
 }
-// por 6 segundos, a última compra ou devolução pode ser desfeita
-function avisaDesfaz(texto, n = 0, donoAntes = 0) {
-  ultimaCompra = n ? { n, donoAntes } : 0; clearTimeout(tempoDesfaz);
-  const d = $('.desfaz', folha); if (!d) return;
-  d.innerHTML = `<p>${texto}</p>${n ? '<button data-do="desfazCompra">Desfazer</button>' : ''}`;
-  tempoDesfaz = setTimeout(() => { if (d.isConnected) d.innerHTML = ''; }, 6000);
+function escondeBarra() { clearTimeout(barraT); barra.style.transform = barra.style.opacity = ''; if (barra.matches(':popover-open')) barra.hidePopover(); }
+// arrastar a barra para os lados a dispensa; o Desfazer continua no Extrato
+let puxa = null, arrastou = false;
+barra.addEventListener('pointerdown', e => { puxa = { x: e.clientX, dx: 0, t: e.timeStamp, id: e.pointerId }; clearTimeout(barraT); });
+barra.addEventListener('pointermove', e => {
+  if (!puxa || e.pointerId !== puxa.id) return;
+  puxa.dx = e.clientX - puxa.x;
+  if (Math.abs(puxa.dx) < 8) return;
+  arrastou = true;
+  if (!barra.hasPointerCapture(e.pointerId)) barra.setPointerCapture(e.pointerId);
+  barra.style.transition = 'none';
+  barra.style.transform = `translateX(${puxa.dx}px)`;
+  barra.style.opacity = 1 - Math.min(Math.abs(puxa.dx) / barra.offsetWidth, 1) * .8;
+});
+for (const tipo of ['pointerup', 'pointercancel']) barra.addEventListener(tipo, e => {
+  if (!puxa || e.pointerId !== puxa.id) return;
+  const { dx, t } = puxa; puxa = null;
+  setTimeout(() => { arrastou = false; });
+  const rapido = Math.abs(dx) / Math.max(e.timeStamp - t, 1) > .5;
+  barra.style.transition = calmo ? 'none' : 'transform .2s ease-out, opacity .2s ease-out';
+  if (tipo === 'pointerup' && (Math.abs(dx) > barra.offsetWidth / 3 || rapido && Math.abs(dx) > 30)) {
+    barra.style.transform = `translateX(${Math.sign(dx) * innerWidth}px)`; barra.style.opacity = 0;
+    setTimeout(escondeBarra, calmo ? 0 : 200);
+  } else {
+    barra.style.transform = ''; barra.style.opacity = '';
+    barraT = setTimeout(escondeBarra, 3000);
+  }
+});
+// um arrasto não vale como toque no Desfazer
+barra.addEventListener('click', e => { if (arrastou) e.stopPropagation(); }, true);
+function fechaDesfazer() { desfazivel = null; pedeDesfazer = false; escondeBarra(); }
+// tudo o que uma ação pode mudar, guardado antes dela
+function retrato() {
+  return {
+    saldos: new Map(s.jogadores.map(j => [j.id, j.saldo])), donos: new Map(donos), obras: new Map(obras), hipotecadas: new Set(hipotecadas),
+    tentativas: { ...tentativas }, transacao: { paga: s.paga, recebe: s.recebe, soRecebe: s.soRecebe, teclas: [...s.teclas], nota: s.nota }, linhas: extrato.length,
+  };
 }
-function desfazCompra() {
-  if (!ultimaCompra) return;
-  const { n, donoAntes } = ultimaCompra; ultimaCompra = 0; clearTimeout(tempoDesfaz);
-  if (donoAntes) donos.set(n, donoAntes); else donos.delete(n);
-  redesenhaProps();
+// as linhas que a ação pôs no Extrato são dela; desfazer risca todas
+function guardaAcao(antes, texto, reabre = false) {
+  desfazivel = { antes, reabre, vez: s.vez, texto, linhas: extrato.slice(0, extrato.length - antes.linhas) };
+  mostraBarra(texto, true);
+}
+function desfaz() {
+  const d = desfazivel;
+  if (!d || d.vez !== s.vez || s.animando) return;
+  if (L.cartoes(s).length || s.teclas.length) return mostraBarra('Cancele antes a Transação que está na Máquina');
+  for (const j of s.jogadores) if (d.antes.saldos.has(j.id)) j.saldo = d.antes.saldos.get(j.id);
+  donos = new Map(d.antes.donos);
+  obras.clear(); d.antes.obras.forEach((k, n) => obras.set(n, k));
+  hipotecadas.clear(); d.antes.hipotecadas.forEach(n => hipotecadas.add(n));
+  tentativas = { ...d.antes.tentativas };
+  // a Transação volta ao visor, com os Cartões e o valor, para corrigir e Confirmar de novo
+  if (d.reabre) Object.assign(s, d.antes.transacao, { teclas: [...d.antes.transacao.teclas] });
+  const h = hora(new Date());
+  for (const e of d.linhas) e.desfeita = h;
+  fechaDesfazer(); toca.tecla(); navigator.vibrate?.(40);
+  refazTela(d);
+}
+function refazTela(d) {
+  if (d.reabre) { if (folha.open) folha.close(); return desenha(); }
+  if (prop?.fase === 'fim') {
+    prop.fimHtml = `<h2>Proposta desfeita</h2><p class="de">O dinheiro, as Propriedades e as hipotecas voltaram como estavam, e ${nome(s.vez)} recuperou a tentativa.</p>`;
+    return desenhaProposta();
+  }
+  if (folha.open && folha.dataset.k === 'props') { fechaSobre(); redesenhaProps(); }
+  else if (folha.open && folha.dataset.k === 'extrato') abre('extrato');
+  desenha();
+  mostraBarra(`Desfeito: ${d.texto}`);
+}
+// no Extrato, a última ação pede o Cartão do Jogador da vez
+function desfazNoExtrato() {
+  if (desfazivel.vez !== s.vez) return '';
+  if (!pedeDesfazer) return '<button class="desfazer" data-do="exDesfaz">Desfazer</button>';
+  return `<span class="pede-cartao">${cartaoErrado || `Encoste o Cartão de ${nome(s.vez)} para desfazer`}<button data-do="exSimula">Simular o Cartão (protótipo)</button><button data-do="exNao">Voltar</button></span>`;
+}
+function cartaoDoDesfazer(id) {
+  if (id !== s.vez) { cartaoErrado = `Este Cartão não é de ${nome(s.vez)}`; toca.recusa(); abre('extrato'); cartaoErrado = ''; return; }
+  toca.lido(); pedeDesfazer = false; desfaz();
 }
 folha.addEventListener('change', e => {
   const d = e.target.dataset;
@@ -925,7 +998,7 @@ function comecaPartida() {
   folha.close(); recomeca(L.novaPartida(nova.lista, nova.leilao), new Map(), []);
 }
 function recomeca(estado, novosDonos, linhas) {
-  s = estado; donos = novosDonos; sel.clear(); obras.clear(); hipotecadas.clear();
+  fechaDesfazer(); s = estado; donos = novosDonos; sel.clear(); obras.clear(); hipotecadas.clear();
   extrato.splice(0, Infinity, ...linhas); mostra = {}; aviso = ''; monta();
 }
 // corrigir o nome no meio da Partida: mesmas regras da Nova Partida; um nome que não serve volta ao anterior
@@ -955,7 +1028,14 @@ async function ligaNfc() {
 
 const ACOES = {
   tecla: t => trata(L.teclar(s, t)), cartao: id => cartao(+id), inicio: () => trata(L.inicio(s)), inverter: () => trata(L.inverter(s)),
-  confirmar: () => { const f = L.falta(s); if (f && !s.animando) { avisa(f); return desenha(); } trata(L.confirmar(s)); },
+  confirmar: () => {
+    const f = L.falta(s); if (f && !s.animando) { avisa(f); return desenha(); }
+    // só uma Transação feita devolve a animação; é ela que ganha o Desfazer
+    const antes = retrato();
+    trata(L.confirmar(s))?.then(() => { const e = extrato[0]; guardaAcao(antes, `${e.paga} pagou ${F(e.valor)} a ${e.recebe}`, true); });
+  },
+  desfazer: () => desfaz(), exDesfaz: () => { pedeDesfazer = true; abre('extrato'); }, exNao: () => { pedeDesfazer = false; abre('extrato'); },
+  exSimula: () => cartao(s.vez),
   cancelar: () => { if (s.animando) return; L.cartoes(s).length === 2 ? abre('cancelar') : trata(L.remover(s, 'todos')); },
   limpaValor: () => trata(L.limparValor(s)),
   tira: q => { folha.close(); trata(L.remover(s, q)); },
@@ -968,7 +1048,7 @@ const ACOES = {
   npSobe: i => { const l = nova.lista; [l[i - 1], l[i]] = [l[i], l[i - 1]]; abre('nova'); marcaNova(); },
   npTira: id => { nova.lista = nova.lista.filter(j => j.id !== +id); abre('nova'); marcaNova(); },
   npCartao: id => entraNaPartida(+id), npComeca: () => comecaPartida(),
-  casaMais: () => obra(1), casaMenos: () => obra(-1), hipoteca: () => hipoteca(), devolve: () => devolve(), desfazCompra: () => desfazCompra(),
+  casaMais: () => obra(1), casaMenos: () => obra(-1), hipoteca: () => hipoteca(),
   obraSim: () => fechaObra(true), obraNao: () => fechaObra(false), hipSim: () => fechaHip(true), hipNao: () => fechaHip(false),
   pHip: v => { const [n, modo] = v.split(':'); prop.hip[n] = modo; desenhaProposta(); },
   pDinheiro: lado => { prop.edita = lado; desenhaProposta(); }, pTecla: t => teclaProposta(t), pApresenta: () => apresenta(),
@@ -976,7 +1056,7 @@ const ACOES = {
   pSimulaVez: () => cartaoNaProposta(s.vez),
   config: () => abre('config'), encerrar: () => { encerrando = true; abre('config'); }, naoEncerra: () => { encerrando = false; abre('config'); }, encerra: () => ACOES.zera(),
   montar: () => montaProposta(), limpaSel: () => { sel.clear(); marcaSel(); }, com: id => { prop.com = +id; prop.fase = 'monta'; desenhaProposta(); }, fechaSobre: () => fechaSobre(), extrato: () => abre('extrato'), sons: () => abre('sons'), passar: () => abre('passar'), painel: () => abre('painel'), fecha: () => fechaFolha(),
-  passou: q => { folha.close(); const ev = L.passarVez(s, q === 'cadeia'); devolveDosFalidos(); trata(ev); },
+  passou: q => { folha.close(); const ev = L.passarVez(s, q === 'cadeia'); fechaDesfazer(); devolveDosFalidos(); trata(ev); },
   solta: () => { s.cadeia = s.cadeia.filter(i => i !== s.vez); folha.close(); desenha(); },
   nfc: () => { folha.close(); ligaNfc(); },
   cheia: () => { folha.close(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); },
@@ -990,4 +1070,4 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) acor
 monta();
 // permissão já dada antes: religa sozinho depois de recarregar
 navigator.permissions?.query({ name: 'nfc' }).then(p => { if (p.state === 'granted') ligaNfc(); }).catch(() => {});
-window.proto = { get s() { return s; }, hipotecadas, cartao, ACOES };
+window.proto = { get s() { return s; }, hipotecadas, sel, cartao, ACOES };
