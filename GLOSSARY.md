@@ -73,5 +73,5 @@ A disputa, com tempo limitado, por uma Propriedade sem dono. É opcional por Par
 _Avoid_: Deal, lance
 
 **Falência**:
-A saída de um Jogador que passa a vez com Saldo negativo ou que desiste da Partida. Suas Propriedades voltam a ficar sem dono.
+A saída de um Jogador que passa a vez com Saldo negativo ou que desiste da Partida. Suas Propriedades voltam ao Banco sem dono, sem construções e sem hipoteca, e o Saldo some.
 _Avoid_: Eliminação, derrota
