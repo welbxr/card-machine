@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T05:56:47Z",
+  "generatedAt": "2026-12-22T06:14:52Z",
   "title": "Design System: Máquina",
   "extensions": {
     "colorMeta": {
@@ -986,6 +986,14 @@
       "description": "Um Jogador por Cartão encostado: posição, etiqueta de cor, campo do nome, setas e ✕.",
       "html": "<div class=\"ds-np\"><span class=\"ds-pos\">2</span><i style=\"background:#0400ff\"></i><input value=\"Beto\" aria-label=\"Nome\"><button aria-label=\"Subir\">↑</button><button aria-label=\"Descer\">↓</button><button class=\"ds-tira\" aria-label=\"Tirar\">✕</button></div>",
       "css": ".ds-np{display:flex;align-items:center;gap:8px;width:380px;padding:6px 4px 6px 10px;border-radius:12px;background:#ffffff8c;box-shadow:inset 0 0 0 1px #ffffffb3;font:600 18px Archivo,sans-serif;color:#17201c}.ds-pos{width:22px;font:22px/1 Visor14,monospace;text-align:center}.ds-np i{width:30px;height:20px;border-radius:4px;box-shadow:inset 0 0 0 1.5px #0003}.ds-np input{flex:1;min-width:0;height:46px;padding:0 12px;border:0;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1.5px #17201c33;font:inherit;color:inherit}.ds-np button{width:40px;height:44px;border:0;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1.5px #17201c26;font:inherit}.ds-np .ds-tira{background:#f3dcd8;color:#8f1d12;box-shadow:none}"
+    },
+    {
+      "name": "Barra de Desfazer",
+      "kind": "custom",
+      "refersTo": "barra-desfaz",
+      "description": "Aparece por 6 segundos depois de cada ação; Desfazer não pede Cartão, e arrastar para os lados a dispensa.",
+      "html": "<div class=\"ds-desfaz\"><p>Ana pagou 1M a Beto</p><button>Desfazer</button></div>",
+      "css": ".ds-desfaz{display:flex;align-items:center;gap:10px;width:380px;padding:8px 8px 8px 14px;border-radius:14px;background:#17201ce6;color:#fff;font:500 15px/1.3 Archivo,sans-serif;box-shadow:0 6px 20px #0005;touch-action:none}.ds-desfaz p{flex:1;margin:0}.ds-desfaz button{height:44px;padding:0 14px;border:0;border-radius:10px;background:#ffd27a;color:#17201c;font:700 16px Archivo,sans-serif}"
     }
   ],
   "narrative": {
@@ -1062,6 +1070,7 @@
       "Do mostrar o Cartão com cor e nome juntos.",
       "Do respeitar a opção do Android de reduzir animações: os Saldos mudam sem placas voando, e o recibo e os painéis aparecem e somem sem deslizar.",
       "Do pedir o Cartão de quem decide: o de quem recebe para abrir a Proposta, o de quem está na vez para continuar o jogo e o de quem ganhou o Leilão.",
+      "Do deixar dispensar com um arrasto para os lados o que some sozinho, como a barra de Desfazer.",
       "Do mostrar o valor calculado na própria tecla, com o motivo embaixo, quando a Máquina faz a conta: \"Cobrar aluguel · 120K\".",
       "Do manter fixos o título e os botões de uma camada comprida; só a lista rola."
     ],
