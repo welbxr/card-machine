@@ -1,6 +1,8 @@
-# android-card-machine-board
+# card-machine
 
-App Android offline que substitui a máquina de cartões de um Monopoly eletrônico, usando chips NFC como cartões.
+Maquininha, app Android offline que substitui a máquina de cartões de um Monopoly eletrônico, usando chips NFC como cartões.
+
+O nome Monopoly, o logotipo e o texto das cartas da Hasbro não entram no app nem no repositório; veja a issue #15. As fotos do jogo ficam em `images/`, fora do git.
 
 ## Conta do GitHub
 
